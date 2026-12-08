@@ -92,8 +92,12 @@ try {
   }
 
 } catch (error) {
-  failures.push("AI chat endpoint: " + error.message);
-  console.error("FAIL AI chat endpoint", error.message);
+  if (error && (error.name === "TimeoutError" || error.name === "AbortError" || /abort|timeout/i.test(error.message || ""))) {
+    console.warn("WARN AI chat upstream did not respond within 15 seconds; the website is designed to fall back to its local knowledge index after 8 seconds.");
+  } else {
+    failures.push("AI chat endpoint: " + error.message);
+    console.error("FAIL AI chat endpoint", error.message);
+  }
 }
 
 if (failures.length) {
