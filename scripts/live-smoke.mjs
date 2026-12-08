@@ -1,0 +1,69 @@
+import process from "node:process";
+
+const BASE = "https://easeconsultancy.in";
+const WORKER = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev";
+const failures = [];
+
+async function fetchText(url, label) {
+  const response = await fetch(url, {
+    redirect: "follow",
+    headers: {
+      "cache-control": "no-cache, no-store, max-age=0",
+      pragma: "no-cache",
+      "user-agent": "Ease-Consultancy-Live-Smoke/1.0"
+    },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok) throw new Error(label + " returned HTTP " + response.status);
+  return { response, body: await response.text() };
+}
+
+async function checkPage(path, checks) {
+  try {
+    const { response, body } = await fetchText(BASE + path, path);
+    for (const [label, test] of checks) {
+      if (!test(body)) failures.push(path + ": " + label);
+    }
+    console.log("PASS", path, response.status, response.url);
+  } catch (error) {
+    failures.push(path + ": " + error.message);
+    console.error("FAIL", path, error.message);
+  }
+}
+
+await checkPage("/", [
+  ["HTML document marker missing", body => /<html\b/i.test(body)],
+  ["canonical homepage URL missing", body => /<link[^>]+rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\//i.test(body)],
+  ["Open Graph image missing", body => /property=["']og:image["']/i.test(body)],
+  ["homepage regulatory feed missing", body => /Last checked:/i.test(body) && /CBIC|GSTN|RBI|SEBI/i.test(body)]
+]);
+
+await checkPage("/updates.html", [
+  ["page title missing", body => /<title[^>]*>Business\s*&amp;\s*Compliance Updates/i.test(body)],
+  ["updated date missing", body => /Updated:\s*08 December 2026/i.test(body)],
+  ["official source links missing", body => /https:\/\/(?:www\.)?(?:rbi\.org\.in|sebi\.gov\.in|cbic\.gov\.in|gst\.gov\.in|incometax\.gov\.in)/i.test(body)],
+  ["fewer than 10 update cards", body => (body.match(/class=["'][^"']*service-card[^"']*["']/gi) || []).length >= 10]
+]);
+
+await checkPage("/services.html", [
+  ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
+  ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
+]);
+
+try {
+  const { response, body } = await fetchText(WORKER + "/health", "AI Worker health");
+  let health;
+  try { health = JSON.parse(body); } catch { throw new Error("health endpoint did not return JSON"); }
+  if (health.ok !== true) throw new Error("health endpoint did not return ok=true");
+  console.log("PASS AI Worker health", response.status, JSON.stringify(health));
+} catch (error) {
+  failures.push("AI Worker health: " + error.message);
+  console.error("FAIL AI Worker health", error.message);
+}
+
+if (failures.length) {
+  console.error("\nLive smoke test failed:");
+  for (const failure of failures) console.error(" - " + failure);
+  process.exit(1);
+}
+console.log("\nAll live production smoke checks passed.");
