@@ -531,8 +531,10 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <article class="card"><h3 id="current-vacancy-status"><i class="fa-solid fa-circle-info"></i> Current vacancy status</h3><p><strong>No live vacancy is being advertised on this page at present.</strong> You can still submit an expression of interest. We will contact you only if a relevant opportunity is identified.</p></article>
 </div></section>
 <section class="section"><div class="kicker">Expression of interest</div><h2 id="tell-us-about-your-experience">Tell us about your experience.</h2><p class="lead">Complete the form below. Please share a resume or portfolio link if available; do not upload identity, banking or other sensitive documents.</p>
-<div class="card"><form action="https://formspree.io/f/mdenravb" id="careerForm" method="POST">
+<div class="card"><form action="https://formspree.io/f/mdenravb" accept-charset="UTF-8" data-ease-async="true" id="careerForm" method="POST">
 <input name="_subject" type="hidden" value="Career Interest – Ease Consultancy"/><input name="form_type" type="hidden" value="Career application / expression of interest"/>
+<input name="_next" type="hidden" value="https://easeconsultancy.in/thank-you.html?type=career"/>
+<div class="ease-honeypot" aria-hidden="true"><label for="career-website">Leave this field empty<input autocomplete="off" id="career-website" name="_gotcha" tabindex="-1" type="text"/></label></div>
 <div class="form-grid">
 <div class="field"><label for="career-name">Full name *</label><input autocomplete="name" id="career-name" name="name" required=""/></div>
 <div class="field"><label for="career-email">Email *</label><input autocomplete="email" id="career-email" name="email" required="" type="email"/></div>
@@ -543,6 +545,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="field full"><label for="career-message">Brief introduction *</label><textarea id="career-message" name="message" placeholder="Tell us about your skills, experience and preferred role." required=""></textarea></div>
 <div class="field full"><label><input name="consent" required="" type="checkbox" value="I agree to be contacted about relevant opportunities"/> I agree that Ease Consultancy may contact me about relevant opportunities.</label></div>
 </div><p class="form-note">Submitting this form is an expression of interest only. It does not create an employment relationship or guarantee an interview.</p>
+<div class="ease-form-status" aria-live="polite" role="status" tabindex="-1" hidden></div>
 <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit Interest</button>
 </form></div></section>
 <section aria-labelledby="faq-title" class="section"><div class="kicker">Helpful information</div><h2 id="faq-title">Frequently Asked Questions</h2>
@@ -777,4 +780,4 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
   }
  });
 })();
-</script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js"></script></body></html>
+</script><script defer src="ease-form-handler.js"></script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js"></script></body></html>

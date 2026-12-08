@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="theme-color" content="#293a30"/>
+<title>Thank You | Ease Consultancy</title>
+<meta name="description" content="Thank you for contacting Ease Consultancy. Your request has been received."/>
+<style>
+:root{--forest:#293a30;--forest-dark:#17261d;--cream:#f7f1e4;--gold:#b28a45;--ink:#28332b;--muted:#6d766e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top right,rgba(178,138,69,.15),transparent 35%),var(--cream);font-family:Arial,sans-serif;color:var(--ink)}
+main{width:min(100%,720px);padding:clamp(28px,6vw,58px);text-align:center;background:#fffdf7;border:1px solid rgba(178,138,69,.42);border-radius:24px;box-shadow:0 24px 70px rgba(41,58,48,.12)}
+.brand{margin:0 auto 24px;color:var(--forest);font-family:Georgia,serif;font-size:clamp(22px,4vw,30px);font-weight:700;letter-spacing:.08em}
+.mark{width:54px;height:54px;margin:0 auto 16px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--forest);font-size:26px}
+h1{margin:0 0 12px;color:var(--forest-dark);font-family:Georgia,serif;font-size:clamp(28px,5vw,40px)}
+p{max-width:520px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid var(--gold);border-radius:10px;color:var(--forest);font-weight:700;text-decoration:none}
+a.primary{background:var(--forest);border-color:var(--forest);color:#fff}
+a:focus-visible{outline:3px solid rgba(178,138,69,.45);outline-offset:3px}
+small{display:block;margin-top:24px;color:#858a83;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">EASE CONSULTANCY</div>
+<div class="mark" aria-hidden="true">✓</div>
+<h1 id="thanks-heading">Thank you. We have received your request.</h1>
+<p id="thanks-message">Our team will review your message and contact you using the details you provided.</p>
+<div class="actions">
+<a class="primary" href="/">Return to Homepage</a>
+<a href="/services.html">Explore Services</a>
+</div>
+<small>Please do not send passwords, OTPs or confidential account credentials through website forms.</small>
+</main>
+<script>
+(() => {
+  const messages = {
+    contact: ["Your enquiry has been sent.", "Our team will review your message and contact you using the details you provided."],
+    career: ["Your expression of interest has been sent.", "We will contact you if a relevant opportunity is identified. Submitting an expression of interest does not guarantee an interview or role."],
+    consultation: ["Your consultation request has been sent.", "This is not a confirmed appointment. Our team will contact you to confirm availability and the next step."]
+  };
+  const type = new URLSearchParams(window.location.search).get("type") || "contact";
+  const selected = messages[type] || messages.contact;
+  document.getElementById("thanks-heading").textContent = selected[0];
+  document.getElementById("thanks-message").textContent = selected[1];
+})();
+</script>
+</body>
+</html>

@@ -727,10 +727,14 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="section-kicker">Send An Enquiry</div>
 <h2 id="tell-us-what-you-need">Tell us what you need.</h2>
 <p>Share a few details and our team can understand your requirement before getting in touch.</p>
-<form action="https://formspree.io/f/mdenravb" id="contactForm" method="POST">
-<div class="field"><label for="name">Your Name</label><input id="name" name="name" placeholder="Enter your name" required="" type="text"/></div>
-<div class="field"><label for="email">Email Address</label><input id="email" name="email" placeholder="Enter your email" required="" type="email"/></div>
-<div class="field"><label for="message">Your Message</label><textarea id="message" name="message" placeholder="Tell us how we can help..." required=""></textarea></div>
+<form action="https://formspree.io/f/mdenravb" accept-charset="UTF-8" data-ease-async="true" id="contactForm" method="POST">
+<input name="_subject" type="hidden" value="Website enquiry – Ease Consultancy"/>
+<input name="_next" type="hidden" value="https://easeconsultancy.in/thank-you.html?type=contact"/>
+<div class="ease-honeypot" aria-hidden="true"><label for="contact-website">Leave this field empty<input autocomplete="off" id="contact-website" name="_gotcha" tabindex="-1" type="text"/></label></div>
+<div class="field"><label for="name">Your Name</label><input autocomplete="name" id="name" maxlength="120" name="name" placeholder="Enter your name" required="" type="text"/></div>
+<div class="field"><label for="email">Email Address</label><input autocomplete="email" id="email" maxlength="254" name="email" placeholder="Enter your email" required="" type="email"/></div>
+<div class="field"><label for="message">Your Message</label><textarea id="message" maxlength="5000" name="message" placeholder="Tell us how we can help..." required=""></textarea></div>
+<div class="ease-form-status" aria-live="polite" role="status" tabindex="-1" hidden></div>
 <button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
 <p class="form-note">Your message will be securely submitted through Formspree.</p>
 </form>
@@ -1142,5 +1146,5 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
   }
  });
 })();
-</script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js"></script></body>
+</script><script defer src="ease-form-handler.js"></script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js"></script></body>
 </html>
