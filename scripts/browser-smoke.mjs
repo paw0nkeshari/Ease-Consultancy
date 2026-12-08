@@ -84,7 +84,7 @@ try {
           );
           await page.locator("#ease-ai-launcher").click();
           const chatInput = page.locator("#ease-ai-input");
-          await chatInput.fill("What services does Ease Consultancy provide?");
+          await chatInput.fill("Please explain the GST registration process and documents required for a proprietorship business.");
           await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
           await page.waitForFunction(() => {
             const replies = [...document.querySelectorAll("#ease-ai-messages .ease-ai-message.assistant")];
