@@ -673,35 +673,35 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <p>Explore the five services from the original Income Tax Services page. Click any card to reveal its detailed scope.</p>
 </div>
 <div class="service-grid">
-<article class="service-card" data-href="income_tax_subpages/income-tax-return-filing-itr.html" data-info="We file ITR for individuals (ITR-1 to ITR-4), professionals, freelancers, HUFs, and salaried employees.">
+<article class="service-card" data-href="income-tax-return-filing-itr.html" data-info="We file ITR for individuals (ITR-1 to ITR-4), professionals, freelancers, HUFs, and salaried employees.">
 <div class="service-top">
 <div class="service-icon"><i class="fa-solid fa-file-invoice"></i></div>
 <div><h3 id="income-tax-return-filing-itr">Income Tax Return Filing (ITR)</h3><p class="subtitle">All ITR Forms</p></div>
 </div>
 <div class="service-details"></div><a class="service-page-link" href="income-tax-return-filing-itr.html"><span>VIEW DETAILS</span> <i class="fa-solid fa-arrow-right"></i></a>
 </article>
-<article class="service-card" data-href="income_tax_subpages/advance-tax-planning.html" data-info="Advance tax computation, reminders, and payment assistance on quarterly basis.">
+<article class="service-card" data-href="advance-tax-planning.html" data-info="Advance tax computation, reminders, and payment assistance on quarterly basis.">
 <div class="service-top">
 <div class="service-icon"><i class="fa-solid fa-calendar-check"></i></div>
 <div><h3 id="advance-tax-planning">Advance Tax Planning</h3><p class="subtitle">Quarterly Advisory</p></div>
 </div>
 <div class="service-details"></div><a class="service-page-link" href="advance-tax-planning.html"><span>VIEW DETAILS</span> <i class="fa-solid fa-arrow-right"></i></a>
 </article>
-<article class="service-card" data-href="income_tax_subpages/tds-returns-filing.html" data-info="Preparation and filing of TDS returns, Form 24Q, 26Q, and Form 16 generation.">
+<article class="service-card" data-href="tds-returns-filing.html" data-info="Preparation and filing of TDS returns, Form 24Q, 26Q, and Form 16 generation.">
 <div class="service-top">
 <div class="service-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
 <div><h3 id="tds-returns-filing">TDS Returns Filing</h3><p class="subtitle">With Form 16</p></div>
 </div>
 <div class="service-details"></div><a class="service-page-link" href="tds-returns-filing.html"><span>VIEW DETAILS</span> <i class="fa-solid fa-arrow-right"></i></a>
 </article>
-<article class="service-card" data-href="income_tax_subpages/income-tax-representation.html" data-info="Scrutiny reply, demand notices, rectification requests, appeal before CIT(A) or ITAT.">
+<article class="service-card" data-href="income-tax-representation.html" data-info="Scrutiny reply, demand notices, rectification requests, appeal before CIT(A) or ITAT.">
 <div class="service-top">
 <div class="service-icon"><i class="fa-solid fa-scale-balanced"></i></div>
 <div><h3 id="income-tax-representation">Income Tax Representation</h3><p class="subtitle">e-Proceedings &amp; Faceless</p></div>
 </div>
 <div class="service-details"></div><a class="service-page-link" href="income-tax-representation.html"><span>VIEW DETAILS</span> <i class="fa-solid fa-arrow-right"></i></a>
 </article>
-<article class="service-card" data-href="income_tax_subpages/dsc-for-itr.html" data-info="Digital Signature Certificate for ITR filing and e-verification support.">
+<article class="service-card" data-href="dsc-for-itr.html" data-info="Digital Signature Certificate for ITR filing and e-verification support.">
 <div class="service-top">
 <div class="service-icon"><i class="fa-solid fa-key"></i></div>
 <div><h3 id="dsc-for-itr">DSC for ITR</h3><p class="subtitle">Class II &amp; III</p></div>
@@ -829,29 +829,6 @@ document.querySelectorAll(".service-card").forEach(card=>{card.querySelector(".s
      }));
    }
  }
-})();
-</script>
-<script id="ease-three-theme-cycle">
-(()=>{
- const body=document.body, original=document.getElementById("modeToggle");
- if(!original)return;
- const btn=original.cloneNode(true);original.replaceWith(btn);
- const themes=["light","dark","midnight"];
- const icons={light:'<i class="fa-solid fa-moon"></i>',dark:'<i class="fa-solid fa-sun"></i>',midnight:'<i class="fa-solid fa-star"></i>'};
- const labels={light:"Switch to dark theme",dark:"Switch to midnight theme",midnight:"Switch to light theme"};
- const apply=t=>{
-   body.classList.remove("dark","theme-midnight");
-   if(t==="dark")body.classList.add("dark");
-   if(t==="midnight")body.classList.add("theme-midnight");
-   btn.innerHTML=icons[t];btn.setAttribute("aria-label",labels[t]);btn.title=labels[t];
-   try{localStorage.setItem("easeTheme",t)}catch(e){}
- };
- let current;
- try{current=localStorage.getItem("easeTheme")||"light"}catch(e){current="light"}
- if(!themes.includes(current))current="light";
- apply(current);
- btn.addEventListener("click",()=>{current=themes[(themes.indexOf(current)+1)%themes.length];apply(current)});
- window.addEventListener("storage",e=>{if(e.key==="easeTheme"){current=themes.includes(e.newValue)?e.newValue:"light";apply(current)}});
 })();
 </script>
 <div aria-labelledby="ease-feedback-title" aria-modal="true" id="ease-feedback-modal" role="dialog">
