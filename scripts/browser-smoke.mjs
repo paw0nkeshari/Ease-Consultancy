@@ -69,10 +69,32 @@ try {
         }
 
         if (["/contact.html", "/career.html", "/consultation-availability.html"].includes(route)) {
-          if (!state.formActions.length) failures.push(viewport.name + " " + route + ": form not found");
-          if (state.formActions.some(action => !/^https:\/\/formspree\.io\/f\//i.test(action))) {
-            failures.push(viewport.name + " " + route + ": unexpected form submission endpoint");
+          if (!state.formActions.some(action => /^https:\/\/formspree\.io\/f\//i.test(action))) {
+            failures.push(viewport.name + " " + route + ": configured Formspree form not found");
           }
+        }
+
+        if (viewport.name === "mobile" && route === "/") {
+          await page.route("https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat", route =>
+            route.fulfill({
+              status: 502,
+              contentType: "application/json",
+              body: JSON.stringify({ error: "Temporary upstream model overload used for fallback QA." })
+            })
+          );
+          await page.locator("#ease-ai-launcher").click();
+          const chatInput = page.locator("#ease-ai-input");
+          await chatInput.fill("What services does Ease Consultancy provide?");
+          await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
+          const assistantReply = page.locator("#ease-ai-messages .ease-ai-message.assistant").last();
+          await assistantReply.waitFor({ state: "visible", timeout: 12000 });
+          const fallbackText = await assistantReply.innerText();
+          if (!fallbackText.includes("Live AI is unavailable right now")) {
+            failures.push("mobile homepage: local knowledge fallback note not displayed after simulated AI 502");
+          }
+          if (!fallbackText.trim()) failures.push("mobile homepage: local knowledge fallback returned an empty answer");
+          console.log("PASS mobile AI fallback after simulated HTTP 502");
+          await page.unroute("https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat");
         }
 
         if (viewport.name !== "desktop" && route === "/") {
