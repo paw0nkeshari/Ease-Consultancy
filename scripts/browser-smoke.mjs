@@ -86,12 +86,12 @@ try {
           const chatInput = page.locator("#ease-ai-input");
           await chatInput.fill("What services does Ease Consultancy provide?");
           await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
-          const assistantReply = page.locator("#ease-ai-messages .ease-ai-message.assistant").last();
-          await assistantReply.waitFor({ state: "visible", timeout: 12000 });
-          const fallbackText = await assistantReply.innerText();
-          if (!fallbackText.includes("Live AI is unavailable right now")) {
-            failures.push("mobile homepage: local knowledge fallback note not displayed after simulated AI 502");
-          }
+          await page.waitForFunction(() => {
+            const replies = [...document.querySelectorAll("#ease-ai-messages .ease-ai-message.assistant")];
+            return replies.some(node => (node.innerText || "").includes("Live AI is unavailable right now"));
+          }, null, { timeout: 12000 });
+          const assistantReplies = page.locator("#ease-ai-messages .ease-ai-message.assistant");
+          const fallbackText = await assistantReplies.last().innerText();
           if (!fallbackText.trim()) failures.push("mobile homepage: local knowledge fallback returned an empty answer");
           console.log("PASS mobile AI fallback after simulated HTTP 502");
           await page.unroute("https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat");
