@@ -56,6 +56,29 @@ try {
   try { health = JSON.parse(body); } catch { throw new Error("health endpoint did not return JSON"); }
   if (health.ok !== true) throw new Error("health endpoint did not return ok=true");
   console.log("PASS AI Worker health", response.status, JSON.stringify(health));
+
+  const chatResponse = await fetch(WORKER + "/api/chat", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "origin": BASE,
+      "referer": BASE + "/"
+    },
+    body: JSON.stringify({
+      message: "Production smoke test. Reply with the token EASE_AI_OK.",
+      language: "en",
+      history: [],
+      knowledge: [],
+      currentPage: "/"
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+  const chatData = await chatResponse.json().catch(() => ({}));
+  if (!chatResponse.ok || typeof chatData.answer !== "string" || !chatData.answer.trim()) {
+    throw new Error("AI chat endpoint did not return a usable answer (HTTP " + chatResponse.status + ")");
+  }
+  console.log("PASS AI chat endpoint", chatResponse.status, "answer received");
+
 } catch (error) {
   failures.push("AI Worker health: " + error.message);
   console.error("FAIL AI Worker health", error.message);
