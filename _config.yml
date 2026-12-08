@@ -1,0 +1,11 @@
+exclude:
+  - AI-SETUP-GUIDE.md
+  - SITE-MAINTENANCE-NOTES.md
+  - VALIDATION-REPORT.txt
+  - README-EXPANDED-AI.txt
+  - README-Hybrid-AI-Update.txt
+  - SEARCH-INDEX-UPDATE-NOTES.txt
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
