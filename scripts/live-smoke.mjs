@@ -73,15 +73,21 @@ try {
     }),
     signal: AbortSignal.timeout(15000)
   });
-  const chatData = await chatResponse.json().catch(() => ({}));
+  const chatBody = await chatResponse.text();
+  let chatData = {};
+  try { chatData = JSON.parse(chatBody); } catch { /* Keep only a safe diagnostic excerpt below. */ }
   if (!chatResponse.ok || typeof chatData.answer !== "string" || !chatData.answer.trim()) {
-    throw new Error("AI chat endpoint did not return a usable answer (HTTP " + chatResponse.status + ")");
+    const detail = String(chatData.error || chatData.message || chatBody || "No upstream error details returned")
+      .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
+      .replace(/Bearer\\s+[^\\s"']+/gi, "Bearer [REDACTED]")
+      .slice(0, 300);
+    throw new Error("HTTP " + chatResponse.status + ": " + detail);
   }
   console.log("PASS AI chat endpoint", chatResponse.status, "answer received");
 
 } catch (error) {
-  failures.push("AI Worker health: " + error.message);
-  console.error("FAIL AI Worker health", error.message);
+  failures.push("AI chat endpoint: " + error.message);
+  console.error("FAIL AI chat endpoint", error.message);
 }
 
 if (failures.length) {
