@@ -1,0 +1,254 @@
+import fs from "node:fs";
+import path from "node:path";
+import process from "node:process";
+import { pathToFileURL } from "node:url";
+
+const ROOT = process.cwd();
+const FAILURES = [];
+const WARNINGS = [];
+
+function walk(dir, prefix = "") {
+  const output = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if ([".git", "node_modules", ".github"].includes(entry.name)) continue;
+    const absolute = path.join(dir, entry.name);
+    const relative = path.posix.join(prefix, entry.name);
+    if (entry.isDirectory()) output.push(...walk(absolute, relative));
+    else if (entry.isFile()) output.push(relative);
+  }
+  return output;
+}
+
+function read(file) {
+  return fs.readFileSync(path.join(ROOT, file), "utf8");
+}
+
+function attr(tag, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = tag.match(new RegExp("\\b" + escaped + "\\s*=\\s*([\\"'])(.*?)\\1", "i"));
+  return match ? match[2] : "";
+}
+
+function tags(html, name) {
+  return [...html.matchAll(new RegExp("<" + name + "\\b[^>]*>", "gi"))].map(match => match[0]);
+}
+
+function meta(html, key, value) {
+  return tags(html, "meta").find(tag => attr(tag, key).toLowerCase() === value.toLowerCase()) || "";
+}
+
+function isExternal(url) {
+  return /^(?:https?:|mailto:|tel:|javascript:|data:|blob:|sms:|geo:|//)/i.test(url);
+}
+
+function decodePath(value) {
+  try { return decodeURIComponent(value); }
+  catch { return value; }
+}
+
+function resolveLocalTarget(currentPage, rawUrl) {
+  const clean = rawUrl.trim();
+  if (!clean || isExternal(clean)) return null;
+  if (clean.startsWith("#")) {
+    return { file: currentPage, fragment: decodePath(clean.slice(1)) };
+  }
+  const withoutQuery = clean.split(/[?#]/, 1)[0];
+  if (!withoutQuery) {
+    const hash = clean.includes("#") ? clean.split("#").pop() : "";
+    return { file: currentPage, fragment: decodePath(hash) };
+  }
+  const decoded = decodePath(withoutQuery.replace(/&amp;/g, "&"));
+  let target = decoded.startsWith("/")
+    ? decoded.replace(/^\/+/, "")
+    : path.posix.normalize(path.posix.join(path.posix.dirname(currentPage), decoded));
+  if (target === ".") target = "index.html";
+  if (target.endsWith("/")) target += "index.html";
+  const fragment = clean.includes("#") ? decodePath(clean.split("#").pop()) : "";
+  return { file: target, fragment };
+}
+
+function canonicalExpected(file) {
+  return file === "index.html"
+    ? "https://easeconsultancy.in/"
+    : "https://easeconsultancy.in/" + encodeURI(file);
+}
+
+function main() {
+  const allFiles = walk(ROOT);
+  const allSet = new Set(allFiles);
+  const htmlPages = allFiles.filter(file => /\.html?$/i.test(file)).sort();
+  const indexablePages = htmlPages.filter(file => !["404.html", "thank-you.html"].includes(file));
+  const indexedFiles = new Set(indexablePages);
+  const idMap = new Map();
+  const htmlMap = new Map();
+
+  if (!allSet.has("index.html")) FAILURES.push("Root index.html is missing.");
+  if (!allSet.has("sitemap.xml")) FAILURES.push("sitemap.xml is missing.");
+  if (!allSet.has("robots.txt")) FAILURES.push("robots.txt is missing.");
+  if (!allSet.has("404.html")) FAILURES.push("Custom 404.html is missing.");
+  if (!allSet.has("thank-you.html")) FAILURES.push("Form thank-you fallback page is missing.");
+  if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
+
+  for (const file of htmlPages) {
+    const html = read(file);
+    htmlMap.set(file, html);
+    const ids = [...html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2]);
+    const idSet = new Set();
+    const duplicates = new Set();
+    for (const id of ids) {
+      if (idSet.has(id)) duplicates.add(id);
+      idSet.add(id);
+    }
+    if (duplicates.size) FAILURES.push(file + " has duplicate IDs: " + [...duplicates].join(", "));
+    idMap.set(file, idSet);
+
+    for (const match of html.matchAll(/\b(?:href|src|action|poster)\s*=\s*(["'])(.*?)\1/gi)) {
+      const target = resolveLocalTarget(file, match[2]);
+      if (!target) continue;
+      if (!allSet.has(target.file)) {
+        FAILURES.push(file + " has missing local target: " + match[2] + " -> " + target.file);
+        continue;
+      }
+      if (target.fragment && /\.html?$/i.test(target.file) && idMap.has(target.file)) {
+        if (!idMap.get(target.file).has(target.fragment)) {
+          FAILURES.push(file + " links to missing fragment: " + match[2]);
+        }
+      }
+    }
+  }
+
+  for (const file of indexablePages) {
+    const html = htmlMap.get(file);
+    const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    if (!titleMatch || !titleMatch[1].replace(/<[^>]+>/g, "").trim()) FAILURES.push(file + " is missing a page title.");
+
+    const descriptionTag = meta(html, "name", "description");
+    const description = attr(descriptionTag, "content").trim();
+    if (!description) FAILURES.push(file + " is missing a meta description.");
+    else if (description.length < 55 || description.length > 180) WARNINGS.push(file + " meta description is " + description.length + " characters.");
+
+    const viewport = meta(html, "name", "viewport");
+    if (!viewport) FAILURES.push(file + " is missing the mobile viewport meta tag.");
+
+    const canonicalTag = tags(html, "link").find(tag => attr(tag, "rel").toLowerCase().split(/\s+/).includes("canonical")) || "";
+    const canonical = attr(canonicalTag, "href");
+    if (!canonical) FAILURES.push(file + " is missing a canonical URL.");
+    else if (canonical !== canonicalExpected(file)) FAILURES.push(file + " canonical does not match its public URL: " + canonical);
+
+    const ogImageTag = meta(html, "property", "og:image");
+    const ogImage = attr(ogImageTag, "content");
+    if (!ogImage || !/^https:\/\//i.test(ogImage)) FAILURES.push(file + " is missing an absolute HTTPS og:image.");
+    else {
+      const imageUrl = new URL(ogImage);
+      if (imageUrl.hostname === "easeconsultancy.in") {
+        const imagePath = decodePath(imageUrl.pathname.replace(/^\/+/, ""));
+        if (!allSet.has(imagePath)) FAILURES.push(file + " points to missing og:image asset: " + ogImage);
+      }
+    }
+
+    const ogTitle = meta(html, "property", "og:title");
+    const ogDescription = meta(html, "property", "og:description");
+    const twitterCard = meta(html, "name", "twitter:card");
+    if (!ogTitle) FAILURES.push(file + " is missing og:title.");
+    if (!ogDescription) FAILURES.push(file + " is missing og:description.");
+    if (!twitterCard) FAILURES.push(file + " is missing twitter:card.");
+
+    if (/noindex/i.test(attr(meta(html, "name", "robots"), "content"))) {
+      FAILURES.push(file + " is marked noindex but is expected to be in the sitemap.");
+    }
+  }
+
+  for (const file of ["404.html", "thank-you.html"]) {
+    if (!htmlMap.has(file)) continue;
+    if (!/noindex,\s*nofollow/i.test(attr(meta(htmlMap.get(file), "name", "robots"), "content"))) {
+      FAILURES.push(file + " should be noindex, nofollow.");
+    }
+  }
+
+  const sitemap = read("sitemap.xml");
+  const locations = [...sitemap.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)]
+    .map(match => match[1].replace(/&amp;/g, "&").trim())
+    .filter(Boolean);
+  const sitemapFiles = new Set();
+  for (const location of locations) {
+    let url;
+    try { url = new URL(location); }
+    catch { FAILURES.push("Invalid sitemap URL: " + location); continue; }
+    if (url.hostname !== "easeconsultancy.in" || url.protocol !== "https:") {
+      FAILURES.push("Unexpected sitemap host or protocol: " + location);
+      continue;
+    }
+    const target = url.pathname === "/" ? "index.html" : decodePath(url.pathname.replace(/^\/+/, ""));
+    if (!allSet.has(target)) FAILURES.push("Sitemap points to missing page: " + location);
+    if (sitemapFiles.has(target)) FAILURES.push("Sitemap contains duplicate page: " + location);
+    sitemapFiles.add(target);
+  }
+  for (const file of indexedFiles) {
+    if (!sitemapFiles.has(file)) FAILURES.push("Indexable HTML page is missing from sitemap: " + file);
+  }
+  for (const file of sitemapFiles) {
+    if (!indexedFiles.has(file)) FAILURES.push("Noindex or non-page file is present in sitemap: " + file);
+  }
+
+  const robots = read("robots.txt");
+  if (!/Sitemap:\s*https:\/\/easeconsultancy\.in\/sitemap\.xml/i.test(robots)) {
+    FAILURES.push("robots.txt does not declare the canonical sitemap URL.");
+  }
+
+  for (const required of [
+    "README.md", "SECURITY.md", "ease-ai-knowledge.json",
+    "ease-ai-question-library.csv", "AI-SETUP-GUIDE.md",
+    "SITE-MAINTENANCE-NOTES.md", "VALIDATION-REPORT.txt", "scripts"
+  ]) {
+    if (!read("_config.yml").includes("- " + required)) {
+      FAILURES.push("_config.yml must exclude " + required + " from the public Pages build.");
+    }
+  }
+
+  const forms = [];
+  for (const file of htmlPages) {
+    const html = htmlMap.get(file);
+    for (const match of html.matchAll(/<form\b[\s\S]*?<\/form>/gi)) {
+      if (/formspree\.io\/f\//i.test(attr(match[0].slice(0, match[0].indexOf(">") + 1), "action"))) {
+        forms.push({ file, html: match[0] });
+      }
+    }
+  }
+  for (const { file, html } of forms) {
+    if (!/name=["']_gotcha["']/i.test(html)) FAILURES.push(file + " Formspree form is missing the spam honeypot.");
+    if (!/name=["']_next["']/i.test(html)) FAILURES.push(file + " Formspree form is missing its thank-you fallback.");
+    if (/data-ease-async=["']true["']/i.test(html) && !htmlMap.get(file).includes("ease-form-handler.js")) {
+      FAILURES.push(file + " enables async form handling but does not load the shared handler.");
+    }
+  }
+  for (const id of ["contactForm", "careerForm", "bookingForm"]) {
+    const found = forms.some(({ html }) => new RegExp("id=[\\"']" + id + "[\\"']", "i").test(html));
+    if (!found) FAILURES.push("Expected enquiry form is missing: " + id);
+  }
+
+  const aiFiles = ["ease-ai-config.js", "ease-ai-knowledge.js", "ease-ai-assistant.js"];
+  for (const file of aiFiles) if (!allSet.has(file)) FAILURES.push("AI assistant dependency is missing: " + file);
+  if (allSet.has("ease-ai-assistant.js") && !/availabilityNote|website-only|published on the Ease Consultancy website/i.test(read("ease-ai-assistant.js"))) {
+    FAILURES.push("AI assistant website-knowledge fallback was not detected.");
+  }
+
+  console.log("Ease Consultancy static QA");
+  console.log("HTML pages:", htmlPages.length);
+  console.log("Indexable pages:", indexablePages.length);
+  console.log("Sitemap entries:", locations.length);
+  console.log("Formspree forms:", forms.length);
+  console.log("Local files:", allFiles.length);
+  if (WARNINGS.length) {
+    console.log("\nWarnings (" + WARNINGS.length + "):");
+    for (const warning of WARNINGS) console.log(" - " + warning);
+  }
+  if (FAILURES.length) {
+    console.error("\nFailures (" + FAILURES.length + "):");
+    for (const failure of FAILURES) console.error(" - " + failure);
+    process.exitCode = 1;
+  } else {
+    console.log("\nAll static website checks passed.");
+  }
+}
+
+main();
