@@ -1,0 +1,112 @@
+import { chromium } from "playwright";
+
+const BASE = "https://easeconsultancy.in";
+const ROUTES = [
+  "/",
+  "/services.html",
+  "/updates.html",
+  "/contact.html",
+  "/career.html",
+  "/consultation-availability.html"
+];
+const VIEWPORTS = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "desktop", width: 1440, height: 900 }
+];
+const failures = [];
+const browser = await chromium.launch({ headless: true });
+
+try {
+  for (const viewport of VIEWPORTS) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.name === "mobile" ? 2 : 1,
+      isMobile: viewport.name === "mobile",
+      hasTouch: viewport.name !== "desktop"
+    });
+    const page = await context.newPage();
+    page.setDefaultNavigationTimeout(35000);
+    page.setDefaultTimeout(10000);
+
+    page.on("pageerror", error => {
+      failures.push(viewport.name + " browser JavaScript error: " + error.message);
+    });
+
+    for (const route of ROUTES) {
+      try {
+        const response = await page.goto(BASE + route, { waitUntil: "domcontentloaded" });
+        if (!response || !response.ok()) {
+          throw new Error("HTTP " + (response ? response.status() : "no response"));
+        }
+        await page.waitForTimeout(700);
+
+        const state = await page.evaluate(() => ({
+          title: document.title,
+          headingCount: document.querySelectorAll("h1, h2, h3").length,
+          viewportWidth: window.innerWidth,
+          documentWidth: Math.max(
+            document.documentElement.scrollWidth,
+            document.body ? document.body.scrollWidth : 0
+          ),
+          canonical: document.querySelector('link[rel="canonical"]')?.href || "",
+          description: document.querySelector('meta[name="description"]')?.content || "",
+          ogImage: document.querySelector('meta[property="og:image"]')?.content || "",
+          menuButton: Boolean(document.querySelector("#menuBtn")),
+          navLinks: Boolean(document.querySelector("#navLinks")),
+          aiLauncher: Boolean(document.querySelector("#ease-ai-launcher")),
+          formActions: [...document.querySelectorAll("form")].map(form => form.action)
+        }));
+
+        if (!state.title) failures.push(viewport.name + " " + route + ": page title is empty");
+        if (state.headingCount < 1) failures.push(viewport.name + " " + route + ": no visible page headings");
+        if (!state.canonical) failures.push(viewport.name + " " + route + ": canonical URL missing");
+        if (!state.description) failures.push(viewport.name + " " + route + ": meta description missing");
+        if (!state.ogImage) failures.push(viewport.name + " " + route + ": Open Graph image missing");
+        if (state.documentWidth > state.viewportWidth + 3) {
+          failures.push(viewport.name + " " + route + ": horizontal overflow (" +
+            state.documentWidth + "px document / " + state.viewportWidth + "px viewport)");
+        }
+
+        if (["/contact.html", "/career.html", "/consultation-availability.html"].includes(route)) {
+          if (!state.formActions.length) failures.push(viewport.name + " " + route + ": form not found");
+          if (state.formActions.some(action => !/^https:\/\/formspree\.io\/f\//i.test(action))) {
+            failures.push(viewport.name + " " + route + ": unexpected form submission endpoint");
+          }
+        }
+
+        if (viewport.name !== "desktop" && route === "/") {
+          if (!state.menuButton || !state.navLinks) {
+            failures.push(viewport.name + " homepage: responsive navigation controls missing");
+          } else {
+            await page.locator("#menuBtn").click();
+            const opened = await page.locator("#navLinks").evaluate(node =>
+              node.classList.contains("open") &&
+              getComputedStyle(node).display !== "none" &&
+              getComputedStyle(node).visibility !== "hidden"
+            );
+            if (!opened) failures.push(viewport.name + " homepage: mobile navigation did not open");
+            await page.locator("#menuBtn").click();
+          }
+        }
+
+        console.log("PASS", viewport.name, route, response.status(),
+          "title=" + state.title, "width=" + state.documentWidth + "/" + state.viewportWidth);
+      } catch (error) {
+        failures.push(viewport.name + " " + route + ": " + error.message);
+        console.error("FAIL", viewport.name, route, error.message);
+      }
+    }
+
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+
+if (failures.length) {
+  console.error("\nBrowser QA failures:");
+  for (const failure of failures) console.error(" - " + failure);
+  process.exit(1);
+}
+console.log("\nResponsive browser QA passed for all 6 routes at 3 viewport sizes.");
