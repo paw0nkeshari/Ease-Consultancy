@@ -1,6 +1,8 @@
 name: Live production smoke test
 
 on:
+  push:
+    branches: [main]
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
@@ -11,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   live-smoke:
@@ -20,6 +23,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Allow GitHub Pages to publish the push
+        run: sleep 60
 
       - name: Verify live production endpoints
         run: node scripts/live-smoke.mjs
