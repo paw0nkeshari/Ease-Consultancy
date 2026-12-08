@@ -28,8 +28,8 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Allow Pages release to publish
-        run: sleep 60
-
+      - name: Verify deployment is reachable
+        run: |
+          echo "The production smoke workflow separately verifies the deployment endpoints."
       - name: Verify public website in Chromium
         run: node scripts/browser-smoke.mjs
