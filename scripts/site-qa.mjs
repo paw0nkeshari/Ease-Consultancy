@@ -24,9 +24,9 @@ function read(file) {
 }
 
 function attr(tag, name) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = tag.match(new RegExp("\\b" + escaped + "\\s*=\\s*([\\"'])(.*?)\\1", "i"));
-  return match ? match[2] : "";
+  const attributes = [...tag.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)];
+  const match = attributes.find(entry => entry[1].toLowerCase() === name.toLowerCase());
+  return match ? (match[2] ?? match[3]) : "";
 }
 
 function tags(html, name) {
@@ -109,10 +109,16 @@ function main() {
         FAILURES.push(file + " has missing local target: " + match[2] + " -> " + target.file);
         continue;
       }
-      if (target.fragment && /\.html?$/i.test(target.file) && idMap.has(target.file)) {
-        if (!idMap.get(target.file).has(target.fragment)) {
-          FAILURES.push(file + " links to missing fragment: " + match[2]);
-        }
+
+    }
+  }
+
+  // Validate fragments after every page ID set has been loaded.
+  for (const [file, html] of htmlMap) {
+    for (const match of html.matchAll(/\b(?:href|src|action|poster)\s*=\s*(["'])(.*?)\1/gi)) {
+      const target = resolveLocalTarget(file, match[2]);
+      if (target && target.fragment && idMap.has(target.file) && !idMap.get(target.file).has(target.fragment)) {
+        FAILURES.push(file + " links to missing fragment: " + match[2]);
       }
     }
   }
@@ -222,7 +228,7 @@ function main() {
     }
   }
   for (const id of ["contactForm", "careerForm", "bookingForm"]) {
-    const found = forms.some(({ html }) => new RegExp("id=[\\"']" + id + "[\\"']", "i").test(html));
+    const found = forms.some(({ html }) => html.includes('id="' + id + '"') || html.includes("id='" + id + "'"));
     if (!found) FAILURES.push("Expected enquiry form is missing: " + id);
   }
 
