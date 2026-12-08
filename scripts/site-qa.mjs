@@ -38,7 +38,9 @@ function meta(html, key, value) {
 }
 
 function isExternal(url) {
-  return /^(?:https?:|mailto:|tel:|javascript:|data:|blob:|sms:|geo:|//)/i.test(url);
+  const value = String(url).toLowerCase();
+  return ["http:", "https:", "mailto:", "tel:", "javascript:", "data:", "blob:", "sms:", "geo:", "//"]
+    .some(prefix => value.startsWith(prefix));
 }
 
 function decodePath(value) {
