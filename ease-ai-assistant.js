@@ -123,7 +123,7 @@
     const questionPatterns = QUESTION_PATTERN_INDEX.get(page.url) || [];
     const normalizedQuestionPatterns = questionPatterns.map(pattern => normalize(pattern));
     const questionPatternTerms = normalizedQuestionPatterns.map(pattern =>
-      [...new Set(pattern.split(/\\s+/).filter(term => term.length > 1 && !STOP.has(term)))]
+      [...new Set(pattern.split(/\s+/).filter(term => term.length > 1 && !STOP.has(term)))]
     );
     return {
       page,
@@ -141,7 +141,7 @@
 
   function getKnowledge(query) {
     const normalized = normalize(query);
-    const terms = normalized.split(/\\s+/).filter(term => term.length > 1 && !STOP.has(term));
+    const terms = normalized.split(/\s+/).filter(term => term.length > 1 && !STOP.has(term));
     SYNONYMS.forEach(group => {
       if (group.aliases.some(alias => normalized.includes(normalize(alias)))) group.terms.forEach(term => terms.push(normalize(term)));
     });
@@ -360,11 +360,11 @@
     else if (!/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|fees?|price|pricing|charges?|process|steps?|timeline|how long|next step|what next|aur|aur batao|thoda aur|detail mein|documents kya|fees kya|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\\s]*$/i.test(normalize(question))) lastKnowledgeHits = [];
     const fallback = reason => {
       const local = localReply(question, matches);
-      const isHindiFallback = language === "hi" || (language === "both" && /[\\u0900-\\u097F]/.test(question));
+      const isHindiFallback = language === "hi" || (language === "both" && /[\u0900-\u097F]/.test(question));
       const availabilityNote = isHindiFallback
         ? "Live AI अभी उपलब्ध नहीं है; यह जवाब केवल Ease Consultancy की वेबसाइट पर प्रकाशित जानकारी पर आधारित है।"
         : "Live AI is unavailable right now; this answer uses only information published on the Ease Consultancy website.";
-      const answer = local.answer + "\\n\\n" + availabilityNote;
+      const answer = local.answer + "\n\n" + availabilityNote;
       const textNode = loading.querySelector(".ease-ai-message-text");
       if (textNode) textNode.textContent = answer;
       addSources(loading, local.sources, "Ease Consultancy website sources");
