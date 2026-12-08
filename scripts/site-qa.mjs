@@ -63,7 +63,7 @@ function resolveLocalTarget(currentPage, rawUrl) {
   let target = decoded.startsWith("/")
     ? decoded.replace(/^\/+/, "")
     : path.posix.normalize(path.posix.join(path.posix.dirname(currentPage), decoded));
-  if (target === ".") target = "index.html";
+  if (target === "" || target === ".") target = "index.html";
   if (target.endsWith("/")) target += "index.html";
   const fragment = clean.includes("#") ? decodePath(clean.split("#").pop()) : "";
   return { file: target, fragment };
@@ -72,7 +72,7 @@ function resolveLocalTarget(currentPage, rawUrl) {
 function canonicalExpected(file) {
   return file === "index.html"
     ? "https://easeconsultancy.in/"
-    : "https://easeconsultancy.in/" + encodeURI(file);
+    : "https://easeconsultancy.in/" + encodeURIComponent(file).replace(/%2F/gi, "/");
 }
 
 function main() {
@@ -94,7 +94,7 @@ function main() {
   for (const file of htmlPages) {
     const html = read(file);
     htmlMap.set(file, html);
-    const ids = [...html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2]);
+    const ids = [...html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2]).filter(id => !/[${}]/.test(id));
     const idSet = new Set();
     const duplicates = new Set();
     for (const id of ids) {
