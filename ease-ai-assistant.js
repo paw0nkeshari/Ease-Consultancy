@@ -98,58 +98,76 @@
   ];
   const normalize = value => String(value || "").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
   const RESPONSE_LIBRARY_RECORDS = Array.isArray(window.EASE_AI_KNOWLEDGE) ? window.EASE_AI_KNOWLEDGE : [];
-  const RESPONSE_PATTERN_RECORDS = Array.isArray(window.EASE_AI_RESPONSE_LIBRARY) ? window.EASE_AI_RESPONSE_LIBRARY : [];
+  const RESPONSE_PATTERN_SOURCE = window.EASE_AI_RESPONSE_LIBRARY || [];
   const QUESTION_PATTERN_INDEX = new Map();
-  RESPONSE_PATTERN_RECORDS.forEach(record => {
-    if (!record || !record.pageUrl || !record.question) return;
-    if (!QUESTION_PATTERN_INDEX.has(record.pageUrl)) QUESTION_PATTERN_INDEX.set(record.pageUrl, []);
-    QUESTION_PATTERN_INDEX.get(record.pageUrl).push(record.question);
-  });
-  const RESPONSE_PATTERN_COUNT = RESPONSE_PATTERN_RECORDS.length;
+  if (Array.isArray(RESPONSE_PATTERN_SOURCE)) {
+    RESPONSE_PATTERN_SOURCE.forEach(record => {
+      if (!record || !record.pageUrl || !record.question) return;
+      if (!QUESTION_PATTERN_INDEX.has(record.pageUrl)) QUESTION_PATTERN_INDEX.set(record.pageUrl, []);
+      QUESTION_PATTERN_INDEX.get(record.pageUrl).push(record.question);
+    });
+  } else if (RESPONSE_PATTERN_SOURCE && typeof RESPONSE_PATTERN_SOURCE === "object") {
+    Object.entries(RESPONSE_PATTERN_SOURCE).forEach(([pageUrl, questions]) => {
+      if (pageUrl && Array.isArray(questions)) QUESTION_PATTERN_INDEX.set(pageUrl, questions.filter(question => typeof question === "string"));
+    });
+  }
+  const RESPONSE_PATTERN_COUNT = [...QUESTION_PATTERN_INDEX.values()].reduce((count, questions) => count + questions.length, 0);
   window.EASE_AI_RESPONSE_STATS = {
-    version: (window.EASE_AI_RESPONSE_LIBRARY_META || {}).version || "2.0",
+    version: (window.EASE_AI_RESPONSE_LIBRARY_META || {}).version || "2.2",
     indexedPages: RESPONSE_LIBRARY_RECORDS.length,
     questionAnswerMappings: RESPONSE_PATTERN_COUNT
   };
 
+  // Normalize the website knowledge once, rather than repeating the work on every visitor question.
+  const SEARCH_RECORDS = RESPONSE_LIBRARY_RECORDS.map(page => {
+    const questionPatterns = QUESTION_PATTERN_INDEX.get(page.url) || [];
+    const normalizedQuestionPatterns = questionPatterns.map(pattern => normalize(pattern));
+    const questionPatternTerms = normalizedQuestionPatterns.map(pattern =>
+      [...new Set(pattern.split(/\s+/).filter(term => term.length > 1 && !STOP.has(term)))]
+    );
+    return {
+      page,
+      title: normalize(page.title),
+      description: normalize(page.description),
+      headings: normalize((page.headings || []).join(" ")),
+      summary: normalize((page.summary || []).join(" ")),
+      sections: normalize((page.sections || []).map(section => [section.heading, section.text].join(" ")).join(" ")),
+      bodyText: normalize(page.bodyText || ""),
+      questionText: normalize(questionPatterns.join(" ")),
+      normalizedQuestionPatterns,
+      questionPatternTerms
+    };
+  });
+
   function getKnowledge(query) {
     const normalized = normalize(query);
-    const terms = normalized.split(/\s+/).filter(t => t.length > 1 && !STOP.has(t));
+    const terms = normalized.split(/\s+/).filter(term => term.length > 1 && !STOP.has(term));
     SYNONYMS.forEach(group => {
       if (group.aliases.some(alias => normalized.includes(normalize(alias)))) group.terms.forEach(term => terms.push(normalize(term)));
     });
     const uniqueTerms = [...new Set(terms)].filter(Boolean);
-    const records = RESPONSE_LIBRARY_RECORDS;
-    return records.map(page => {
-      const title = normalize(page.title), description = normalize(page.description);
-      const headings = normalize((page.headings || []).join(" "));
-      const summary = normalize((page.summary || []).join(" "));
-      const sections = normalize((page.sections || []).map(section => [section.heading, section.text].join(" ")).join(" "));
-      const bodyText = normalize(page.bodyText || "");
-      const questionPatterns = QUESTION_PATTERN_INDEX.get(page.url) || [];
-      const questionText = normalize(questionPatterns.join(" "));
+    return SEARCH_RECORDS.map(record => {
       let score = 0;
       uniqueTerms.forEach(term => {
-        if (title.includes(term)) score += 7;
-        if (description.includes(term)) score += 4;
-        if (headings.includes(term)) score += 3;
-        if (summary.includes(term)) score += 1;
-        if (sections.includes(term)) score += 2.5;
-        if (bodyText.includes(term)) score += 1.5;
-        if (questionText.includes(term)) score += 0.35;
+        if (record.title.includes(term)) score += 7;
+        if (record.description.includes(term)) score += 4;
+        if (record.headings.includes(term)) score += 3;
+        if (record.summary.includes(term)) score += 1;
+        if (record.sections.includes(term)) score += 2.5;
+        if (record.bodyText.includes(term)) score += 1.5;
+        if (record.questionText.includes(term)) score += 0.35;
       });
-      if (normalized.length > 3 && title.includes(normalized)) score += 12;
-      if (questionPatterns.some(pattern => normalize(pattern) === normalized)) score += 16;
-      // Contextual query phrase matching helps with natural-language variations without inventing facts.
+      if (normalized.length > 3 && record.title.includes(normalized)) score += 12;
+      if (record.normalizedQuestionPatterns.includes(normalized)) score += 16;
+      // Cached question tokens keep natural-language matching responsive on repeat queries.
       if (uniqueTerms.length >= 2) {
-        const bestPhraseCoverage = questionPatterns.reduce((best, pattern) => {
-          const pTerms = new Set(normalize(pattern).split(/\s+/).filter(t => t.length > 1 && !STOP.has(t)));
-          const overlap = uniqueTerms.filter(term => pTerms.has(term)).length;
+        const bestPhraseCoverage = record.questionPatternTerms.reduce((best, patternTerms) => {
+          const overlap = uniqueTerms.filter(term => patternTerms.includes(term)).length;
           return Math.max(best, overlap / uniqueTerms.length);
         }, 0);
         if (bestPhraseCoverage >= 0.5) score += Math.round(bestPhraseCoverage * 7);
       }
-      return { ...page, score };
+      return { ...record.page, score };
     }).filter(page => page.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
   }
   let lastKnowledgeHits = [];
@@ -327,7 +345,7 @@
       if (/^(hi+|h+i+|hello|hey|namaste|नमस्ते)/i.test(normalize(question))) {
         addSources(bubble, [{ title: "Ease Consultancy Home", url: "index.html" }], "Explore Ease Consultancy");
       } else if (/(what services|services do you provide|services do you offer|list your services|your services|service list|aapki services|aap kya services|kaun kaun si services|आप कौन सी सेवाएँ|आपकी सेवाएँ|कौन कौन सी सेवाएँ)/i.test(normalize(question))) {
-        const serviceUrls = ["Accounting.html", "GST Services.html", "Income Tax Services.html", "Auditing.html", "Company Services.html", "Certifications.html", "Business Startup.html"];
+        const serviceUrls = ["Accounting.html", "GST Services.html", "Income Tax Services.html", "Salary Slip & Payroll Services.html", "Finance and Loan.html.html", "Auditing.html", "Company Services.html", "Certifications.html", "Business Startup.html", "Other Tax Services.html", "Representation Litigation.html", "Extra Advisory Services.html"];
         addSources(bubble, serviceUrls.map(url => { const page = RESPONSE_LIBRARY_RECORDS.find(item => item.url === url); return page ? { title: page.title, url: page.url } : null; }).filter(Boolean), "Explore our service pages");
       } else if (/(talk to|speak to|human support|customer care|contact details|contact number|team se baat|consultant se baat|किसी व्यक्ति से बात|टीम से बात|कंसल्टेंट से बात|संपर्क नंबर)/i.test(normalize(question))) {
         addSources(bubble, [{ title: "Contact Us | Ease Consultancy", url: "contact.html" }, { title: "Book a Consultation | Ease Consultancy", url: "consultation-availability.html" }], "Contact the team");
@@ -339,12 +357,18 @@
     const loading = say("Gemini is checking your question…");
     const matches = getKnowledge(question);
     if (matches.length) lastKnowledgeHits = matches.slice(0, 6);
+    else if (!/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|fees?|price|pricing|charges?|process|steps?|timeline|how long|next step|what next|aur|aur batao|thoda aur|detail mein|documents kya|fees kya|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\\s]*$/i.test(normalize(question))) lastKnowledgeHits = [];
     const fallback = reason => {
       const local = localReply(question, matches);
+      const isHindiFallback = language === "hi" || (language === "both" && /[\u0900-\u097F]/.test(question));
+      const availabilityNote = isHindiFallback
+        ? "Live AI अभी उपलब्ध नहीं है; यह जवाब केवल Ease Consultancy की वेबसाइट पर प्रकाशित जानकारी पर आधारित है।"
+        : "Live AI is unavailable right now; this answer uses only information published on the Ease Consultancy website.";
+      const answer = local.answer + "\n\n" + availabilityNote;
       const textNode = loading.querySelector(".ease-ai-message-text");
-      if (textNode) textNode.textContent = local.answer;
+      if (textNode) textNode.textContent = answer;
       addSources(loading, local.sources, "Ease Consultancy website sources");
-      history.push({ role: "model", text: local.answer });
+      history.push({ role: "model", text: answer });
     };
     try {
       if (!API_BASE) {
@@ -397,13 +421,26 @@
     const item = say("Checking the website's published regulatory update information…");
     try {
       if (!API_BASE) throw new Error("The live updates service is not connected.");
-      const response = await fetch(API_BASE + "/api/updates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language }) });
+      const updatesController = new AbortController();
+      const updatesTimer = setTimeout(() => updatesController.abort(), GEMINI_TIMEOUT_MS);
+      let response;
+      try {
+        response = await fetch(API_BASE + "/api/updates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: updatesController.signal,
+          body: JSON.stringify({ language })
+        });
+      } finally {
+        clearTimeout(updatesTimer);
+      }
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Update service unavailable");
       item.querySelector(".ease-ai-message-text").textContent = data.answer || "No update summary is available right now.";
       addSources(item, data.sources || [], "Official / reference sources");
     } catch (error) {
-      item.querySelector(".ease-ai-message-text").textContent = "Live regulatory updates are unavailable right now. The assistant can still answer questions from Ease Consultancy's website information. For current legal or tax deadlines, please verify the official notification or contact the team.";
+      item.querySelector(".ease-ai-message-text").textContent = "Live regulatory updates are unavailable right now. Please check the website's Business & Compliance Updates page and verify the original official notification before acting.";
+      addSources(item, [{ title: "Business & Compliance Updates | Ease Consultancy", url: "updates.html" }, { title: "Contact Us | Ease Consultancy", url: "contact.html" }], "Website information");
     } finally {
       busy = false; $("ease-ai-updates").disabled = false; messages.scrollTop = messages.scrollHeight;
     }
