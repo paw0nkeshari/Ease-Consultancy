@@ -704,29 +704,6 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
  }
 })();
 </script>
-<script id="ease-three-theme-cycle">
-(()=>{
- const body=document.body, original=document.getElementById("modeToggle");
- if(!original)return;
- const btn=original.cloneNode(true);original.replaceWith(btn);
- const themes=["light","dark","midnight"];
- const icons={light:'<i class="fa-solid fa-moon"></i>',dark:'<i class="fa-solid fa-sun"></i>',midnight:'<i class="fa-solid fa-star"></i>'};
- const labels={light:"Switch to dark theme",dark:"Switch to midnight theme",midnight:"Switch to light theme"};
- const apply=t=>{
-   body.classList.remove("dark","theme-midnight");
-   if(t==="dark")body.classList.add("dark");
-   if(t==="midnight")body.classList.add("theme-midnight");
-   btn.innerHTML=icons[t];btn.setAttribute("aria-label",labels[t]);btn.title=labels[t];
-   try{localStorage.setItem("easeTheme",t)}catch(e){}
- };
- let current;
- try{current=localStorage.getItem("easeTheme")||"light"}catch(e){current="light"}
- if(!themes.includes(current))current="light";
- apply(current);
- btn.addEventListener("click",()=>{current=themes[(themes.indexOf(current)+1)%themes.length];apply(current)});
- window.addEventListener("storage",e=>{if(e.key==="easeTheme"){current=themes.includes(e.newValue)?e.newValue:"light";apply(current)}});
-})();
-</script>
 <div aria-labelledby="ease-feedback-title" aria-modal="true" id="ease-feedback-modal" role="dialog">
 <div class="ease-feedback-card">
 <div class="ease-feedback-top">
