@@ -268,15 +268,19 @@ try {
         continue;
       }
       const answer = data.answer;
+      const missing = test.required.filter(pattern => !pattern.test(answer));
+      const forbidden = test.forbidden.filter(pattern => pattern.test(answer));
+      const hasClickableServiceLink =
+        answer.includes("](" + test.link + ")") ||
+        answer.includes("](/" + test.link + ")") ||
+        answer.includes("](https://easeconsultancy.in/" + test.link + ")");
       if (devanagariPattern.test(answer) || romanHindiPattern.test(answer)) {
         failures.push("AI domain-quality test " + test.label + ": English mode returned Hindi/Hinglish wording.");
-      } else if (!test.required.every(pattern => pattern.test(answer))) {
+      } else if (missing.length) {
         failures.push("AI domain-quality test " + test.label + ": response missed an expected topic or qualification.");
-      } else if (!new RegExp("\\]\\(\\s*" + test.link.replace(/[.*+?^\{\}()|[\]\\\\]/g, "\\\\      } else if (!answer.includes(test.link)) {
-        failures.push("AI domain-quality test " + test.label + ": answer did not link to the matching supplied service page.");") + "\\s*\\)", "i").test(answer) &&
-                 !answer.includes("https://easeconsultancy.in/" + test.link)) {
+      } else if (!hasClickableServiceLink) {
         failures.push("AI domain-quality test " + test.label + ": answer did not include the exact clickable service URL. Answer excerpt: " + answer.slice(-500));
-      } else if (/guaranteed approval|100% approval|guaranteed refund|everyone must submit|always mandatory/i.test(answer)) {
+      } else if (forbidden.length || /guaranteed approval|100% approval|guaranteed refund|everyone must submit|always mandatory/i.test(answer)) {
         failures.push("AI domain-quality test " + test.label + ": potentially misleading guarantee or universal requirement detected.");
       } else {
         console.log("PASS AI domain-quality response:", test.label);
