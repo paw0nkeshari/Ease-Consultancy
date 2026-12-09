@@ -31,6 +31,42 @@
   // Each indexed site page receives 52 searchable English/Hinglish/Hindi question forms.
   // With 102 indexed pages the library exposes 5,304 page-specific query patterns. Answers remain source-grounded.
   const panel = $("ease-ai-panel"), messages = $("ease-ai-messages"), input = $("ease-ai-input");
+  // Render a small, safe Markdown subset from AI replies. Never inject model HTML.
+  const renderAssistantText = (node, value) => {
+    node.replaceChildren();
+    const addInline = (parent, text) => {
+      const pattern = /\\*\\*(.+?)\\*\\*|\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+|[^\\s)]+)\\)/g;
+      let cursor = 0, match;
+      while ((match = pattern.exec(text))) {
+        parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+        if (match[1]) {
+          const strong = document.createElement("strong");
+          strong.textContent = match[1]; parent.appendChild(strong);
+        } else {
+          try {
+            const url = new URL(match[3], location.href);
+            if (url.protocol === "https:" && (url.origin === location.origin || /^https:\/\//i.test(match[3]))) {
+              const link = document.createElement("a");
+              link.href = url.href; link.textContent = match[2];
+              link.target = "_blank"; link.rel = "noopener noreferrer";
+              parent.appendChild(link);
+            } else parent.appendChild(document.createTextNode(match[2]));
+          } catch (_) { parent.appendChild(document.createTextNode(match[2])); }
+        }
+        cursor = pattern.lastIndex;
+      }
+      parent.appendChild(document.createTextNode(text.slice(cursor)));
+    };
+    String(value || "").replace(/\\r/g, "").split("\\n").forEach(line => {
+      if (!line.trim()) { node.appendChild(document.createElement("br")); return; }
+      const heading = line.match(/^\\s{0,3}(#{1,3})\\s+(.+)$/);
+      const bullet = line.match(/^\\s*(?:[-*•])\\s+(.+)$/);
+      const target = heading ? document.createElement("strong") : document.createElement("div");
+      if (heading) target.className = "ease-ai-answer-heading";
+      addInline(target, heading ? heading[2] : bullet ? "• " + bullet[1] : line);
+      node.appendChild(target);
+    });
+  };
   const say = (text, who = "assistant") => {
     const bubble = document.createElement("div");
     bubble.className = `ease-ai-message ${who}`;
@@ -413,7 +449,7 @@
         : "Live AI is unavailable right now; this answer uses only information published on the Ease Consultancy website.";
       const answer = local.answer + "\n\n" + availabilityNote;
       const textNode = loading.querySelector(".ease-ai-message-text");
-      if (textNode) textNode.textContent = answer;
+      if (textNode) renderAssistantText(textNode, answer);
       addAnswerMode(loading, "Self AI · Website knowledge", "self-ai");
       addSources(loading, local.sources, "Ease Consultancy website sources");
       history.push({ role: "model", text: answer });
@@ -448,7 +484,7 @@
       if (answerFinalized || controller.signal.aborted || !loading.isConnected) return;
       answerFinalized = true;
       const textNode = loading.querySelector(".ease-ai-message-text");
-      if (textNode) textNode.textContent = data.answer;
+      if (textNode) renderAssistantText(textNode, data.answer);
       addAnswerMode(loading, "Gemini · Live AI", "gemini");
       const sources = [...(Array.isArray(data.sources) ? data.sources : []), ...matches.slice(0, 3).map(p => ({ title: p.title, url: new URL(p.url, location.href).href }))];
       addSources(loading, sources, "Helpful sources");
