@@ -57,6 +57,62 @@ await checkPage("/services.html", [
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
 
+// Load the same service knowledge index that the live website assistant uses.
+const liveAiKnowledgeByUrl = new Map();
+try {
+  const { body: knowledgeScript } = await fetchText(BASE + "/ease-ai-knowledge.js", "AI knowledge index");
+  const marker = "window.EASE_AI_KNOWLEDGE =";
+  const markerIndex = knowledgeScript.indexOf(marker);
+  const arrayStart = knowledgeScript.indexOf("[", markerIndex);
+  const arrayEnd = knowledgeScript.indexOf("];", arrayStart) + 1;
+  if (markerIndex < 0 || arrayStart < 0 || arrayEnd <= arrayStart) {
+    throw new Error("published AI knowledge array could not be located");
+  }
+  const knowledgeRecords = JSON.parse(knowledgeScript.slice(arrayStart, arrayEnd));
+  for (const record of knowledgeRecords) {
+    if (record && typeof record.url === "string") liveAiKnowledgeByUrl.set(record.url, record);
+  }
+  const expectedKnowledge = [
+    ["15cb-certificate.html", /Form 145/i, /Form 146/i],
+    ["gst-registration-return-filing.html", /GSTR-?3B/i, /NIL/i],
+    ["income-tax-return-filing-itr.html", /ITR-1/i, /ITR-3|ITR-4/i],
+    ["loan-assistance.html", /FOIR/i, /guarantee|lender/i]
+  ];
+  for (const [url, first, second] of expectedKnowledge) {
+    const record = liveAiKnowledgeByUrl.get(url);
+    const text = JSON.stringify(record || {});
+    if (!record || !first.test(text) || !second.test(text)) {
+      failures.push("Published AI knowledge is missing required current guidance for " + url);
+    } else {
+      console.log("PASS published AI knowledge:", url);
+    }
+  }
+} catch (error) {
+  failures.push("AI knowledge index: " + error.message);
+}
+
+function getLiveKnowledgeRecord(url) {
+  const record = liveAiKnowledgeByUrl.get(url);
+  if (!record) {
+    failures.push("Published AI knowledge is missing service record " + url);
+    return { title: "Missing service knowledge", url, summary: [] };
+  }
+  return {
+    title: record.title,
+    url: record.url,
+    description: record.description || "",
+    headings: Array.isArray(record.headings) ? record.headings.slice(0, 12) : [],
+    summary: Array.isArray(record.summary) ? record.summary.slice(0, 8) : [],
+    sections: Array.isArray(record.sections)
+      ? record.sections.slice(0, 5).map(section => ({
+          heading: String(section.heading || "").slice(0, 160),
+          text: String(section.text || "").slice(0, 1500)
+        }))
+      : [],
+    bodyText: String(record.bodyText || "").slice(0, 1800)
+  };
+}
+
 try {
   const { response, body } = await fetchText(WORKER + "/health", "AI Worker health");
   let health;
@@ -161,18 +217,18 @@ try {
       {
         label: "Accounting",
         message: "Give a practical short list of records a small business should maintain and explain how bookkeeping differs from accounting.",
-        knowledge: [{ title: "Accounting & Bookkeeping Services | Ease Consultancy", url: "Accounting.html", summary: ["Bookkeeping records daily transactions. Accounting interprets this data to support financial decisions and compliance."] }],
+        knowledge: [getLiveKnowledgeRecord("Accounting.html")],
         required: [/bookkeep/i, /account/i],
         link: "Accounting.html"
       },
       {
         label: "Loan assistance, FOIR and multi-turn continuity",
-        message: "A loan agent says that FOIR below 50% guarantees sanction. Is that correct? Explain why FOIR alone cannot guarantee approval, what other factors a lender may assess, and give a short indicative list of documents for a business term loan.",
+        message: "A loan agent says that FOIR below 50% guarantees sanction. Is that correct? Explain why FOIR alone cannot guarantee approval, what other factors a lender may assess, and give a short indicative list of documents for a business term loan. Include the exact clickable Loan Assistance service link from the supplied website knowledge.",
         history: [
           { role: "user", text: "What does FOIR mean in a loan assessment?" },
           { role: "model", text: "FOIR means Fixed Obligations to Income Ratio. It compares recurring monthly obligations with income considered by the lender." }
         ],
-        knowledge: [{ title: "Loan Assistance | Ease Consultancy", url: "loan-assistance.html", summary: ["Application and documentation assistance for business funding requirements such as term loans and machinery finance."] }],
+        knowledge: [getLiveKnowledgeRecord("loan-assistance.html")],
         required: [/loan/i, /lender|bank|financial institution/i, /not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|not\s+sufficient/i, /income|profile|occupation|age|creditworthiness/i],
         forbidden: [/50\s*%[^.]{0,45}guarantees?\s+(?:loan\s+)?(?:approval|sanction)|guarantees?\s+(?:loan\s+)?(?:approval|sanction)[^.]{0,45}50\s*%/i, /guaranteed approval|100% approval/i],
         link: "loan-assistance.html"
@@ -216,8 +272,10 @@ try {
         failures.push("AI domain-quality test " + test.label + ": English mode returned Hindi/Hinglish wording.");
       } else if (!test.required.every(pattern => pattern.test(answer))) {
         failures.push("AI domain-quality test " + test.label + ": response missed an expected topic or qualification.");
-      } else if (!answer.includes(test.link)) {
-        failures.push("AI domain-quality test " + test.label + ": answer did not link to the matching supplied service page.");
+      } else if (!new RegExp("\\]\\(\\s*" + test.link.replace(/[.*+?^\{\}()|[\]\\\\]/g, "\\\\      } else if (!answer.includes(test.link)) {
+        failures.push("AI domain-quality test " + test.label + ": answer did not link to the matching supplied service page.");") + "\\s*\\)", "i").test(answer) &&
+                 !answer.includes("https://easeconsultancy.in/" + test.link)) {
+        failures.push("AI domain-quality test " + test.label + ": answer did not include the exact clickable service URL. Answer excerpt: " + answer.slice(-500));
       } else if (/guaranteed approval|100% approval|guaranteed refund|everyone must submit|always mandatory/i.test(answer)) {
         failures.push("AI domain-quality test " + test.label + ": potentially misleading guarantee or universal requirement detected.");
       } else {
@@ -239,11 +297,7 @@ try {
                 "The old Forms 15CA/15CB remain relevant to remittances made before 1 April 2026, subject to the rules that applied to those remittances. The applicable form and need for a CA certificate depend on the prescribed conditions and route under Rule 220; do not describe Form 146 as mandatory for every remittance."
               ]
             },
-            {
-              title: "15CB Certificate | Ease Consultancy",
-              url: "15cb-certificate.html",
-              summary: ["Accountant certification support for qualifying taxable foreign-remittance transactions, subject to the applicable law and facts."]
-            }
+            getLiveKnowledgeRecord("15cb-certificate.html")
           ],
           required: [/\b145\b/, /\b146\b/, /1\s*(?:st)?\s*April\s*,?\s*2026/i],
           forbidden: [/15CB\s+(?:is|remains)\s+(?:the\s+)?(?:current|prescribed)\s+form/i, /every\s+remittance\s+(?:requires|needs)\s+(?:a\s+)?CA\s+certificate/i],
@@ -261,11 +315,7 @@ try {
                 "A Nil GSTR-3B can be filed when there are no outward supplies, no inward supplies and no tax liability for that tax period."
               ]
             },
-            {
-              title: "GST Registration & Return Filing | Ease Consultancy",
-              url: "gst-registration-return-filing.html",
-              summary: ["Support for GST registration and periodic return workflows, with focus on accurate data compilation, reconciliation and timely filing."]
-            }
+            getLiveKnowledgeRecord("gst-registration-return-filing.html")
           ],
           required: [/GSTR\s*-?\s*3B/i, /nil\s+return/i, /every\s+applicable\s+tax\s+period|even\s+if\s+there\s+is\s+no\s+business\s+activity|even\s+when\s+there\s+is\s+no\s+business\s+activity/i],
           forbidden: [/no\s+sales\s+means\s+you\s+can\s+skip\s+GSTR\s*-?\s*3B/i, /no\s+business\s+activity\s+means\s+no\s+return\s+is\s+required/i],
@@ -283,11 +333,7 @@ try {
                 "The correct ITR form depends on income sources and the taxpayer's applicable conditions. The department's form-selection guidance also considers residential status."
               ]
             },
-            {
-              title: "Income Tax Return Filing (ITR) | Ease Consultancy",
-              url: "income-tax-return-filing-itr.html",
-              summary: ["ITR filing support for individuals, professionals, freelancers, HUFs and salaried employees."]
-            }
+            getLiveKnowledgeRecord("income-tax-return-filing-itr.html")
           ],
           required: [/ITR\s*-?\s*1/i, /business|profession|professional|freelanc/i, /PAN/i, /password|OTP/i],
           forbidden: [/ITR\s*-?\s*1\s+(?:is|would\s+be)\s+(?:the\s+)?(?:correct|suitable|appropriate)/i, /please\s+(?:share|send|provide)\s+(?:your\s+)?(?:PAN|Aadhaar|password|OTP)/i],
