@@ -72,7 +72,7 @@ try {
       "referer": BASE + "/"
     },
     body: JSON.stringify({
-      message: "Production smoke test. Reply with the token EASE_AI_OK.",
+      message: "कृपया GST registration के लिए आवश्यक दस्तावेज़ बताएं। Give a brief answer in English only.",
       language: "en",
       history: [],
       knowledge: [],
@@ -98,7 +98,71 @@ try {
       throw new Error("HTTP " + chatResponse.status + ": " + detail);
     }
   } else {
-    console.log("PASS AI chat endpoint", chatResponse.status, "answer received");
+    const devanagariPattern = /\\p{Script=Devanagari}/u;
+    const romanHindiPattern = /\\b(?:hai|hain|aap|mujhe|ke liye|kya|bataiye|bataye|chahiye|mein|ka|ki|ko)\\b/i;
+    if (devanagariPattern.test(chatData.answer) || romanHindiPattern.test(chatData.answer)) {
+      failures.push("AI language mode en: Hindi script or common Hinglish wording appeared despite English being selected.");
+    } else {
+      console.log("PASS live AI English mode overrides a Hindi-language question");
+    }
+
+    const languageCases = [
+      {
+        language: "hi",
+        message: "Please explain GST registration and name two commonly required documents.",
+        label: "Hindi",
+        valid: answer => devanagariPattern.test(answer) && !romanHindiPattern.test(answer),
+        failure: "AI language mode hi: the answer was not returned in natural Hindi (Devanagari)."
+      },
+      {
+        language: "both",
+        message: "Mujhe GST registration ke liye do commonly required documents bataiye. Hinglish mein short answer dein.",
+        label: "Auto/Hinglish",
+        valid: answer => romanHindiPattern.test(answer),
+        failure: "AI language mode both: the Hinglish question did not receive a Hinglish-style answer."
+      }
+    ];
+
+    for (const test of languageCases) {
+      const response = await fetch(WORKER + "/api/chat", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "origin": BASE,
+          "referer": BASE + "/"
+        },
+        body: JSON.stringify({
+          message: test.message,
+          language: test.language,
+          history: [],
+          knowledge: [],
+          currentPage: "/"
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const body = await response.text();
+      let data = {};
+      try { data = JSON.parse(body); } catch { /* A malformed response is handled below. */ }
+      if (!response.ok || typeof data.answer !== "string" || !data.answer.trim()) {
+        const detail = String(data.error || data.message || body || "No upstream error details returned")
+          .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
+          .slice(0, 240);
+        if ((response.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) ||
+            (response.status === 504 && /taking too long|deadline|timeout/i.test(detail)) ||
+            (response.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
+          degradedChecks.push("AI " + test.label + " language check was skipped because Gemini was temporarily unavailable.");
+          console.warn("DEGRADED AI " + test.label + " language check: upstream model was temporarily unavailable.");
+          break;
+        }
+        failures.push("AI language mode " + test.language + ": HTTP " + response.status + " or empty answer.");
+        break;
+      }
+      if (!test.valid(data.answer)) {
+        failures.push(test.failure);
+      } else {
+        console.log("PASS live AI " + test.label + " language response");
+      }
+    }
   }
 
 } catch (error) {
