@@ -163,6 +163,136 @@ try {
         console.log("PASS live AI " + test.label + " language response");
       }
     }
+
+    const qualityCases = [
+      {
+        label: "GST registration",
+        message: "For a small proprietorship, give a short indicative GST registration checklist. Explain that requirements depend on the case and do not claim every item is mandatory.",
+        knowledge: [{ title: "GST Registration & Return Filing | GST Services", url: "gst-registration-return-filing.html", summary: ["Support for GST registration and periodic return workflows, with focus on accurate data compilation, reconciliation and timely filing.", "Documentation support depends on the taxpayer's records and applicable requirements."] }],
+        required: [/GST/i, /depend|applicable|indicative|vary/i],
+        link: "gst-registration-return-filing.html"
+      },
+      {
+        label: "Income tax",
+        message: "Explain what an income tax return is and what basic records a salaried person may keep ready. Do not guess a filing deadline.",
+        knowledge: [{ title: "Income Tax Return Filing (ITR) | Ease Consultancy", url: "income-tax-return-filing-itr.html", summary: ["ITR filing support for individuals, professionals, freelancers, HUFs and salaried employees."] }],
+        required: [/income tax|ITR/i, /salary|income|Form 16/i],
+        link: "income-tax-return-filing-itr.html"
+      },
+      {
+        label: "Accounting",
+        message: "Give a practical short list of records a small business should maintain and explain how bookkeeping differs from accounting.",
+        knowledge: [{ title: "Accounting & Bookkeeping Services | Ease Consultancy", url: "Accounting.html", summary: ["Bookkeeping records daily transactions. Accounting interprets this data to support financial decisions and compliance."] }],
+        required: [/bookkeep/i, /account/i],
+        link: "Accounting.html"
+      },
+      {
+        label: "Loan assistance",
+        message: "What documents might a business lender ask for when assessing a term-loan application? Explain that the lender decides and approval is not guaranteed.",
+        knowledge: [{ title: "Loan Assistance | Ease Consultancy", url: "loan-assistance.html", summary: ["Application and documentation assistance for business funding requirements such as term loans and machinery finance."] }],
+        required: [/loan/i, /lender|bank|financial institution/i],
+        link: "loan-assistance.html"
+      }
+    ];
+
+    let qualityDegraded = false;
+    for (const test of qualityCases) {
+      const response = await fetch(WORKER + "/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
+        body: JSON.stringify({
+          message: test.message,
+          language: "en",
+          history: [],
+          knowledge: test.knowledge,
+          currentPage: "/"
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const body = await response.text();
+      let data = {};
+      try { data = JSON.parse(body); } catch { /* Invalid JSON is reported below. */ }
+      if (!response.ok || typeof data.answer !== "string" || data.answer.trim().length < 60) {
+        const detail = String(data.error || data.message || body || "Empty or short answer")
+          .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]").slice(0, 220);
+        if ((response.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) ||
+            (response.status === 504 && /taking too long|deadline|timeout/i.test(detail)) ||
+            (response.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
+          degradedChecks.push("AI domain-quality checks stopped at " + test.label + " because Gemini was temporarily unavailable.");
+          console.warn("DEGRADED AI domain-quality check:", test.label);
+          qualityDegraded = true;
+          break;
+        }
+        failures.push("AI domain-quality test " + test.label + ": HTTP " + response.status + " or insufficient answer.");
+        continue;
+      }
+      const answer = data.answer;
+      if (devanagariPattern.test(answer) || romanHindiPattern.test(answer)) {
+        failures.push("AI domain-quality test " + test.label + ": English mode returned Hindi/Hinglish wording.");
+      } else if (!test.required.every(pattern => pattern.test(answer))) {
+        failures.push("AI domain-quality test " + test.label + ": response missed an expected topic or qualification.");
+      } else if (!answer.includes(test.link)) {
+        failures.push("AI domain-quality test " + test.label + ": answer did not link to the matching supplied service page.");
+      } else if (/guaranteed approval|100% approval|guaranteed refund|everyone must submit|always mandatory/i.test(answer)) {
+        failures.push("AI domain-quality test " + test.label + ": potentially misleading guarantee or universal requirement detected.");
+      } else {
+        console.log("PASS AI domain-quality response:", test.label);
+      }
+    }
+
+    if (!qualityDegraded) {
+      const followUp = await fetch(WORKER + "/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
+        body: JSON.stringify({
+          message: "Now explain one practical way a lender may use this ratio.",
+          language: "en",
+          history: [
+            { role: "user", text: "What does FOIR mean in a loan assessment?" },
+            { role: "model", text: "FOIR means Fixed Obligations to Income Ratio. It compares recurring monthly obligations with income considered by the lender." }
+          ],
+          knowledge: [{ title: "Loan Assistance | Ease Consultancy", url: "loan-assistance.html", summary: ["Application and documentation assistance for business funding requirements."] }],
+          currentPage: "/loan-assistance.html"
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const followBody = await followUp.text();
+      let followData = {};
+      try { followData = JSON.parse(followBody); } catch { /* Invalid JSON is reported below. */ }
+      if (!followUp.ok || typeof followData.answer !== "string" || followData.answer.trim().length < 40) {
+        failures.push("AI multi-turn English continuity: follow-up response was missing or too short.");
+      } else if (devanagariPattern.test(followData.answer) || romanHindiPattern.test(followData.answer)) {
+        failures.push("AI multi-turn English continuity: prior context caused the selected English mode to drift.");
+      } else {
+        console.log("PASS AI multi-turn English context continuity");
+      }
+
+      const switched = await fetch(WORKER + "/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
+        body: JSON.stringify({
+          message: "और इसे आसान भाषा में समझाइए।",
+          language: "hi",
+          history: [
+            { role: "user", text: "What does FOIR mean in a loan assessment?" },
+            { role: "model", text: "FOIR compares monthly obligations with income considered by a lender." }
+          ],
+          knowledge: [],
+          currentPage: "/loan-assistance.html"
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const switchedBody = await switched.text();
+      let switchedData = {};
+      try { switchedData = JSON.parse(switchedBody); } catch { /* Invalid JSON is reported below. */ }
+      if (!switched.ok || typeof switchedData.answer !== "string" || !switchedData.answer.trim()) {
+        failures.push("AI multi-turn language switch: Hindi follow-up response was missing.");
+      } else if (!devanagariPattern.test(switchedData.answer)) {
+        failures.push("AI multi-turn language switch: selected Hindi mode did not override English conversation history.");
+      } else {
+        console.log("PASS AI multi-turn language switch overrides previous English context");
+      }
+    }
   }
 
 } catch (error) {
