@@ -361,7 +361,6 @@ try {
       }
     }
 
-    if (!qualityDegraded) {
       const followUp = await fetch(WORKER + "/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
@@ -384,11 +383,11 @@ try {
         failures.push("AI multi-turn English continuity: follow-up response was missing or too short.");
       } else if (devanagariPattern.test(followData.answer) || romanHindiPattern.test(followData.answer)) {
         failures.push("AI multi-turn English continuity: prior context caused the selected English mode to drift.");
-      } else if (!/not\\s+(?:a\\s+)?guarantee|does\\s+not\\s+guarantee|cannot\\s+guarantee|no\\s+guarantee|not\\s+sufficient/i.test(followData.answer)) {
+      } else if (!/not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|not\s+sufficient/i.test(followData.answer)) {
         failures.push("AI FOIR accuracy: response did not reject the claim that 50% FOIR guarantees sanction.");
       } else if (!/lender|bank/i.test(followData.answer) || !/income|profile|occupation|age|creditworthiness/i.test(followData.answer)) {
         failures.push("AI FOIR accuracy: response did not mention lender assessment of the wider borrower profile.");
-      } else if (/50\\s*%[^.]{0,45}guarantees?\\s+(?:loan\\s+)?(?:approval|sanction)|guarantees?\\s+(?:loan\\s+)?(?:approval|sanction)[^.]{0,45}50\\s*%/i.test(followData.answer)) {
+      } else if (/50\s*%[^.]{0,45}guarantees?\s+(?:loan\s+)?(?:approval|sanction)|guarantees?\s+(?:loan\s+)?(?:approval|sanction)[^.]{0,45}50\s*%/i.test(followData.answer)) {
         failures.push("AI FOIR accuracy: response repeated a misleading universal sanction claim.");
       } else {
         console.log("PASS AI FOIR accuracy: no guaranteed-sanction claim; broader lender assessment explained");
