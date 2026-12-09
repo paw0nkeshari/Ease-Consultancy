@@ -268,8 +268,8 @@ try {
         continue;
       }
       const answer = data.answer;
-      const missing = test.required.filter(pattern => !pattern.test(answer));
-      const forbidden = test.forbidden.filter(pattern => pattern.test(answer));
+      const missing = (test.required || []).filter(pattern => !pattern.test(answer));
+      const forbidden = (test.forbidden || []).filter(pattern => pattern.test(answer));
       const hasClickableServiceLink =
         answer.includes("](" + test.link + ")") ||
         answer.includes("](/" + test.link + ")") ||
