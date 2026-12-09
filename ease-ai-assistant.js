@@ -36,61 +36,65 @@
   const renderAssistantText = (node, value) => {
     node.replaceChildren();
     const cleanMarkdownEscapes = input => {
-      const source = String(input || "").replace(/\r/g, "");
+      const source = String(input || "").replace(/\\r/g, "");
       let output = "";
       const escapable = "*_[]()#+.!-" + String.fromCharCode(96);
       for (let i = 0; i < source.length; i += 1) {
-        if (source[i] === "\\" && i + 1 < source.length && escapable.includes(source[i + 1])) {
-          output += source[i + 1];
-          i += 1;
-        } else {
-          output += source[i];
-        }
+        if (source[i] === "\\\\" && i + 1 < source.length && escapable.includes(source[i + 1])) {
+          output += source[i + 1]; i += 1;
+        } else output += source[i];
       }
       return output;
     };
     const addInline = (parent, text) => {
-      const pattern = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+      const pattern = /\\*\\*(.+?)\\*\\*|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)/g;
       let cursor = 0, match;
       while ((match = pattern.exec(text))) {
         parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
         if (match[1]) {
           const strong = document.createElement("strong");
-          strong.textContent = match[1];
-          parent.appendChild(strong);
+          strong.textContent = match[1]; parent.appendChild(strong);
         } else {
           try {
             const url = new URL(match[3], location.href);
-            const isLocalOrSecure = url.protocol === "https:" &&
-              (url.origin === location.origin || /^https:/i.test(match[3]));
-            if (isLocalOrSecure) {
+            if (url.protocol === "https:") {
               const link = document.createElement("a");
-              link.href = url.href;
-              link.textContent = match[2];
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
+              link.href = url.href; link.textContent = match[2];
+              link.target = "_blank"; link.rel = "noopener noreferrer";
               parent.appendChild(link);
-            } else {
-              parent.appendChild(document.createTextNode(match[2]));
-            }
-          } catch (_) {
-            parent.appendChild(document.createTextNode(match[2]));
-          }
+            } else parent.appendChild(document.createTextNode(match[2]));
+          } catch (_) { parent.appendChild(document.createTextNode(match[2])); }
         }
         cursor = pattern.lastIndex;
       }
       parent.appendChild(document.createTextNode(text.slice(cursor)));
     };
-    cleanMarkdownEscapes(value).split(/\r?\n/).forEach(line => {
-      if (!line.trim()) {
-        node.appendChild(document.createElement("br"));
+    let list = null, listType = "";
+    const closeList = () => { list = null; listType = ""; };
+    cleanMarkdownEscapes(value).split(/\\r?\\n/).forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) { closeList(); return; }
+      const heading = line.match(/^ {0,3}(#{1,3}) +(.+)$/);
+      const numbered = line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
+      const bullet = line.match(/^\\s*[-*•]\\s+(.+)$/);
+      if (numbered || bullet) {
+        const type = numbered ? "ol" : "ul";
+        if (!list || listType !== type) {
+          closeList(); list = document.createElement(type);
+          list.className = "ease-ai-answer-list"; node.appendChild(list); listType = type;
+        }
+        const item = document.createElement("li");
+        addInline(item, (numbered || bullet)[1]); list.appendChild(item);
         return;
       }
-      const heading = line.match(/^ {0,3}(#{1,3}) +(.+)$/);
-      const bullet = line.match(/^ *[-*•] +(.+)$/);
-      const target = heading ? document.createElement("strong") : document.createElement("div");
+      closeList();
+      const note = /^\\*([^*]+)\\*$/.exec(trimmed);
+      const target = document.createElement(heading ? "h4" : "p");
       if (heading) target.className = "ease-ai-answer-heading";
-      addInline(target, heading ? heading[2] : bullet ? "• " + bullet[1] : line);
+      if (note) {
+        const em = document.createElement("em"); addInline(em, note[1]); target.appendChild(em);
+        target.className = "ease-ai-answer-note";
+      } else addInline(target, heading ? heading[2] : line);
       node.appendChild(target);
     });
   };
