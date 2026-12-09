@@ -387,6 +387,28 @@
     const processIntent = /(process|procedure|steps|how to|apply|registration|filing|prakriya|tarika|kaise kare|प्रक्रिया|तरीका|कैसे)/i.test(normalizedQuery);
     const isFollowUpOnly = /^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|dastavez|dastavej|kagaz|kagaj|fees?|price|pricing|charges?|shulk|keemat|process|steps?|prakriya|tarika|timeline|how long|samay|next step|what next|aur|aur batao|aur bataiye|thoda aur|detail mein|documents kya|fees kya|kitna samay|kab tak|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)$/i.test(normalizedQuery);
     if ((!hits || !hits.length) && isFollowUpOnly && lastKnowledgeHits.length) hits = lastKnowledgeHits;
+
+    // High-risk queries must reach their deterministic compliance notes even when keyword ranking finds no page.
+    if (!hits || !hits.length) {
+      let compliancePageUrl = "";
+      if (/\\b(15ca|15cb|145|146|foreign remittance|remittance|non-resident)\\b/i.test(normalizedQuery) &&
+          /\\b(form|certificate|remittance|15ca|15cb)\\b/i.test(normalizedQuery)) {
+        compliancePageUrl = "15cb-certificate.html";
+      } else if (/\\bgstr\\s*-?\\s*3b\\b/i.test(normalizedQuery) &&
+                 /(nil|zero|no sales|no purchases|no business activity|no outward|no inward|without activity)/i.test(normalizedQuery)) {
+        compliancePageUrl = "gst-registration-return-filing.html";
+      } else if (/\\bitr\\s*-?\\s*1\\b/i.test(normalizedQuery) &&
+                 /(salary|salaried|freelance|professional|business|profession)/i.test(normalizedQuery)) {
+        compliancePageUrl = "income-tax-return-filing-itr.html";
+      } else if (/\\bfoir\\b/i.test(normalizedQuery) &&
+                 /(guarantee|50\\s*%|sanction|approval|approve)/i.test(normalizedQuery)) {
+        compliancePageUrl = "loan-assistance.html";
+      }
+      if (compliancePageUrl) {
+        const compliancePage = byUrl(compliancePageUrl);
+        if (compliancePage) hits = [compliancePage];
+      }
+    }
     if (!hits || !hits.length) {
       return {
         answer: isHindi
