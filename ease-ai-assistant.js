@@ -88,11 +88,15 @@
         return;
       }
       closeList();
-      const note = /^\*([^*]+)\*$/.exec(trimmed);
+      const labelledNote = /^\*([^*]+)\*:\s*(.+)$/.exec(trimmed);
+      const wrappedNote = /^\*([^*]+)\*$/.exec(trimmed);
+      const note = labelledNote || wrappedNote;
       const target = document.createElement(heading ? "h4" : "p");
       if (heading) target.className = "ease-ai-answer-heading";
       if (note) {
-        const em = document.createElement("em"); addInline(em, note[1]); target.appendChild(em);
+        const em = document.createElement("em");
+        addInline(em, labelledNote ? labelledNote[1] + ": " + labelledNote[2] : wrappedNote[1]);
+        target.appendChild(em);
         target.className = "ease-ai-answer-note";
       } else addInline(target, heading ? heading[2] : line);
       node.appendChild(target);
