@@ -98,8 +98,8 @@ try {
       throw new Error("HTTP " + chatResponse.status + ": " + detail);
     }
   } else {
-    const devanagariPattern = /\\p{Script=Devanagari}/u;
-    const romanHindiPattern = /\\b(?:hai|hain|aap|mujhe|ke liye|kya|bataiye|bataye|chahiye|mein|ka|ki|ko)\\b/i;
+    const devanagariPattern = /\p{Script=Devanagari}/u;
+    const romanHindiPattern = /\b(?:hai|hain|aap|mujhe|ke liye|kya|bataiye|bataye|chahiye|mein|ka|ki|ko)\b/i;
     if (devanagariPattern.test(chatData.answer) || romanHindiPattern.test(chatData.answer)) {
       failures.push("AI language mode en: Hindi script or common Hinglish wording appeared despite English being selected.");
     } else {
