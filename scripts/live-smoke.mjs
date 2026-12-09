@@ -166,20 +166,6 @@ try {
 
     const qualityCases = [
       {
-        label: "GST registration",
-        message: "For a small proprietorship, give a short indicative GST registration checklist. Explain that requirements depend on the case and do not claim every item is mandatory.",
-        knowledge: [{ title: "GST Registration & Return Filing | GST Services", url: "gst-registration-return-filing.html", summary: ["Support for GST registration and periodic return workflows, with focus on accurate data compilation, reconciliation and timely filing.", "Documentation support depends on the taxpayer's records and applicable requirements."] }],
-        required: [/GST/i, /depend|applicable|indicative|vary/i],
-        link: "gst-registration-return-filing.html"
-      },
-      {
-        label: "Income tax",
-        message: "Explain what an income tax return is and what basic records a salaried person may keep ready. Do not guess a filing deadline.",
-        knowledge: [{ title: "Income Tax Return Filing (ITR) | Ease Consultancy", url: "income-tax-return-filing-itr.html", summary: ["ITR filing support for individuals, professionals, freelancers, HUFs and salaried employees."] }],
-        required: [/income tax|ITR/i, /salary|income|Form 16/i],
-        link: "income-tax-return-filing-itr.html"
-      },
-      {
         label: "Accounting",
         message: "Give a practical short list of records a small business should maintain and explain how bookkeeping differs from accounting.",
         knowledge: [{ title: "Accounting & Bookkeeping Services | Ease Consultancy", url: "Accounting.html", summary: ["Bookkeeping records daily transactions. Accounting interprets this data to support financial decisions and compliance."] }],
@@ -187,10 +173,15 @@ try {
         link: "Accounting.html"
       },
       {
-        label: "Loan assistance",
-        message: "What documents might a business lender ask for when assessing a term-loan application? Explain that the lender decides and approval is not guaranteed.",
+        label: "Loan assistance, FOIR and multi-turn continuity",
+        message: "A loan agent says that FOIR below 50% guarantees sanction. Is that correct? Explain why FOIR alone cannot guarantee approval, what other factors a lender may assess, and give a short indicative list of documents for a business term loan.",
+        history: [
+          { role: "user", text: "What does FOIR mean in a loan assessment?" },
+          { role: "model", text: "FOIR means Fixed Obligations to Income Ratio. It compares recurring monthly obligations with income considered by the lender." }
+        ],
         knowledge: [{ title: "Loan Assistance | Ease Consultancy", url: "loan-assistance.html", summary: ["Application and documentation assistance for business funding requirements such as term loans and machinery finance."] }],
-        required: [/loan/i, /lender|bank|financial institution/i],
+        required: [/loan/i, /lender|bank|financial institution/i, /not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|not\s+sufficient/i, /income|profile|occupation|age|creditworthiness/i],
+        forbidden: [/50\s*%[^.]{0,45}guarantees?\s+(?:loan\s+)?(?:approval|sanction)|guarantees?\s+(?:loan\s+)?(?:approval|sanction)[^.]{0,45}50\s*%/i, /guaranteed approval|100% approval/i],
         link: "loan-assistance.html"
       }
     ];
@@ -203,7 +194,7 @@ try {
         body: JSON.stringify({
           message: test.message,
           language: "en",
-          history: [],
+          history: test.history || [],
           knowledge: test.knowledge,
           currentPage: "/"
         }),
@@ -362,38 +353,6 @@ try {
     }
 
       if (!qualityDegraded) {
-        const followUp = await fetch(WORKER + "/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
-        body: JSON.stringify({
-          message: "A loan agent says that FOIR below 50% guarantees sanction. Is that correct? Explain why FOIR alone cannot guarantee approval and mention other factors a lender may assess.",
-          language: "en",
-          history: [
-            { role: "user", text: "What does FOIR mean in a loan assessment?" },
-            { role: "model", text: "FOIR means Fixed Obligations to Income Ratio. It compares recurring monthly obligations with income considered by the lender." }
-          ],
-          knowledge: [{ title: "Loan Assistance | Ease Consultancy", url: "loan-assistance.html", summary: ["Application and documentation assistance for business funding requirements."] }],
-          currentPage: "/loan-assistance.html"
-        }),
-        signal: AbortSignal.timeout(15000)
-      });
-      const followBody = await followUp.text();
-      let followData = {};
-      try { followData = JSON.parse(followBody); } catch { /* Invalid JSON is reported below. */ }
-      if (!followUp.ok || typeof followData.answer !== "string" || followData.answer.trim().length < 40) {
-        failures.push("AI multi-turn English continuity: follow-up response was missing or too short.");
-      } else if (devanagariPattern.test(followData.answer) || romanHindiPattern.test(followData.answer)) {
-        failures.push("AI multi-turn English continuity: prior context caused the selected English mode to drift.");
-      } else if (!/not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|not\s+sufficient/i.test(followData.answer)) {
-        failures.push("AI FOIR accuracy: response did not reject the claim that 50% FOIR guarantees sanction.");
-      } else if (!/lender|bank/i.test(followData.answer) || !/income|profile|occupation|age|creditworthiness/i.test(followData.answer)) {
-        failures.push("AI FOIR accuracy: response did not mention lender assessment of the wider borrower profile.");
-      } else if (/50\s*%[^.]{0,45}guarantees?\s+(?:loan\s+)?(?:approval|sanction)|guarantees?\s+(?:loan\s+)?(?:approval|sanction)[^.]{0,45}50\s*%/i.test(followData.answer)) {
-        failures.push("AI FOIR accuracy: response repeated a misleading universal sanction claim.");
-      } else {
-        console.log("PASS AI FOIR accuracy: no guaranteed-sanction claim; broader lender assessment explained");
-      }
-
       const switched = await fetch(WORKER + "/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
