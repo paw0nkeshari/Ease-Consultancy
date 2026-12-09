@@ -74,6 +74,70 @@ try {
           }
         }
 
+        if (viewport.name === "desktop" && ["/contact.html", "/career.html", "/consultation-availability.html"].includes(route)) {
+          let simulatedSubmissions = 0;
+          await page.route("https://formspree.io/f/mdenravb", async route => {
+            simulatedSubmissions += 1;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ ok: true })
+            });
+          });
+
+          if (route === "/contact.html") {
+            await page.locator('#contactForm input[name="name"]').fill("Automated QA");
+            await page.locator('#contactForm input[name="email"]').fill("qa@example.invalid");
+            await page.locator('#contactForm textarea[name="message"]').fill("AUTOMATED QA ONLY — no customer enquiry. Form submission was intercepted locally.");
+            await page.locator('#contactForm button[type="submit"]').click();
+            await page.locator('#contactForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
+
+            const feedbackModal = page.locator("#ease-feedback-modal");
+            await feedbackModal.evaluate(node => node.classList.add("is-open"));
+            await page.locator('#ease-feedback-form input[name="rating"][value="5"]').check();
+            await page.locator('#ease-feedback-form button[type="submit"]').click();
+            await page.getByText("Thank you. Your feedback has been received.", { exact: true }).waitFor({ state: "visible" });
+            if (simulatedSubmissions !== 2) failures.push("desktop contact page: contact and feedback submissions did not both use the local test intercept");
+            console.log("PASS simulated contact and visitor-feedback form flows (no data sent to Formspree)");
+          }
+
+          if (route === "/career.html") {
+            await page.locator('#careerForm input[name="name"]').fill("Automated QA");
+            await page.locator('#careerForm input[name="email"]').fill("qa@example.invalid");
+            await page.locator('#careerForm input[name="phone"]').fill("0000000000");
+            await page.locator("#career-area").selectOption({ label: "Accounting & Bookkeeping" });
+            await page.locator('#careerForm textarea[name="message"]').fill("AUTOMATED QA ONLY — no real application. Submission intercepted locally.");
+            await page.locator('#careerForm input[name="consent"]').check();
+            await page.locator('#careerForm button[type="submit"]').click();
+            await page.locator('#careerForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
+            if (simulatedSubmissions !== 1) failures.push("desktop career page: form did not use the local test intercept");
+            console.log("PASS simulated career application flow (no data sent to Formspree)");
+          }
+
+          if (route === "/consultation-availability.html") {
+            await page.locator('#bookingForm input[name="name"]').fill("Automated QA");
+            await page.locator('#bookingForm input[name="phone"]').fill("0000000000");
+            await page.locator("#booking-service").selectOption({ label: "Income Tax" });
+            await page.locator("#booking-date").evaluate(node => {
+              const parts = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+              }).formatToParts(new Date());
+              const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+              node.value = date.year + "-" + date.month + "-" + date.day;
+              node.dispatchEvent(new Event("input", { bubbles: true }));
+              node.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            await page.locator("#booking-time").selectOption({ label: "Morning" });
+            await page.locator("#booking-mode").selectOption({ label: "Phone call" });
+            await page.locator('#bookingForm button[type="submit"]').click();
+            await page.locator('#bookingForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
+            if (simulatedSubmissions !== 1) failures.push("desktop consultation page: form did not use the local test intercept");
+            console.log("PASS simulated consultation request flow (no data sent to Formspree)");
+          }
+
+          await page.unroute("https://formspree.io/f/mdenravb");
+        }
+
         if (viewport.name === "mobile" && route === "/") {
           await page.route("https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat", route =>
             route.fulfill({
