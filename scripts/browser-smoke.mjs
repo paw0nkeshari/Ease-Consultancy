@@ -177,6 +177,39 @@ try {
             failures.push("desktop homepage: late Gemini response replaced or duplicated the Self AI fallback");
           }
           console.log("PASS fixed 8-second Gemini timeout, sourced Self AI handoff and late-response suppression");
+
+          await page.unroute(workerChatUrl);
+          await page.route(workerChatUrl, route => route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+              answer: "### GST Documents\n\n**PAN details** should be checked.\n\n[GST service page](gst-registration-return-filing.html)\n\n\\*Note\\*: This is an indicative checklist."
+            })
+          }));
+          await page.locator("#ease-ai-input").fill("Show a short GST document note.");
+          await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
+          await page.waitForFunction(() =>
+            [...document.querySelectorAll("#ease-ai-messages .ease-ai-answer-mode")]
+              .some(node => node.textContent === "Gemini · Live AI"), null, { timeout: 6000 });
+          const rendered = await page.locator("#ease-ai-messages .ease-ai-message.assistant").last().evaluate(node => {
+            const body = node.querySelector(".ease-ai-message-text");
+            return {
+              text: body?.textContent || "",
+              strong: [...(body?.querySelectorAll("strong") || [])].map(item => item.textContent),
+              links: [...(body?.querySelectorAll("a") || [])].map(item => ({ text: item.textContent, href: item.href })),
+              rawEscapes: /\\[*()[\\]]|\\\\\\*/.test(body?.textContent || ""),
+              injectedImages: Boolean(body?.querySelector("img,script,iframe"))
+            };
+          });
+          if (!rendered.strong.includes("GST Documents") || !rendered.strong.includes("PAN details")) {
+            failures.push("desktop homepage: Gemini Markdown headings/bold text were not rendered");
+          }
+          if (!rendered.links.some(link => link.text === "GST service page" && link.href === "https://easeconsultancy.in/gst-registration-return-filing.html")) {
+            failures.push("desktop homepage: Gemini relative Markdown service link was not rendered as a safe link");
+          }
+          if (rendered.rawEscapes) failures.push("desktop homepage: escaped Markdown characters remain visible in the chat");
+          if (rendered.injectedImages) failures.push("desktop homepage: untrusted model HTML was inserted into the chat");
+          console.log("PASS safe Markdown rendering, relative service links and no model HTML injection");
           await page.unroute(workerChatUrl);
         }
 
