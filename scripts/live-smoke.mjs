@@ -420,8 +420,6 @@ try {
         console.log("PASS AI multi-turn language switch overrides previous English context");
       }
       }
-    }
-  }
 
 } catch (error) {
   if (error && (error.name === "TimeoutError" || error.name === "AbortError" || /abort|timeout/i.test(error.message || ""))) {
