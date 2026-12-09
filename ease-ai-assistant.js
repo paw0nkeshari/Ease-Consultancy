@@ -285,7 +285,7 @@
       : "Thank you — glad I could help! 😊 Would you like to explore another Ease Consultancy service?";
 
     // Short follow-up questions inherit the previous service topic.
-    const isFollowUp = matches(/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|fees?|price|pricing|charges?|process|steps?|timeline|how long|next step|what next|aur|aur batao|thoda aur|detail mein|documents kya|fees kya|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\s]*$/i);
+    const isFollowUp = matches(/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|dastavez|dastavej|kagaz|kagaj|fees?|price|pricing|charges?|shulk|keemat|process|steps?|prakriya|tarika|timeline|how long|samay|next step|what next|aur|aur batao|aur bataiye|thoda aur|detail mein|documents kya|fees kya|kitna samay|kab tak|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\s]*$/i);
     if (isFollowUp && lastKnowledgeHits.length) {
       const prior = lastKnowledgeHits[0];
       const docsQuestion = /(document|paper|checklist|दस्तावेज़|कागज़)/i.test(text);
@@ -401,7 +401,7 @@
     const loading = say("Gemini is checking your question…");
     const matches = getKnowledge(question);
     if (matches.length) lastKnowledgeHits = matches.slice(0, 6);
-    else if (!/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|fees?|price|pricing|charges?|process|steps?|timeline|how long|next step|what next|aur|aur batao|thoda aur|detail mein|documents kya|fees kya|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\\s]*$/i.test(normalize(question))) lastKnowledgeHits = [];
+    else if (!/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|dastavez|dastavej|kagaz|kagaj|fees?|price|pricing|charges?|shulk|keemat|process|steps?|prakriya|tarika|timeline|how long|samay|next step|what next|aur|aur batao|aur bataiye|thoda aur|detail mein|documents kya|fees kya|kitna samay|kab tak|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\\s]*$/i.test(normalize(question))) lastKnowledgeHits = [];
     let answerFinalized = false;
     const fallback = reason => {
       if (answerFinalized || !loading.isConnected) return;
