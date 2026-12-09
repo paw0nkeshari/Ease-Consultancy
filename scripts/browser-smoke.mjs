@@ -218,6 +218,41 @@ try {
           if (rendered.injectedImages) failures.push("desktop homepage: untrusted model HTML was inserted into the chat");
           console.log("PASS safe Markdown rendering, relative service links and no model HTML injection");
           await page.unroute(workerChatUrl);
+
+          // Confirm the visible language selector is forwarded unchanged to the live AI Worker request.
+          const selectedLanguagePayloads = [];
+          await page.route(workerChatUrl, async interceptedRoute => {
+            const payload = interceptedRoute.request().postDataJSON() || {};
+            selectedLanguagePayloads.push(payload.language);
+            await interceptedRoute.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ answer: "LANGUAGE_SELECTION_OK" })
+            });
+          });
+          const languageModes = [
+            { value: "en", question: "कृपया GST registration documents explain करें।" },
+            { value: "hi", question: "What documents are required for GST registration?" },
+            { value: "both", question: "Mujhe GST registration ke documents bataiye." }
+          ];
+          for (const mode of languageModes) {
+            await page.locator("#ease-ai-language").selectOption(mode.value);
+            const previousReplyCount = await page.locator("#ease-ai-messages .ease-ai-message.assistant").count();
+            await page.locator("#ease-ai-input").fill(mode.question);
+            await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
+            await page.waitForFunction(({ previousReplyCount }) => {
+              const replies = [...document.querySelectorAll("#ease-ai-messages .ease-ai-message.assistant")];
+              const latest = replies[replies.length - 1];
+              return replies.length > previousReplyCount &&
+                latest?.querySelector(".ease-ai-answer-mode")?.textContent === "Gemini · Live AI";
+            }, { previousReplyCount }, { timeout: 6000 });
+          }
+          if (JSON.stringify(selectedLanguagePayloads) !== JSON.stringify(["en", "hi", "both"])) {
+            failures.push("desktop homepage: selected English, Hindi and Auto language values were not forwarded correctly to the AI Worker");
+          }
+          console.log("PASS English, Hindi and Auto language selector request routing");
+          await page.unroute(workerChatUrl);
+          await page.locator("#ease-ai-language").selectOption("both");
         }
 
         if (viewport.name === "mobile" && route === "/") {
