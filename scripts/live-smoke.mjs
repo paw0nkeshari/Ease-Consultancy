@@ -204,6 +204,7 @@ try {
             (response.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
           degradedChecks.push("AI domain-quality checks stopped at " + test.label + " because Gemini was temporarily unavailable.");
           console.warn("DEGRADED AI domain-quality check:", test.label);
+          console.warn("AI upstream diagnostic HTTP", response.status, detail);
           qualityDegraded = true;
           break;
         }
@@ -319,6 +320,7 @@ try {
               (response.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
             degradedChecks.push("AI accuracy checks stopped at " + test.label + " because Gemini was temporarily unavailable.");
             console.warn("DEGRADED AI accuracy check:", test.label);
+            console.warn("AI upstream diagnostic HTTP", response.status, detail);
             qualityDegraded = true;
             break;
           }
