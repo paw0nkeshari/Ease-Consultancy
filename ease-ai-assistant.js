@@ -443,7 +443,69 @@
     const followUp = isHindi
       ? "Aap chahein to main isi service ki process, documents ya consultation ke next step mein bhi madad kar sakta hoon."
       : "I can also help you explore the process, document preparation or the next consultation step for this service.";
-    return { answer: intro + "\n\n" + blocks.join("\n\n") + (specificNote ? "\n\n" + specificNote : "") + "\n\n" + note + "\n\n" + followUp, sources: selected.map(page => ({ title: page.title, url: page.url })) };
+
+    // Deterministic compliance notes protect visitors when Gemini is slow and Self AI serves the fallback.
+    const complianceNotes = [];
+    const complianceSources = selected.map(page => ({ title: page.title, url: page.url }));
+    const addComplianceSource = (url, title) => {
+      if (!complianceSources.some(source => source.url === url)) complianceSources.push({ title, url });
+    };
+    const formTransitionQuestion = /\b(15ca|15cb|145|146|foreign remittance|remittance|non-resident)\b/i.test(normalizedQuery) &&
+      /\b(form|certificate|remittance|15ca|15cb)\b/i.test(normalizedQuery);
+    if (formTransitionQuestion) {
+      complianceNotes.push(isHindi
+        ? "**वर्तमान विदेशी रेमिटेंस फॉर्म:** 1 अप्रैल 2026 या उसके बाद के रेमिटेंस पर Income-tax Act, 2025 / Rules, 2026 लागू होते हैं। Form 145 पुराने Form 15CA के अनुरूप है और Form 146 पुराने Form 15CB के अनुरूप है। Form 146 हर रेमिटेंस के लिए अनिवार्य नहीं है; यह केवल निर्धारित पात्र मामलों में लागू होता है। सही फॉर्म रेमिटेंस के उद्देश्य, कर-योग्यता और लागू शर्तों पर निर्भर करेगा।"
+        : "**Current foreign-remittance forms:** For remittances on or after 1 April 2026, the Income-tax Act, 2025 / Rules, 2026 apply. Form 145 is the counterpart of old Form 15CA, and Form 146 is the counterpart of old Form 15CB. Form 146 is not mandatory for every remittance; it applies only in prescribed qualifying cases. The correct route depends on the remittance purpose, taxability and applicable conditions.");
+      complianceNotes.push(isHindi
+        ? "आधिकारिक जानकारी: [Income Tax Department — Income Tax Forms](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms)\nसंबंधित सेवा: [15CB Certificate](15cb-certificate.html)"
+        : "Official reference: [Income Tax Department — Income Tax Forms](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms)\nRelevant service: [15CB Certificate](15cb-certificate.html)");
+      addComplianceSource("https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms", "Income Tax Department — Income Tax Forms");
+      addComplianceSource("15cb-certificate.html", "15CB Certificate");
+    }
+
+    const nilGstrQuestion = /\bgstr\s*-?\s*3b\b/i.test(normalizedQuery) &&
+      /(nil|zero|no sales|no purchases|no business activity|no outward|no inward|without activity)/i.test(normalizedQuery);
+    if (nilGstrQuestion) {
+      complianceNotes.push(isHindi
+        ? "**GSTR-3B NIL रिटर्न:** जहाँ किसी सामान्य GST taxpayer पर GSTR-3B लागू है, वहाँ हर लागू tax period का रिटर्न भरना होता है—भले ही उस अवधि में कोई business activity न हो। NIL GSTR-3B तभी सही है जब outward supplies नहीं हों, inward supplies नहीं हों और tax liability न हो, तथा GST Portal की NIL filing शर्तें पूरी हों। केवल बिक्री शून्य होने से लागू रिटर्न छोड़ना सही नहीं है।"
+        : "**GSTR-3B NIL return:** Where GSTR-3B applies to a normal GST taxpayer, it must be filed for every applicable tax period, even when there is no business activity. A NIL GSTR-3B is appropriate only when there are no outward supplies, no inward supplies and no tax liability, and the GST Portal's NIL-filing conditions are satisfied. Zero sales alone is not a reason to skip an applicable return.");
+      complianceNotes.push(isHindi
+        ? "आधिकारिक मार्गदर्शिका: [GST Portal — GSTR-3B filing](https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm)\nसंबंधित सेवा: [GST Registration & Return Filing](gst-registration-return-filing.html)"
+        : "Official guide: [GST Portal — GSTR-3B filing](https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm)\nRelevant service: [GST Registration & Return Filing](gst-registration-return-filing.html)");
+      addComplianceSource("https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm", "GST Portal — Create and Submit GSTR-3B");
+      addComplianceSource("gst-registration-return-filing.html", "GST Registration & Return Filing");
+    }
+
+    const itrOneQuestion = /\bitr\s*-?\s*1\b/i.test(normalizedQuery) &&
+      /(salary|salaried|freelance|professional|business|profession)/i.test(normalizedQuery);
+    if (itrOneQuestion) {
+      complianceNotes.push(isHindi
+        ? "**AY 2026-27 ITR फॉर्म चयन:** ITR-1 में business या profession से होने वाली आय शामिल नहीं होती। Salary के साथ freelance/professional income होने पर ITR-1 अपने-आप उपयुक्त नहीं हो जाता। Presumptive-income और अन्य सभी शर्तें पूरी होने पर ITR-4 लागू हो सकता है; अन्यथा business/professional income के लिए सामान्यतः ITR-3 देखना पड़ता है। Residential status, सभी income sources और वर्तमान form conditions जाँचें।"
+        : "**AY 2026-27 ITR form selection:** ITR-1 does not cover profits and gains from business or profession. Salary together with freelance/professional income does not automatically qualify for ITR-1. ITR-4 may apply only when presumptive-income and all other eligibility conditions are met; otherwise ITR-3 is generally relevant for business/professional income. Check residential status, all income sources and current form conditions.");
+      complianceNotes.push(isHindi
+        ? "आधिकारिक मार्गदर्शन: [Income Tax Department — ITR-1 eligibility FAQ](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ)\nसंबंधित सेवा: [Income Tax Return Filing (ITR)](income-tax-return-filing-itr.html)"
+        : "Official guidance: [Income Tax Department — ITR-1 eligibility FAQ](https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ)\nRelevant service: [Income Tax Return Filing (ITR)](income-tax-return-filing-itr.html)");
+      addComplianceSource("https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ", "Income Tax Department — ITR-1 eligibility FAQ");
+      addComplianceSource("income-tax-return-filing-itr.html", "Income Tax Return Filing (ITR)");
+    }
+
+    const foirGuaranteeQuestion = /\bfoir\b/i.test(normalizedQuery) &&
+      /(guarantee|50\s*%|sanction|approval|approve)/i.test(normalizedQuery);
+    if (foirGuaranteeQuestion) {
+      complianceNotes.push(isHindi
+        ? "**FOIR और loan sanction:** FOIR केवल एक factor है। 50% या कोई अन्य एक FOIR प्रतिशत loan approval/sanction की गारंटी नहीं देता। Lender verified income, existing obligations, repayment/credit history, business cash flow, loan purpose, tenure, security और अपनी product policy भी देख सकता है। नियम lender और facility के अनुसार अलग होते हैं।"
+        : "**FOIR and loan sanction:** FOIR is only one factor. A 50% or any other single FOIR percentage does not guarantee loan approval or sanction. A lender may also assess verified income, existing obligations, repayment/credit history, business cash flow, loan purpose, tenure, security and its product policy. Criteria vary by lender and facility.");
+      complianceNotes.push(isHindi
+        ? "संबंधित सेवा: [Loan Assistance](loan-assistance.html)"
+        : "Relevant service: [Loan Assistance](loan-assistance.html)");
+      addComplianceSource("loan-assistance.html", "Loan Assistance");
+    }
+
+    const fullAnswer = intro + "\n\n" + blocks.join("\n\n") +
+      (specificNote ? "\n\n" + specificNote : "") +
+      (complianceNotes.length ? "\n\n" + complianceNotes.join("\n\n") : "") +
+      "\n\n" + note + "\n\n" + followUp;
+    return { answer: fullAnswer, sources: complianceSources };
   }
 
   async function send(explicit) {
