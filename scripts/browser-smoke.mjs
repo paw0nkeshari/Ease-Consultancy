@@ -183,7 +183,7 @@ try {
             status: 200,
             contentType: "application/json",
             body: JSON.stringify({
-              answer: "### GST Documents\n\n**PAN details** should be checked.\n\n[GST service page](gst-registration-return-filing.html)\n\n\\*Note\\*: This is an indicative checklist."
+              answer: "### GST Documents\n\n**PAN details** should be checked.\n\n1. Applicant PAN\n2. Business address proof\n\n- Review the application\n- Confirm portal details\n\n[GST service page](gst-registration-return-filing.html)\n\n\\*Note\\*: This is an indicative checklist."
             })
           }));
           await page.locator("#ease-ai-input").fill("Show a short GST document note.");
@@ -196,14 +196,21 @@ try {
             return {
               text: body?.textContent || "",
               strong: [...(body?.querySelectorAll("strong") || [])].map(item => item.textContent),
+              headings: [...(body?.querySelectorAll(".ease-ai-answer-heading") || [])].map(item => item.textContent),
+              orderedItems: body?.querySelectorAll("ol > li").length || 0,
+              bulletItems: body?.querySelectorAll("ul > li").length || 0,
+              noteItalic: Boolean(body?.querySelector(".ease-ai-answer-note em")),
               links: [...(body?.querySelectorAll("a") || [])].map(item => ({ text: item.textContent, href: item.href })),
               rawEscapes: /\\[*()[\\]]|\\\\\\*/.test(body?.textContent || ""),
               injectedImages: Boolean(body?.querySelector("img,script,iframe"))
             };
           });
-          if (!rendered.strong.includes("GST Documents") || !rendered.strong.includes("PAN details")) {
-            failures.push("desktop homepage: Gemini Markdown headings/bold text were not rendered");
+          if (!rendered.headings.includes("GST Documents") || !rendered.strong.includes("PAN details")) {
+            failures.push("desktop homepage: Gemini Markdown heading/bold text were not rendered");
           }
+          if (rendered.orderedItems !== 2) failures.push("desktop homepage: numbered checklist was not rendered as an ordered list");
+          if (rendered.bulletItems !== 2) failures.push("desktop homepage: bullet points were not rendered as a list");
+          if (!rendered.noteItalic) failures.push("desktop homepage: explanatory note was not rendered in italics");
           if (!rendered.links.some(link => link.text === "GST service page" && link.href === "https://easeconsultancy.in/gst-registration-return-filing.html")) {
             failures.push("desktop homepage: Gemini relative Markdown service link was not rendered as a safe link");
           }
