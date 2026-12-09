@@ -31,7 +31,7 @@ try {
     page.setDefaultTimeout(10000);
 
     page.on("pageerror", error => {
-      failures.push(viewport.name + " browser JavaScript error: " + error.message);
+      failures.push(viewport.name + " " + page.url() + " browser JavaScript error: " + (error.stack || error.message));
     });
 
     for (const route of ROUTES) {
