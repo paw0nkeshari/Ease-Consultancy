@@ -7,7 +7,8 @@ const ROUTES = [
   "/updates.html",
   "/contact.html",
   "/career.html",
-  "/consultation-availability.html"
+  "/consultation-availability.html",
+  "/Owner%20Profile%20Page.html"
 ];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
@@ -195,4 +196,4 @@ if (failures.length) {
   for (const failure of failures) console.error(" - " + failure);
   process.exit(1);
 }
-console.log("\nResponsive browser QA passed for all 6 routes at 3 viewport sizes.");
+console.log("\nResponsive browser QA passed for all 7 routes at 3 viewport sizes.");
