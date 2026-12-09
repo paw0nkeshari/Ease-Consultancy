@@ -45,6 +45,12 @@ await checkPage("/updates.html", [
   ["fewer than 10 update cards", body => (body.match(/class=["'][^"']*service-card[^"']*["']/gi) || []).length >= 10]
 ]);
 
+await checkPage("/Owner%20Profile%20Page.html", [
+  ["confirmed public contact email missing or inconsistent", body =>
+    body.includes("contect.easeconsultancy@gmail.com") &&
+    !body.includes("pawan@calmconsultancy.in")]
+]);
+
 await checkPage("/services.html", [
   ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
