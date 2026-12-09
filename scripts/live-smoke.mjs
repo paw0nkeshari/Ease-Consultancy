@@ -3,6 +3,7 @@ import process from "node:process";
 const BASE = "https://easeconsultancy.in";
 const WORKER = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev";
 const failures = [];
+const degradedChecks = [];
 
 async function fetchText(url, label) {
   const response = await fetch(url, {
@@ -88,7 +89,8 @@ try {
       .replace(/Bearer\\s+[^\\s"']+/gi, "Bearer [REDACTED]")
       .slice(0, 300);
     if (chatResponse.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) {
-      console.warn("WARN AI model is temporarily overloaded; client-side website knowledge fallback is covered by Responsive browser QA.");
+      degradedChecks.push("AI chat returned an upstream overload response: " + detail);
+      console.warn("DEGRADED AI chat: model upstream is overloaded; the 8-second website Self AI fallback remains available.");
       console.warn("AI upstream diagnostic:", detail);
     } else {
       throw new Error("HTTP " + chatResponse.status + ": " + detail);
@@ -99,7 +101,8 @@ try {
 
 } catch (error) {
   if (error && (error.name === "TimeoutError" || error.name === "AbortError" || /abort|timeout/i.test(error.message || ""))) {
-    console.warn("WARN AI chat upstream did not respond within 15 seconds; the website is designed to fall back to its local knowledge index after 8 seconds.");
+    degradedChecks.push("AI chat upstream did not respond within 15 seconds; website fallback is configured at 8 seconds.");
+    console.warn("DEGRADED AI chat: upstream exceeded 15 seconds; website Self AI fallback is configured at 8 seconds.");
   } else {
     failures.push("AI chat endpoint: " + error.message);
     console.error("FAIL AI chat endpoint", error.message);
@@ -111,4 +114,9 @@ if (failures.length) {
   for (const failure of failures) console.error(" - " + failure);
   process.exit(1);
 }
-console.log("\nAll live production smoke checks passed.");
+if (degradedChecks.length) {
+  console.warn("\nCritical website checks passed with degraded services:");
+  for (const item of degradedChecks) console.warn(" - " + item);
+} else {
+  console.log("\nAll live production smoke checks passed, including Gemini chat.");
+}

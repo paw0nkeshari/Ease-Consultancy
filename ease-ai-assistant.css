@@ -15,6 +15,10 @@
 #ease-ai-updates{border:1px solid var(--gold,#b28a45);border-radius:9px;background:transparent;color:var(--ink,#17231c);padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer}
 #ease-ai-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:11px;background:var(--page,#fff)}
 .ease-ai-message{max-width:91%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ease-ai-answer-mode{display:inline-flex;align-items:center;width:fit-content;margin-top:8px;padding:3px 8px;border:1px solid var(--line,#d8dfd9);border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.02em;background:rgba(255,255,255,.55);color:var(--muted,#58665e)}
+.ease-ai-answer-mode[data-mode="gemini"]{border-color:rgba(37,99,235,.25);color:#1d4ed8}
+.ease-ai-answer-mode[data-mode="self-ai"]{border-color:rgba(180,123,36,.3);color:#91651f}
+.ease-ai-answer-mode[data-mode="guided"]{opacity:.8}
 .ease-ai-message.assistant{align-self:flex-start;background:var(--blue-light,#edf4ef);color:var(--ink,#17231c);border:1px solid var(--line,#ddd)}
 .ease-ai-message.user{align-self:flex-end;background:var(--navy,#254535);color:#fff}
 .ease-ai-message a{color:var(--gold,#a8792d);font-weight:700;text-decoration:underline}

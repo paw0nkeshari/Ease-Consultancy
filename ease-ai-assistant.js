@@ -4,7 +4,8 @@
 
   const CONFIG = window.EASE_AI_CONFIG || {};
   const API_BASE = String(CONFIG.apiBase || "").replace(/\/+$/, "");
-  const GEMINI_TIMEOUT_MS = Math.max(1000, Math.min(30000, Number(CONFIG.geminiTimeoutMs) || 8000));
+  // Keep the agreed Gemini-to-Self-AI handoff fixed at eight seconds.
+  const GEMINI_TIMEOUT_MS = 8000;
   let language = "both", busy = false, recognition = null;
   const history = [];
   const root = document.createElement("div");
@@ -22,7 +23,7 @@
       </div>
       <div id="ease-ai-quicklinks"><a href="consultation-availability.html">Book a consultation</a><a href="contact.html">Contact Ease</a></div>
       <form id="ease-ai-compose"><button class="ease-ai-action" id="ease-ai-mic" type="button" aria-label="Speak your question" title="Voice input">🎙</button><textarea id="ease-ai-input" rows="1" maxlength="1200" placeholder="Ask in Hindi or English..." aria-label="Your question"></textarea><button class="ease-ai-action" id="ease-ai-send" type="submit" aria-label="Send question">➤</button></form>
-      <div id="ease-ai-status">Answers are based on Ease Consultancy information and may need professional verification. Do not enter PAN, Aadhaar, bank details, passwords, OTPs or confidential documents.</div>
+      <div id="ease-ai-status">Gemini is tried first. If it does not reply within 8 seconds, Self AI uses information published on this website. Answers may need professional verification. Do not enter PAN, Aadhaar, bank details, passwords, OTPs or confidential documents.</div>
     </section>`;
   document.body.appendChild(root);
 
@@ -59,13 +60,21 @@
     sources.slice(0, 5).forEach(src => {
       try {
         const url = new URL(src.url, location.href);
-        if (!["https:", "http:"].includes(url.protocol) || seen.has(url.href)) return;
+        if (url.protocol !== "https:" || seen.has(url.href)) return;
         seen.add(url.href);
         const a = document.createElement("a"); a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = src.title || url.hostname;
         wrap.appendChild(a);
       } catch (_) { /* Ignore malformed local knowledge URLs. */ }
     });
     if (wrap.childElementCount > 1) bubble.appendChild(wrap);
+  };
+  const addAnswerMode = (bubble, label, mode) => {
+    if (!bubble) return;
+    const badge = document.createElement("small");
+    badge.className = "ease-ai-answer-mode";
+    badge.dataset.mode = mode;
+    badge.textContent = label;
+    bubble.appendChild(badge);
   };
   const open = () => {
     panel.classList.add("is-open"); $("ease-ai-launcher").setAttribute("aria-expanded", "true"); input.focus();
@@ -75,7 +84,7 @@
   $("ease-ai-close").addEventListener("click", () => { panel.classList.remove("is-open"); $("ease-ai-launcher").setAttribute("aria-expanded", "false"); });
   $("ease-ai-language").addEventListener("change", e => { language = e.target.value; });
 
-  const STOP = new Set(["what","which","where","when","how","does","do","is","are","the","a","an","and","or","for","to","of","in","on","my","me","please","tell","about","can","you","i","need","want","with","from","your","our","ease","consultancy","service","services","मुझे","क्या","कैसे","कहाँ","कब","है","हैं","का","की","के","को","में","पर","और","बताओ","बताइए","करना","चाहिए","मेरे","लिए","कृपया"]);
+  const STOP = new Set(["what","which","where","when","how","does","do","is","are","the","a","an","and","or","for","to","of","in","on","my","me","please","tell","about","can","you","i","need","want","with","from","your","our","ease","consultancy","service","services","मुझे","क्या","कैसे","कहाँ","कब","है","हैं","का","की","के","को","में","पर","और","बताओ","बताइए","करना","चाहिए","मेरे","लिए","कृपया","aap","apka","apki","apko","aapko","hai","hain","hoga","hogi","honge","karna","karo","kaise","kyun","kab","kaha","kya","mera","mere","meri","ko","se","ka","ki","ke","mein","me","par","aur","batao","bataiye","chahiye","mujhe","hum","hamari","theek","achha","kindly","could","would","should","know","get","give","make","doing","done","use","used","using"]);
   const SYNONYMS = [
     { aliases:["services","service","what do you offer","हमारी सेवाएं","सेवाएं","सेवा"], terms:["gst","income tax","audit","accounting","business","certification","advisory"] },
     { aliases:["जीएसटी","जी एस टी","gst","goods and services tax"], terms:["gst"] },
@@ -94,9 +103,31 @@
     { aliases:["ई इनवॉइस","ई-इनवॉइस","e invoice","e-invoice"], terms:["e-invoice"] },
     { aliases:["पैन","pan card"], terms:["pan"] },
     { aliases:["टीडीएस","tds"], terms:["tds"] },
-    { aliases:["startup","स्टार्टअप","व्यवसाय शुरू"], terms:["startup","business"] }
+    { aliases:["startup","स्टार्टअप","व्यवसाय शुरू"], terms:["startup","business"] },
+    { aliases:["gstin","gst number","gst no","जीएसटी नंबर","जीएसटीएन"], terms:["gst","registration"] },
+    { aliases:["it return","income tax return","itr filing","itr return","आयकर रिटर्न","इनकम टैक्स रिटर्न"], terms:["income tax","itr","return filing"] },
+    { aliases:["udyam","udyam registration","msme registration","उद्यम पंजीकरण","एमएसएमई"], terms:["msme","udyam","registration"] },
+    { aliases:["private limited","pvt ltd","company incorporation","कंपनी रजिस्ट्रेशन"], terms:["company","incorporation","registration"] },
+    { aliases:["llp registration","limited liability partnership"], terms:["llp","registration"] },
+    { aliases:["salary slip","payslip","pay slip","सैलरी स्लिप"], terms:["salary","payroll"] },
+    { aliases:["business loan","working capital","व्यवसाय ऋण"], terms:["loan","finance"] },
+    { aliases:["tax deducted at source","tds return","टीडीएस रिटर्न"], terms:["tds","return filing"] },
+    { aliases:["food license","food licence","खाद्य लाइसेंस"], terms:["fssai","license","registration"] },
+    { aliases:["import export code","iec code","आयात निर्यात कोड"], terms:["iec","export","import"] },
+    { aliases:["dastavez","dastavej","kagaz","kagaj","documents kya chahiye"], terms:["documents","documentation"] },
+    { aliases:["shulk","keemat","kitna kharcha","fees kitni hai"], terms:["fees","pricing"] },
+    { aliases:["samay","kitna samay","kab tak","kitne din"], terms:["time","timeline","duration"] },
+    { aliases:["prakriya","tarika","kaise kare","kaise karen"], terms:["process","procedure","steps"] }
   ];
   const normalize = value => String(value || "").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+  const expandQueryTerms = query => {
+    const normalized = normalize(query);
+    const terms = normalized.split(/\s+/).filter(term => term.length > 1 && !STOP.has(term));
+    SYNONYMS.forEach(group => {
+      if (group.aliases.some(alias => normalized.includes(normalize(alias)))) group.terms.forEach(term => terms.push(normalize(term)));
+    });
+    return [...new Set(terms)].filter(Boolean);
+  };
   const RESPONSE_LIBRARY_RECORDS = Array.isArray(window.EASE_AI_KNOWLEDGE) ? window.EASE_AI_KNOWLEDGE : [];
   const RESPONSE_PATTERN_SOURCE = window.EASE_AI_RESPONSE_LIBRARY || [];
   const QUESTION_PATTERN_INDEX = new Map();
@@ -141,13 +172,18 @@
 
   function getKnowledge(query) {
     const normalized = normalize(query);
-    const terms = normalized.split(/\s+/).filter(term => term.length > 1 && !STOP.has(term));
-    SYNONYMS.forEach(group => {
-      if (group.aliases.some(alias => normalized.includes(normalize(alias)))) group.terms.forEach(term => terms.push(normalize(term)));
-    });
-    const uniqueTerms = [...new Set(terms)].filter(Boolean);
+    const uniqueTerms = expandQueryTerms(normalized);
+    if (!uniqueTerms.length) return [];
+
     return SEARCH_RECORDS.map(record => {
+      const searchableFields = [
+        record.title, record.description, record.headings,
+        record.summary, record.sections, record.bodyText, record.questionText
+      ];
+      const matchedTerms = uniqueTerms.filter(term => searchableFields.some(field => field.includes(term)));
+      const coverage = matchedTerms.length / uniqueTerms.length;
       let score = 0;
+
       uniqueTerms.forEach(term => {
         if (record.title.includes(term)) score += 7;
         if (record.description.includes(term)) score += 4;
@@ -157,18 +193,25 @@
         if (record.bodyText.includes(term)) score += 1.5;
         if (record.questionText.includes(term)) score += 0.35;
       });
+
       if (normalized.length > 3 && record.title.includes(normalized)) score += 12;
       if (record.normalizedQuestionPatterns.includes(normalized)) score += 16;
-      // Cached question tokens keep natural-language matching responsive on repeat queries.
+
       if (uniqueTerms.length >= 2) {
         const bestPhraseCoverage = record.questionPatternTerms.reduce((best, patternTerms) => {
-          const overlap = uniqueTerms.filter(term => patternTerms.includes(term)).length;
+          const overlap = patternTerms.filter(term => uniqueTerms.includes(term)).length;
           return Math.max(best, overlap / uniqueTerms.length);
         }, 0);
         if (bestPhraseCoverage >= 0.5) score += Math.round(bestPhraseCoverage * 7);
       }
-      return { ...record.page, score };
-    }).filter(page => page.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+
+      // Require evidence across the query instead of returning a page for one incidental keyword.
+      score += Math.round(coverage * 5);
+      return { ...record.page, score, coverage, matchedTerms };
+    })
+      .filter(page => page.score >= 3.5 && (page.coverage >= 0.4 || page.score >= 16))
+      .sort((a, b) => b.score - a.score || b.coverage - a.coverage)
+      .slice(0, 6);
   }
   let lastKnowledgeHits = [];
   function quickLocalReply(query) {
@@ -267,11 +310,11 @@
   function localReply(query, hits) {
     const normalizedQuery = normalize(query);
     const isHindi = language === "hi" || (language === "both" && (/[\u0900-\u097F]/.test(query) || /\b(namaste|kya|kaise|hai|hain|mujhe|chahiye|batao|bataye|aap|mera|hamari|ke|ka|ki|mein)\b/i.test(query)));
-    const docsIntent = /(document|documents|paper|papers|checklist|record|दस्तावेज|कागज|काग़ज़|कागजात)/i.test(normalizedQuery);
-    const feeIntent = /(fee|fees|price|pricing|charge|cost|शुल्क|फीस|कीमत)/i.test(normalizedQuery);
-    const timeIntent = /(time|timeline|duration|how long|समय|कितना समय)/i.test(normalizedQuery);
-    const processIntent = /(process|procedure|steps|how to|apply|registration|filing|प्रक्रिया|तरीका|कैसे)/i.test(normalizedQuery);
-    const isFollowUpOnly = /^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|fees?|price|pricing|charges?|process|steps?|timeline|how long|next step|what next|aur|aur batao|thoda aur|detail mein|documents kya|fees kya|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)$/i.test(normalizedQuery);
+    const docsIntent = /(document|documents|paper|papers|checklist|record|dastavez|dastavej|kagaz|kagaj|दस्तावेज|कागज|काग़ज़|कागजात)/i.test(normalizedQuery);
+    const feeIntent = /(fee|fees|price|pricing|charge|cost|shulk|keemat|kharcha|शुल्क|फीस|कीमत)/i.test(normalizedQuery);
+    const timeIntent = /(time|timeline|duration|how long|samay|kitna samay|kitne din|kab tak|समय|कितना समय)/i.test(normalizedQuery);
+    const processIntent = /(process|procedure|steps|how to|apply|registration|filing|prakriya|tarika|kaise kare|प्रक्रिया|तरीका|कैसे)/i.test(normalizedQuery);
+    const isFollowUpOnly = /^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|dastavez|dastavej|kagaz|kagaj|fees?|price|pricing|charges?|shulk|keemat|process|steps?|prakriya|tarika|timeline|how long|samay|next step|what next|aur|aur batao|aur bataiye|thoda aur|detail mein|documents kya|fees kya|kitna samay|kab tak|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)$/i.test(normalizedQuery);
     if ((!hits || !hits.length) && isFollowUpOnly && lastKnowledgeHits.length) hits = lastKnowledgeHits;
     if (!hits || !hits.length) {
       return {
@@ -282,9 +325,9 @@
       };
     }
     const best = hits[0];
-    const selected = hits.filter((page, index) => index === 0 || (index < 2 && page.score >= best.score * 0.65)).slice(0, 2);
+    const selected = hits.filter((page, index) => index === 0 || (index === 1 && page.score >= best.score * 0.72 && page.coverage >= Math.max(0.4, best.coverage - 0.12))).slice(0, 2);
     lastKnowledgeHits = selected;
-    const queryTerms = normalizedQuery.split(/\s+/).filter(term => term.length > 2 && !STOP.has(term));
+    const queryTerms = expandQueryTerms(normalizedQuery).filter(term => term.length > 2);
     const blocks = selected.map(page => {
       const lines = [];
       if (page.description && page.description.trim()) lines.push(page.description.trim());
@@ -342,6 +385,7 @@
     const quickReply = quickLocalReply(question);
     if (quickReply) {
       const bubble = say(quickReply);
+       addAnswerMode(bubble, "Ease AI · Guided reply", "guided");
       if (/^(hi+|h+i+|hello|hey|namaste|नमस्ते)/i.test(normalize(question))) {
         addSources(bubble, [{ title: "Ease Consultancy Home", url: "index.html" }], "Explore Ease Consultancy");
       } else if (/(what services|services do you provide|services do you offer|list your services|your services|service list|aapki services|aap kya services|kaun kaun si services|आप कौन सी सेवाएँ|आपकी सेवाएँ|कौन कौन सी सेवाएँ)/i.test(normalize(question))) {
@@ -358,7 +402,10 @@
     const matches = getKnowledge(question);
     if (matches.length) lastKnowledgeHits = matches.slice(0, 6);
     else if (!/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|fees?|price|pricing|charges?|process|steps?|timeline|how long|next step|what next|aur|aur batao|thoda aur|detail mein|documents kya|fees kya|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\\s]*$/i.test(normalize(question))) lastKnowledgeHits = [];
+    let answerFinalized = false;
     const fallback = reason => {
+      if (answerFinalized || !loading.isConnected) return;
+      answerFinalized = true;
       const local = localReply(question, matches);
       const isHindiFallback = language === "hi" || (language === "both" && /[\u0900-\u097F]/.test(question));
       const availabilityNote = isHindiFallback
@@ -367,6 +414,7 @@
       const answer = local.answer + "\n\n" + availabilityNote;
       const textNode = loading.querySelector(".ease-ai-message-text");
       if (textNode) textNode.textContent = answer;
+      addAnswerMode(loading, "Self AI · Website knowledge", "self-ai");
       addSources(loading, local.sources, "Ease Consultancy website sources");
       history.push({ role: "model", text: answer });
     };
@@ -397,8 +445,11 @@
       let data;
       try { data = await Promise.race([request, deadline]); }
       finally { clearTimeout(timer); }
+      if (answerFinalized || controller.signal.aborted || !loading.isConnected) return;
+      answerFinalized = true;
       const textNode = loading.querySelector(".ease-ai-message-text");
       if (textNode) textNode.textContent = data.answer;
+      addAnswerMode(loading, "Gemini · Live AI", "gemini");
       const sources = [...(Array.isArray(data.sources) ? data.sources : []), ...matches.slice(0, 3).map(p => ({ title: p.title, url: new URL(p.url, location.href).href }))];
       addSources(loading, sources, "Helpful sources");
       history.push({ role: "model", text: data.answer });

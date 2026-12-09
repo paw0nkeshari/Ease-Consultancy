@@ -139,6 +139,47 @@ try {
           await page.unroute("https://formspree.io/f/mdenravb");
         }
 
+        if (viewport.name === "desktop" && route === "/") {
+          const workerChatUrl = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat";
+          await page.route(workerChatUrl, async interceptedRoute => {
+            // Simulate a Gemini response that arrives after the fixed 8-second deadline.
+            await new Promise(resolve => setTimeout(resolve, 9000));
+            try {
+              await interceptedRoute.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify({ answer: "LATE_GEMINI_REPLY_MUST_NOT_APPEAR", sources: [] })
+              });
+            } catch (_) {
+              // Expected: the browser should have aborted this request at eight seconds.
+            }
+          });
+
+          await page.locator("#ease-ai-launcher").click();
+          await page.locator("#ease-ai-input").fill("Explain GST registration documents and process for a small business.");
+          await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
+          await page.waitForFunction(() => {
+            const replies = [...document.querySelectorAll("#ease-ai-messages .ease-ai-message.assistant")];
+            return replies.some(node => (node.innerText || "").includes("Live AI is unavailable right now"));
+          }, null, { timeout: 12000 });
+
+          const fallbackBubble = page.locator("#ease-ai-messages .ease-ai-message.assistant").last();
+          const fallbackText = await fallbackBubble.innerText();
+          if (!fallbackText.includes("Self AI · Website knowledge")) {
+            failures.push("desktop homepage: timed-out Gemini request did not show the Self AI source label");
+          }
+          if ((await fallbackBubble.locator(".ease-ai-sources a").count()) < 1) {
+            failures.push("desktop homepage: Self AI fallback did not provide a relevant website source link");
+          }
+          await page.waitForTimeout(1300);
+          const allAssistantText = await page.locator("#ease-ai-messages .ease-ai-message.assistant").allInnerTexts();
+          if (allAssistantText.some(text => text.includes("LATE_GEMINI_REPLY_MUST_NOT_APPEAR"))) {
+            failures.push("desktop homepage: late Gemini response replaced or duplicated the Self AI fallback");
+          }
+          console.log("PASS fixed 8-second Gemini timeout, sourced Self AI handoff and late-response suppression");
+          await page.unroute(workerChatUrl);
+        }
+
         if (viewport.name === "mobile" && route === "/") {
           await page.route("https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat", route =>
             route.fulfill({
@@ -158,6 +199,7 @@ try {
           const assistantReplies = page.locator("#ease-ai-messages .ease-ai-message.assistant");
           const fallbackText = await assistantReplies.last().innerText();
           if (!fallbackText.trim()) failures.push("mobile homepage: local knowledge fallback returned an empty answer");
+          if (!fallbackText.includes("Self AI · Website knowledge")) failures.push("mobile homepage: fallback source label missing after simulated HTTP 502");
           console.log("PASS mobile AI fallback after simulated HTTP 502");
           await page.unroute("https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/chat");
         }
