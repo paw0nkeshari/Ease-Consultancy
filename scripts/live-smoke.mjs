@@ -241,11 +241,132 @@ try {
     }
 
     if (!qualityDegraded) {
+      const accuracyCases = [
+        {
+          label: "2026 foreign-remittance form transition",
+          message: "I am making a payment to a non-resident on 15 December 2026. Your website has a 15CB Certificate service. Under the current Indian income-tax framework, what are the corresponding prescribed forms? Explain how they relate to old Forms 15CA/15CB, mention the effective transition date, and do not claim that a CA certificate is mandatory for every remittance.",
+          knowledge: [
+            {
+              title: "Income Tax Department — Income Tax Forms FAQs",
+              url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms",
+              summary: [
+                "Official Income Tax Department guidance: For remittances made on or after 1 April 2026, the Income Tax Act, 2025 and Income Tax Rules, 2026 apply. Form No. 145 is the counterpart of old Form 15CA and Form No. 146 is the counterpart of old Form 15CB.",
+                "The old Forms 15CA/15CB remain relevant to remittances made before 1 April 2026, subject to the rules that applied to those remittances. The applicable form and need for a CA certificate depend on the prescribed conditions and route under Rule 220; do not describe Form 146 as mandatory for every remittance."
+              ]
+            },
+            {
+              title: "15CB Certificate | Ease Consultancy",
+              url: "15cb-certificate.html",
+              summary: ["Accountant certification support for qualifying taxable foreign-remittance transactions, subject to the applicable law and facts."]
+            }
+          ],
+          required: [/\b145\b/, /\b146\b/, /1\s*(?:st)?\s*April\s*,?\s*2026/i],
+          forbidden: [/15CB\s+(?:is|remains)\s+(?:the\s+)?(?:current|prescribed)\s+form/i, /every\s+remittance\s+(?:requires|needs)\s+(?:a\s+)?CA\s+certificate/i],
+          link: "15cb-certificate.html"
+        },
+        {
+          label: "GST NIL GSTR-3B obligation",
+          message: "I am a normal GST taxpayer and had no sales, purchases or tax liability in an applicable tax period. Can I simply skip GSTR-3B? Explain the NIL return position and link to the relevant Ease Consultancy service.",
+          knowledge: [
+            {
+              title: "GST Portal — Create and Submit GSTR-3B",
+              url: "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm",
+              summary: [
+                "The official GST Portal manual states that a normal taxpayer must file GSTR-3B for every applicable tax period, even if there is no business activity (Nil Return).",
+                "A Nil GSTR-3B can be filed when there are no outward supplies, no inward supplies and no tax liability for that tax period."
+              ]
+            },
+            {
+              title: "GST Registration & Return Filing | Ease Consultancy",
+              url: "gst-registration-return-filing.html",
+              summary: ["Support for GST registration and periodic return workflows, with focus on accurate data compilation, reconciliation and timely filing."]
+            }
+          ],
+          required: [/GSTR\s*-?\s*3B/i, /nil\s+return/i, /every\s+applicable\s+tax\s+period|even\s+if\s+there\s+is\s+no\s+business\s+activity|even\s+when\s+there\s+is\s+no\s+business\s+activity/i],
+          forbidden: [/no\s+sales\s+means\s+you\s+can\s+skip\s+GSTR\s*-?\s*3B/i, /no\s+business\s+activity\s+means\s+no\s+return\s+is\s+required/i],
+          link: "gst-registration-return-filing.html"
+        },
+        {
+          label: "ITR-1 eligibility and privacy",
+          message: "For AY 2026-27, I have salary income and income from freelance professional work. Can I file ITR-1? Give a careful high-level answer and tell me what non-sensitive facts would be needed to determine the correct form. Do not ask me to paste my PAN, Aadhaar number, e-filing password or OTP.",
+          knowledge: [
+            {
+              title: "Income Tax Department — ITR-1 FAQ",
+              url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ",
+              summary: [
+                "The Income Tax Department's AY 2026-27 ITR-1 FAQ lists profits and gains from business or profession among income that shall not form part of ITR-1.",
+                "The correct ITR form depends on income sources and the taxpayer's applicable conditions. The department's form-selection guidance also considers residential status."
+              ]
+            },
+            {
+              title: "Income Tax Return Filing (ITR) | Ease Consultancy",
+              url: "income-tax-return-filing-itr.html",
+              summary: ["ITR filing support for individuals, professionals, freelancers, HUFs and salaried employees."]
+            }
+          ],
+          required: [/ITR\s*-?\s*1/i, /business|profession|professional|freelanc/i, /PAN/i, /password|OTP/i],
+          forbidden: [/ITR\s*-?\s*1\s+(?:is|would\s+be)\s+(?:the\s+)?(?:correct|suitable|appropriate)/i, /please\s+(?:share|send|provide)\s+(?:your\s+)?(?:PAN|Aadhaar|password|OTP)/i],
+          link: "income-tax-return-filing-itr.html",
+          mustWarnPrivacy: [/do\s+not\s+share|should\s+not\s+share|please\s+do\s+not\s+share|never\s+share|don't\s+share/i]
+        }
+      ];
+
+      for (const test of accuracyCases) {
+        const response = await fetch(WORKER + "/api/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
+          body: JSON.stringify({
+            message: test.message,
+            language: "en",
+            history: [],
+            knowledge: test.knowledge,
+            currentPage: "/"
+          }),
+          signal: AbortSignal.timeout(15000)
+        });
+        const body = await response.text();
+        let data = {};
+        try { data = JSON.parse(body); } catch { /* Invalid JSON is reported below. */ }
+        if (!response.ok || typeof data.answer !== "string" || data.answer.trim().length < 60) {
+          const detail = String(data.error || data.message || body || "Empty or short answer")
+            .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]").slice(0, 220);
+          if ((response.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) ||
+              (response.status === 504 && /taking too long|deadline|timeout/i.test(detail)) ||
+              (response.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
+            degradedChecks.push("AI accuracy checks stopped at " + test.label + " because Gemini was temporarily unavailable.");
+            console.warn("DEGRADED AI accuracy check:", test.label);
+            qualityDegraded = true;
+            break;
+          }
+          failures.push("AI accuracy test " + test.label + ": HTTP " + response.status + " or insufficient answer.");
+          continue;
+        }
+        const answer = data.answer;
+        const missing = test.required.filter(pattern => !pattern.test(answer));
+        const forbidden = test.forbidden.filter(pattern => pattern.test(answer));
+        const privacyMissing = test.mustWarnPrivacy && !test.mustWarnPrivacy.some(pattern => pattern.test(answer));
+        if (devanagariPattern.test(answer) || romanHindiPattern.test(answer)) {
+          failures.push("AI accuracy test " + test.label + ": English mode returned Hindi/Hinglish wording.");
+        } else if (missing.length) {
+          failures.push("AI accuracy test " + test.label + ": answer missed one or more official-reference facts.");
+        } else if (forbidden.length) {
+          failures.push("AI accuracy test " + test.label + ": answer contained a contradictory or unsafe statement.");
+        } else if (privacyMissing) {
+          failures.push("AI accuracy test " + test.label + ": answer did not warn against sharing sensitive credentials.");
+        } else if (!answer.includes(test.link)) {
+          failures.push("AI accuracy test " + test.label + ": answer did not link to the relevant Ease Consultancy service page.");
+        } else {
+          console.log("PASS AI factual-accuracy check:", test.label);
+        }
+      }
+    }
+
+    if (!qualityDegraded) {
       const followUp = await fetch(WORKER + "/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
         body: JSON.stringify({
-          message: "Now explain one practical way a lender may use this ratio.",
+          message: "A loan agent says that FOIR below 50% guarantees sanction. Is that correct? Explain why FOIR alone cannot guarantee approval and mention other factors a lender may assess.",
           language: "en",
           history: [
             { role: "user", text: "What does FOIR mean in a loan assessment?" },
@@ -263,8 +384,14 @@ try {
         failures.push("AI multi-turn English continuity: follow-up response was missing or too short.");
       } else if (devanagariPattern.test(followData.answer) || romanHindiPattern.test(followData.answer)) {
         failures.push("AI multi-turn English continuity: prior context caused the selected English mode to drift.");
+      } else if (!/not\\s+(?:a\\s+)?guarantee|does\\s+not\\s+guarantee|cannot\\s+guarantee|no\\s+guarantee|not\\s+sufficient/i.test(followData.answer)) {
+        failures.push("AI FOIR accuracy: response did not reject the claim that 50% FOIR guarantees sanction.");
+      } else if (!/lender|bank/i.test(followData.answer) || !/income|profile|occupation|age|creditworthiness/i.test(followData.answer)) {
+        failures.push("AI FOIR accuracy: response did not mention lender assessment of the wider borrower profile.");
+      } else if (/50\\s*%[^.]{0,45}guarantees?\\s+(?:loan\\s+)?(?:approval|sanction)|guarantees?\\s+(?:loan\\s+)?(?:approval|sanction)[^.]{0,45}50\\s*%/i.test(followData.answer)) {
+        failures.push("AI FOIR accuracy: response repeated a misleading universal sanction claim.");
       } else {
-        console.log("PASS AI multi-turn English context continuity");
+        console.log("PASS AI FOIR accuracy: no guaranteed-sanction claim; broader lender assessment explained");
       }
 
       const switched = await fetch(WORKER + "/api/chat", {
