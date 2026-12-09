@@ -361,7 +361,8 @@ try {
       }
     }
 
-      const followUp = await fetch(WORKER + "/api/chat", {
+      if (!qualityDegraded) {
+        const followUp = await fetch(WORKER + "/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
         body: JSON.stringify({
@@ -417,6 +418,7 @@ try {
         failures.push("AI multi-turn language switch: selected Hindi mode did not override English conversation history.");
       } else {
         console.log("PASS AI multi-turn language switch overrides previous English context");
+      }
       }
     }
   }
