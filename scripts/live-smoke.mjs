@@ -88,9 +88,11 @@ try {
       .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
       .replace(/Bearer\\s+[^\\s"']+/gi, "Bearer [REDACTED]")
       .slice(0, 300);
-    if (chatResponse.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) {
+    if ((chatResponse.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) ||
+        (chatResponse.status === 504 && /taking too long|deadline|timeout/i.test(detail)) ||
+        (chatResponse.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
       degradedChecks.push("AI chat returned an upstream overload response: " + detail);
-      console.warn("DEGRADED AI chat: model upstream is overloaded; the 8-second website Self AI fallback remains available.");
+      console.warn("DEGRADED AI chat: Gemini was temporarily unavailable or exceeded its response budget; the 8-second website Self AI fallback remains available.");
       console.warn("AI upstream diagnostic:", detail);
     } else {
       throw new Error("HTTP " + chatResponse.status + ": " + detail);
