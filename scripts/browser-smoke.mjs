@@ -281,6 +281,7 @@ try {
             {
               label: "GST NIL GSTR-3B",
               link: "gst-registration-return-filing.html",
+              officialUrl: "tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm",
               prompt: "I am a normal GST taxpayer with no sales, no purchases and no tax liability. Do I still need to file NIL GSTR-3B?",
               required: [
                 /GSTR-3B/i,
@@ -293,6 +294,7 @@ try {
             {
               label: "AY 2026-27 ITR-1 eligibility",
               link: "income-tax-return-filing-itr.html",
+              officialUrl: "incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ",
               prompt: "For AY 2026-27, I have salary and freelance professional income. Can I use ITR-1?",
               required: [
                 /ITR-1/i,
@@ -314,6 +316,7 @@ try {
             {
               label: "Foreign remittance Forms 145 and 146",
               link: "15cb-certificate.html",
+              officialUrl: "incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms",
               prompt: "For a foreign remittance on 15 December 2026, how do Forms 145 and 146 relate to old Forms 15CA and 15CB?",
               required: [
                 /Form 145/i,
@@ -343,10 +346,12 @@ try {
             );
             const missingFacts = test.required.filter(pattern => !pattern.test(replyText));
             const hasServiceLink = sourceHrefs.some(href => href.includes(test.link));
-            if (!replyText.includes("Self AI · Website knowledge") || missingFacts.length || !hasServiceLink) {
+            const hasOfficialLink = !test.officialUrl || sourceHrefs.some(href => href.includes(test.officialUrl));
+            if (!replyText.includes("Self AI · Website knowledge") || missingFacts.length || !hasServiceLink || !hasOfficialLink) {
               failures.push("mobile Self AI accuracy (" + test.label + "): missing fallback facts: " +
                 missingFacts.map(pattern => pattern.source).join(", ") +
-                (hasServiceLink ? "" : "; missing service link " + test.link));
+                (hasServiceLink ? "" : "; missing service link " + test.link) +
+                (hasOfficialLink ? "" : "; missing official source " + test.officialUrl));
             } else {
               console.log("PASS mobile Self AI factual fallback:", test.label);
             }
