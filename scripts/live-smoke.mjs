@@ -284,10 +284,13 @@ try {
       if (devanagariPattern.test(answer) || romanHindiPattern.test(answer)) {
         failures.push("AI accuracy test " + test.label + ": English mode returned Hindi/Hinglish wording.");
       } else if (missing.length) {
+        console.error("AI accuracy missing fact patterns:", test.label, missing.map(pattern => pattern.source));
+        console.error("AI accuracy answer excerpt:", answer.slice(0, 1200));
         failures.push("AI accuracy test " + test.label + ": answer missed one or more official-reference facts.");
       } else if (forbidden.length) {
         failures.push("AI accuracy test " + test.label + ": answer contained a contradictory or unsafe statement.");
       } else if (privacyMissing) {
+        console.error("AI privacy answer excerpt:", answer.slice(0, 1200));
         failures.push("AI accuracy test " + test.label + ": answer did not warn against sharing sensitive credentials.");
       } else if (missingLinks.length) {
         failures.push("AI accuracy test " + test.label + ": missing exact clickable service link(s): " + missingLinks.join(", "));
