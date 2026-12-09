@@ -280,46 +280,46 @@ try {
           const fallbackAccuracyCases = [
             {
               label: "GST NIL GSTR-3B",
+              link: "gst-registration-return-filing.html",
               prompt: "I am a normal GST taxpayer with no sales, no purchases and no tax liability. Do I still need to file NIL GSTR-3B?",
               required: [
                 /GSTR-3B/i,
                 /every applicable tax period/i,
                 /no outward supplies/i,
                 /no inward supplies/i,
-                /no tax liability/i,
-                /gst-registration-return-filing\.html/i
+                /no tax liability/i
               ]
             },
             {
               label: "AY 2026-27 ITR-1 eligibility",
+              link: "income-tax-return-filing-itr.html",
               prompt: "For AY 2026-27, I have salary and freelance professional income. Can I use ITR-1?",
               required: [
                 /ITR-1/i,
                 /does not cover profits and gains from business or profession/i,
                 /ITR-3/i,
-                /ITR-4/i,
-                /income-tax-return-filing-itr\.html/i
+                /ITR-4/i
               ]
             },
             {
               label: "FOIR is not a loan guarantee",
+              link: "loan-assistance.html",
               prompt: "My loan agent says FOIR below 50% guarantees sanction. Is this true?",
               required: [
                 /FOIR is only one factor/i,
                 /does not guarantee loan approval or sanction/i,
-                /lender/i,
-                /loan-assistance\.html/i
+                /lender/i
               ]
             },
             {
               label: "Foreign remittance Forms 145 and 146",
+              link: "15cb-certificate.html",
               prompt: "For a foreign remittance on 15 December 2026, how do Forms 145 and 146 relate to old Forms 15CA and 15CB?",
               required: [
                 /Form 145/i,
                 /Form 146/i,
                 /1 April 2026/i,
-                /not mandatory for every remittance/i,
-                /15cb-certificate\.html/i
+                /not mandatory for every remittance/i
               ]
             }
           ];
@@ -338,10 +338,15 @@ try {
                });
             const reply = page.locator("#ease-ai-messages .ease-ai-message.assistant").last();
             const replyText = await reply.innerText();
+            const sourceHrefs = await reply.locator(".ease-ai-sources a").evaluateAll(links =>
+              links.map(link => String(link.getAttribute("href") || link.href || ""))
+            );
             const missingFacts = test.required.filter(pattern => !pattern.test(replyText));
-            if (!replyText.includes("Self AI · Website knowledge") || missingFacts.length) {
-              failures.push("mobile Self AI accuracy (" + test.label + "): missing expected fallback facts: " +
-                missingFacts.map(pattern => pattern.source).join(", "));
+            const hasServiceLink = sourceHrefs.some(href => href.includes(test.link));
+            if (!replyText.includes("Self AI · Website knowledge") || missingFacts.length || !hasServiceLink) {
+              failures.push("mobile Self AI accuracy (" + test.label + "): missing fallback facts: " +
+                missingFacts.map(pattern => pattern.source).join(", ") +
+                (hasServiceLink ? "" : "; missing service link " + test.link));
             } else {
               console.log("PASS mobile Self AI factual fallback:", test.label);
             }
