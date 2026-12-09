@@ -36,18 +36,18 @@
   const renderAssistantText = (node, value) => {
     node.replaceChildren();
     const cleanMarkdownEscapes = input => {
-      const source = String(input || "").replace(/\\r/g, "");
+      const source = String(input || "").replace(/\r/g, "");
       let output = "";
       const escapable = "*_[]()#+.!-" + String.fromCharCode(96);
       for (let i = 0; i < source.length; i += 1) {
-        if (source[i] === "\\\\" && i + 1 < source.length && escapable.includes(source[i + 1])) {
+        if (source[i] === "\\" && i + 1 < source.length && escapable.includes(source[i + 1])) {
           output += source[i + 1]; i += 1;
         } else output += source[i];
       }
       return output;
     };
     const addInline = (parent, text) => {
-      const pattern = /\\*\\*(.+?)\\*\\*|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)/g;
+      const pattern = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
       let cursor = 0, match;
       while ((match = pattern.exec(text))) {
         parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
@@ -71,12 +71,12 @@
     };
     let list = null, listType = "";
     const closeList = () => { list = null; listType = ""; };
-    cleanMarkdownEscapes(value).split(/\\r?\\n/).forEach(line => {
+    cleanMarkdownEscapes(value).split(/\r?\n/).forEach(line => {
       const trimmed = line.trim();
       if (!trimmed) { closeList(); return; }
       const heading = line.match(/^ {0,3}(#{1,3}) +(.+)$/);
-      const numbered = line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
-      const bullet = line.match(/^\\s*[-*•]\\s+(.+)$/);
+      const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      const bullet = line.match(/^\s*[-*•]\s+(.+)$/);
       if (numbered || bullet) {
         const type = numbered ? "ol" : "ul";
         if (!list || listType !== type) {
@@ -88,7 +88,7 @@
         return;
       }
       closeList();
-      const note = /^\\*([^*]+)\\*$/.exec(trimmed);
+      const note = /^\*([^*]+)\*$/.exec(trimmed);
       const target = document.createElement(heading ? "h4" : "p");
       if (heading) target.className = "ease-ai-answer-heading";
       if (note) {
