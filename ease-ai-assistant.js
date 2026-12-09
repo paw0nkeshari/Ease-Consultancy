@@ -57,7 +57,7 @@
       }
       parent.appendChild(document.createTextNode(text.slice(cursor)));
     };
-    String(value || "").replace(/\\r/g, "").split("\\n").forEach(line => {
+    String(value || "").replace(/\\r/g, "").replace(/\\([*_\x60[\\]()#+.!-])/g, "$1").split("\n").forEach(line => {
       if (!line.trim()) { node.appendChild(document.createElement("br")); return; }
       const heading = line.match(/^\\s{0,3}(#{1,3})\\s+(.+)$/);
       const bullet = line.match(/^\\s*(?:[-*•])\\s+(.+)$/);
