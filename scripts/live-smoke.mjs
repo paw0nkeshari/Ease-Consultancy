@@ -191,7 +191,7 @@ try {
         ],
         required: [
           /\b145\b/, /\b146\b/, /1\s*(?:st)?\s*April\s*,?\s*2026/i,
-          /GSTR\s*-?\s*3B/i, /NIL\s+return/i,
+          /GSTR\s*-?\s*3B/i, /NIL\s+(?:return|GSTR-3B)/i,
           /every|each\s+applicable\s+tax\s+period/i,
           /outward\s+supplies/i, /inward\s+supplies/i, /tax\s+liability/i
         ],
@@ -222,7 +222,7 @@ try {
         required: [
           /ITR\s*-?\s*1/i, /business|profession|professional|freelanc/i,
           /ITR\s*-?\s*3|ITR\s*-?\s*4/i,
-          /FOIR/i, /not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee/i,
+          /FOIR/i, /not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|no\s+(?:universal|single|specific)[^.]{0,80}guarantees?/i,
           /lender|bank|financial institution/i,
           /income|repayment|credit|cash\s*flow/i,
           /PAN/i, /Aadhaar/i, /password/i, /OTP/i
