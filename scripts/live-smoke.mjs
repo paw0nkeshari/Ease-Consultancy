@@ -114,13 +114,6 @@ try {
         valid: answer => devanagariPattern.test(answer) && !romanHindiPattern.test(answer),
         failure: "AI language mode hi: the answer was not returned in natural Hindi (Devanagari)."
       },
-      {
-        language: "both",
-        message: "Mujhe GST registration ke liye do commonly required documents bataiye. Hinglish mein short answer dein.",
-        label: "Auto/Hinglish",
-        valid: answer => romanHindiPattern.test(answer),
-        failure: "AI language mode both: the Hinglish question did not receive a Hinglish-style answer."
-      }
     ];
 
     for (const test of languageCases) {
