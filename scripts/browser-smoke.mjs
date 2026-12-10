@@ -314,6 +314,16 @@ try {
               ]
             },
             {
+              label: "TDS returns and Form 16 service scope",
+              link: "tds-returns-filing.html",
+              prompt: "Do you prepare Form 24Q and Form 26Q TDS returns and Form 16?",
+              required: [
+                /Form 24Q/i,
+                /26Q/i,
+                /Form 16/i
+              ]
+            },
+            {
               label: "Foreign remittance Forms 145 and 146",
               link: "15cb-certificate.html",
               officialUrl: "incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms",
@@ -335,7 +345,8 @@ try {
               return replies.some(node => (node.innerText || "").includes(label));
             }, test.required[0].source.includes("GSTR") ? "GSTR-3B NIL return" :
                test.required[0].source.includes("ITR") ? "ITR-1" :
-               test.required[0].source.includes("FOIR") ? "FOIR is only one factor" : "Current foreign-remittance forms",
+               test.required[0].source.includes("FOIR") ? "FOIR is only one factor" :
+               test.required[0].source.includes("24Q") ? "Form 24Q" : "Current foreign-remittance forms",
                { timeout: 7000 }).catch(async () => {
                  await page.waitForTimeout(500);
                });
