@@ -26,7 +26,11 @@ jobs:
           node --check ease-ai-knowledge.js
           node --check heading-search-index.js
           node --check scripts/site-qa.mjs
+          node --check scripts/ai-knowledge-qa.mjs
           node --check scripts/live-smoke.mjs
+
+      - name: Validate AI knowledge index and multilingual question mappings
+        run: node scripts/ai-knowledge-qa.mjs
 
       - name: Validate SEO, sitemap, local links, forms and public build boundaries
         run: node scripts/site-qa.mjs
