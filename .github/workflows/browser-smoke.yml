@@ -28,8 +28,22 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Verify deployment is reachable
+      - name: Wait for the published homepage revision
+        env:
+          EXPECTED_BUILD: ${{ github.sha }}
         run: |
-          echo "The production smoke workflow separately verifies the deployment endpoints."
+          set -e
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error -H "Cache-Control: no-cache" \
+              "https://easeconsultancy.in/?qa_build=${EXPECTED_BUILD}" -o /tmp/ease-homepage.html &&
+              grep -q 'id="quick-service-finder"' /tmp/ease-homepage.html; then
+              echo "Published homepage contains the current quick-service finder."
+              exit 0
+            fi
+            echo "Published homepage revision not visible yet (attempt ${attempt}/30)."
+            sleep 5
+          done
+          echo "Timed out waiting for the published homepage revision."
+          exit 1
       - name: Verify public website in Chromium
         run: node scripts/browser-smoke.mjs

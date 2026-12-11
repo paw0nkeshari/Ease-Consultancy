@@ -16,6 +16,9 @@ const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 }
 ];
 const failures = [];
+// Use a unique homepage query string so each viewport checks the newly published HTML,
+// rather than reusing a stale CDN response from an earlier deployment.
+const homepageQaBuild = process.env.GITHUB_SHA || String(Date.now());
 const browser = await chromium.launch({ headless: true });
 
 try {
@@ -36,7 +39,8 @@ try {
 
     for (const route of ROUTES) {
       try {
-        const response = await page.goto(BASE + route, { waitUntil: "domcontentloaded" });
+        const routeUrl = BASE + route + (route === "/" ? "?qa_build=" + encodeURIComponent(homepageQaBuild) : "");
+        const response = await page.goto(routeUrl, { waitUntil: "domcontentloaded" });
         if (!response || !response.ok()) {
           throw new Error("HTTP " + (response ? response.status() : "no response"));
         }
