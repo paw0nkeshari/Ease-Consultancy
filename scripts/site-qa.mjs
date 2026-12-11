@@ -94,6 +94,7 @@ function main() {
 
   for (const file of htmlPages) {
     const html = read(file);
+    if (html.includes("<section <div")) FAILURES.push(file + " contains a malformed section opening tag.");
     htmlMap.set(file, html);
     const ids = [...html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2]).filter(id => !/[${}]/.test(id));
     const idSet = new Set();

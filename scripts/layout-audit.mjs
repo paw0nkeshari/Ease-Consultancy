@@ -66,7 +66,7 @@ try {
               .map(value => Number.parseFloat(value) || 0);
           };
           const cardSelector = [
-            ".service-card:not(:has(.service-card-link))", ".service-card-link", ".info-card", ".form-card", ".legal-card",
+            ".service-card", ".info-card", ".form-card", ".legal-card",
             ".service-guide-related", ".calculator-card", ".calc-card",
             ".tool-card", ".hero-card", ".visual-card"
           ].join(",");
@@ -86,7 +86,14 @@ try {
               };
             });
           const sectionPadding = sectionNodes.map(padding);
-          const cardPadding = cards.map(padding);
+          const cardPadding = cards.map(card => {
+            const own = padding(card);
+            if (!card.matches(".service-card")) return own;
+            const linkedSurface = card.querySelector(".service-card-link") || card.closest(".service-card-link");
+            if (!linkedSurface) return own;
+            const linkedPadding = padding(linkedSurface);
+            return own.map((value, index) => Math.max(value, linkedPadding[index]));
+          });
           const allPadding = values => values.length
             ? Math.min(...values.map(value => Math.min(value[1], value[3])))
             : null;

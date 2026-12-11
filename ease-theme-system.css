@@ -692,3 +692,18 @@ html body :is(
     padding-block:38px;
   }
 }
+
+
+/* Keep a real horizontal gutter on nested FAQ, reference and detail sections too. */
+html body section:not(.hero),
+html body .section {
+  padding-left:clamp(16px, 3vw, 30px) !important;
+  padding-right:clamp(16px, 3vw, 30px) !important;
+}
+@media(max-width:767px) {
+  html body section:not(.hero),
+  html body .section {
+    padding-left:16px !important;
+    padding-right:16px !important;
+  }
+}
