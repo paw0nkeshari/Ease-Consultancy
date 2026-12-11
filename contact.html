@@ -58,9 +58,13 @@
     .contact-item:last-child{border-bottom:0}
     .contact-icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:var(--blueLight);color:var(--blue);flex:0 0 auto}
     .contact-item strong{display:block;font-size:13px;margin-bottom:3px}.contact-item span,.contact-item a{font-size:13px;color:var(--muted);text-decoration:none;line-height:1.5}
-    .social{display:flex;gap:9px;margin-top:23px}
-    .social a{width:39px;height:39px;border:1px solid var(--line);border-radius:11px;display:grid;place-items:center;color:var(--blue);text-decoration:none;transition:.2s}
-    .social a:hover{background:var(--blueLight);transform:translateY(-2px)}
+    .contact-direct{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+    .contact-direct-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;border:1px solid #b6d7bd;border-radius:12px;background:#eaf5ec;color:#205a32;text-decoration:none;font-size:13px;font-weight:800;transition:transform .2s,box-shadow .2s}
+    .contact-direct-whatsapp:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(32,90,50,.12)}
+    .contact-direct-whatsapp i{font-size:18px}
+    body.dark .contact-direct-whatsapp{background:#20372a;border-color:#3f684b;color:#b8e3c1}
+    .field select{min-height:48px;cursor:pointer}
+    .field input[type="tel"]{letter-spacing:.2px}
 
     .map-card{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
     .map-head{padding:19px 23px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
@@ -73,8 +77,8 @@
     .form-card>p{color:var(--muted);line-height:1.7;margin:0 0 24px}
     form{display:grid;gap:14px}
     .field{display:grid;gap:7px}.field label{font-size:12px;font-weight:800;color:var(--ink)}
-    input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink);outline:none;transition:.2s}
-    input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.10)}
+    input,textarea,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink);outline:none;transition:.2s}
+    input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.10)}
     textarea{resize:vertical;min-height:145px}
     .submit{border:0;border-radius:12px;padding:14px 18px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:.2s}
     .submit:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(11,31,51,.18)}
@@ -705,17 +709,17 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 </div>
 <div class="contact-item">
 <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
-<div><strong>Phone</strong><a href="tel:+919876543210">+91 9935479764</a></div>
+<div><strong>Phone</strong><a href="tel:+919935479764">+91 9935479764</a></div>
 </div>
 <div class="contact-item">
 <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
 <div><strong>Email</strong><a href="mailto:contect.easeconsultancy@gmail.com">contect.easeconsultancy@gmail.com</a></div>
 </div>
 </div>
-<div aria-label="Social media" class="social">
-<a aria-label="Facebook" href="#"><i class="fab fa-facebook-f"></i></a>
-<a aria-label="LinkedIn" href="#"><i class="fab fa-linkedin-in"></i></a>
-<a aria-label="Twitter" href="#"><i class="fab fa-twitter"></i></a>
+<div class="contact-direct" aria-label="Direct contact">
+<a class="contact-direct-whatsapp" href="https://wa.me/919935479764?text=Hello%20Ease%20Consultancy%2C%20I%20would%20like%20to%20discuss%20a%20service%20requirement." rel="noopener noreferrer" target="_blank">
+<i aria-hidden="true" class="fa-brands fa-whatsapp"></i><span>Chat with us on WhatsApp</span>
+</a>
 </div>
 </div>
 <div class="map-card">
@@ -730,13 +734,28 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <form action="https://formspree.io/f/mdenravb" accept-charset="UTF-8" data-ease-async="true" id="contactForm" method="POST">
 <input name="_subject" type="hidden" value="Website enquiry – Ease Consultancy"/>
 <input name="_next" type="hidden" value="https://easeconsultancy.in/thank-you.html?type=contact"/>
+<input id="contact-source-page" name="source_page" type="hidden" value="direct"/>
 <div class="ease-honeypot" aria-hidden="true"><label for="contact-website">Leave this field empty<input autocomplete="off" id="contact-website" name="_gotcha" tabindex="-1" type="text"/></label></div>
 <div class="field"><label for="name">Your Name</label><input autocomplete="name" id="name" maxlength="120" name="name" placeholder="Enter your name" required="" type="text"/></div>
 <div class="field"><label for="email">Email Address</label><input autocomplete="email" id="email" maxlength="254" name="email" placeholder="Enter your email" required="" type="email"/></div>
-<div class="field"><label for="message">Your Message</label><textarea id="message" maxlength="5000" name="message" placeholder="Tell us how we can help..." required=""></textarea></div>
+<div class="field"><label for="phone">Phone / WhatsApp Number <span>(Optional)</span></label><input autocomplete="tel" id="phone" inputmode="tel" maxlength="24" name="phone" placeholder="Enter a number where we can reach you" type="tel"/></div>
+<div class="field"><label for="serviceInterest">Service Required <span>(Optional)</span></label>
+<select autocomplete="off" id="serviceInterest" name="service_interest">
+<option value="">Select a service (optional)</option>
+<option value="Accounting &amp; Bookkeeping">Accounting &amp; Bookkeeping</option>
+<option value="GST Services">GST Services</option>
+<option value="Income Tax &amp; TDS">Income Tax &amp; TDS</option>
+<option value="Audit &amp; Assurance">Audit &amp; Assurance</option>
+<option value="Company / MCA Compliance">Company / MCA Compliance</option>
+<option value="Payroll &amp; Labour Compliance">Payroll &amp; Labour Compliance</option>
+<option value="Loan Assistance">Loan Assistance</option>
+<option value="Business Advisory &amp; Valuation">Business Advisory &amp; Valuation</option>
+<option value="Other / Not sure">Other / Not sure</option>
+</select></div>
+<div class="field"><label for="message">Your Message</label><textarea id="message" maxlength="5000" name="message" placeholder="Tell us what you need help with, including any important deadline..." required=""></textarea></div>
 <div class="ease-form-status" aria-live="polite" role="status" tabindex="-1" hidden></div>
-<button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
-<p class="form-note">Your message will be securely submitted through Formspree.</p>
+<button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Enquiry</button>
+<p class="form-note">Your enquiry is submitted securely through Formspree. Please do not include passwords, OTPs or full card details.</p>
 </form>
 </div>
 </div>

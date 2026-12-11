@@ -90,6 +90,7 @@ function main() {
   if (!allSet.has("404.html")) FAILURES.push("Custom 404.html is missing.");
   if (!allSet.has("thank-you.html")) FAILURES.push("Form thank-you fallback page is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
+  if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
 
   for (const file of htmlPages) {
     const html = read(file);
@@ -229,6 +230,15 @@ function main() {
       FAILURES.push(file + " enables async form handling but does not load the shared handler.");
     }
   }
+  const contactPage = htmlMap.get("contact.html") || "";
+  if (!/id=["']serviceInterest["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional service selector.");
+  if (!/name=["']phone["'][^>]*type=["']tel["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional phone field.");
+  if (!/name=["']source_page["']/.test(contactPage)) FAILURES.push("Contact form is missing source-page attribution.");
+  if (!/href=["']tel:\+919935479764["']/.test(contactPage)) FAILURES.push("Contact page phone link does not match the published business number.");
+  if (/href=["']tel:\+919876543210["']/.test(contactPage)) FAILURES.push("Contact page contains a stale phone link.");
+  if (!/wa\.me\/919935479764/.test(contactPage)) FAILURES.push("Contact page is missing its direct WhatsApp contact action.");
+  if (!read("heading-search-index.js").includes("ease-enquiry-context.js")) FAILURES.push("Shared heading index does not load the enquiry-context helper.");
+
   for (const id of ["contactForm", "careerForm", "bookingForm"]) {
     const found = forms.some(({ html }) => html.includes('id="' + id + '"') || html.includes("id='" + id + "'"));
     if (!found) FAILURES.push("Expected enquiry form is missing: " + id);

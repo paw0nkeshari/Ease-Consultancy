@@ -87,8 +87,22 @@ try {
           });
 
           if (route === "/contact.html") {
+            await page.goto(BASE + "/stock-audit.html");
+            const serviceCta = page.locator('a.btn[href*="contact.html"]').filter({ hasText: /Request Assistance/i }).first();
+            const contextualHref = await serviceCta.getAttribute("href");
+            const contextualUrl = new URL(contextualHref, BASE);
+            if (contextualUrl.searchParams.get("service") !== "Stock Audit") {
+              failures.push("desktop contact page: service-page CTA did not carry its service name");
+            }
+            await serviceCta.click();
+            await page.waitForURL(url => url.pathname === "/contact.html");
+            const selectedService = await page.locator('#contactForm [name="service_interest"]').inputValue();
+            if (selectedService !== "Stock Audit") failures.push("desktop contact page: service name was not preselected in the enquiry form");
+            const sourcePage = await page.locator('#contactForm [name="source_page"]').inputValue();
+            if (sourcePage !== "stock-audit.html") failures.push("desktop contact page: source page was not captured");
             await page.locator('#contactForm input[name="name"]').fill("Automated QA");
             await page.locator('#contactForm input[name="email"]').fill("qa@example.invalid");
+            await page.locator('#contactForm input[name="phone"]').fill("0000000000");
             await page.locator('#contactForm textarea[name="message"]').fill("AUTOMATED QA ONLY — no customer enquiry. Form submission was intercepted locally.");
             await page.locator('#contactForm button[type="submit"]').click();
             await page.locator('#contactForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
