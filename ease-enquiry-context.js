@@ -1,6 +1,9 @@
 /* Service-specific preparation guides and contextual enquiry handoff. */
 (() => {
   "use strict";
+  if (window.__EASE_ENQUIRY_CONTEXT_INITIALIZED__) return;
+  window.__EASE_ENQUIRY_CONTEXT_INITIALIZED__ = true;
+
   const rawPageName = window.location.pathname.split("/").pop() || "index.html";
   let pageName = rawPageName;
   try { pageName = decodeURIComponent(rawPageName); } catch (_) {}

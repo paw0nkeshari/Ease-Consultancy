@@ -277,13 +277,18 @@ function main() {
     "Business Startup.html"
   ];
   const guideScript = read("ease-enquiry-context.js");
-  if (!guideScript.includes("service-enquiry-guide") || !guideScript.includes("Useful information and records")) {
+  if (!read("heading-search-index.js").includes("service-guides-20261211")) {
+    FAILURES.push("Shared heading index does not cache-bust the service guide helper.");
+  }
+  if (!guideScript.includes("__EASE_ENQUIRY_CONTEXT_INITIALIZED__") ||
+      !guideScript.includes("service-enquiry-guide") || !guideScript.includes("Useful information and records")) {
     FAILURES.push("Shared service-enquiry guide renderer is missing.");
   }
   for (const file of serviceGuidePages) {
     if (!allSet.has(file)) FAILURES.push("A service-guide page is missing: " + file);
     const html = htmlMap.get(file) || "";
-    if (!html.includes("heading-search-index.js") && !html.includes('src="ease-enquiry-context.js"')) {
+    if (!html.includes("heading-search-index.js") &&
+        !/src=["']ease-enquiry-context\.js(?:\?[^"']*)?["']/.test(html)) {
       FAILURES.push(file + " does not load the service enquiry and checklist helper.");
     }
   }
