@@ -428,7 +428,7 @@ function main() {
 
   const themeCss = read("ease-theme-system.css");
   const sharedThemeEntry = read("ease-ai-assistant.css");
-  if (!sharedThemeEntry.startsWith('@import url("./ease-theme-system.css?build=20261211-v2");')) {
+  if (!sharedThemeEntry.startsWith('@import url("./ease-theme-system.css?build=20261211-v3");')) {
     FAILURES.push("Shared theme stylesheet is not loaded through the versioned global CSS entry.");
   }
   for (const token of [
