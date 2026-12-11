@@ -474,7 +474,8 @@ function main() {
   }
   const layoutAuditScript = read("scripts/layout-audit.mjs");
   if (!layoutAuditScript.includes("sitemap.xml") || !layoutAuditScript.includes("1440") ||
-      !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput")) {
+      !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput") ||
+      !layoutAuditScript.includes("accessibilityWarnings")) {
     FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
   }
 

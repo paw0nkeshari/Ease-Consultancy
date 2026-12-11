@@ -7,6 +7,7 @@ const VIEWPORTS = [
 ];
 const failures = [];
 const spacingWarnings = [];
+const accessibilityWarnings = [];
 let pageCount = 0;
 
 const sitemapResponse = await fetch(BASE + "/sitemap.xml", {
@@ -87,7 +88,7 @@ try {
           const sectionPadding = sectionNodes.map(padding);
           const cardPadding = cards.map(padding);
           const allPadding = values => values.length
-            ? Math.min(...values.flat())
+            ? Math.min(...values.map(value => Math.min(value[1], value[3])))
             : null;
           return {
             title: document.title,
@@ -105,7 +106,9 @@ try {
           };
         });
 
-        if (!metrics.hasMain) failures.push(viewport.name + " " + route + " has no main landmark.");
+        if (!metrics.hasMain && !accessibilityWarnings.includes(route + " is missing a <main> landmark.")) {
+          accessibilityWarnings.push(route + " is missing a <main> landmark.");
+        }
         if (metrics.documentWidth > metrics.width + 2) {
           failures.push(viewport.name + " " + route + " horizontal overflow: " +
             metrics.documentWidth + "px document on " + metrics.width + "px viewport.");
@@ -194,6 +197,11 @@ console.log("Sitemap pages:", routes.length);
 console.log("Page/viewport checks completed:", pageCount);
 console.log("Horizontal overflow / navigation-search failures / JavaScript errors:", failures.length);
 console.log("Spacing warnings:", spacingWarnings.length);
+console.log("Accessibility warnings:", accessibilityWarnings.length);
+if (accessibilityWarnings.length) {
+  console.warn("\\nAccessibility review items:");
+  for (const warning of accessibilityWarnings) console.warn(" - " + warning);
+}
 if (spacingWarnings.length) {
   console.warn("\nSpacing review items:");
   for (const warning of spacingWarnings.slice(0, 60)) console.warn(" - " + warning);

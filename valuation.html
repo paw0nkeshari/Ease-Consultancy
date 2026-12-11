@@ -896,7 +896,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
     const cards=document.querySelectorAll(".service-card");
     cards.forEach(card=>{
       const details=card.querySelector(".service-details");
-      details.textContent=card.dataset.info;
+      if(details) details.textContent=card.dataset.info || "";
       card.addEventListener("click",()=>{
         cards.forEach(other=>{
           if(other!==card) other.classList.remove("expanded");

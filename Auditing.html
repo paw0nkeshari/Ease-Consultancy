@@ -166,7 +166,13 @@ footer{background:#071725;color:#fff;padding:34px 24px}.footer-inner{max-width:1
   <ul class="nav-links" id="navLinks">
    <li><a href="index.html">Home</a></li><li><a class="active" href="services.html">Services</a></li>
    <li><a href="Owner Profile Page.html">About Owner</a></li><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact Us</a></li>
-   <li><button class="mode-toggle" id="modeToggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button></li>
+   <li class="ease-nav-search-item">
+<div class="ease-nav-search"><i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search website headings" autocomplete="off" id="easeNavSearchInput" placeholder="Search page headings…" type="search"/>
+</div>
+<div aria-label="Heading search results" aria-live="polite" class="ease-nav-search-results" id="easeNavSearchResults" role="listbox"></div>
+</li>
+<li><button class="mode-toggle" id="modeToggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button></li>
   </ul>
  </div>
 </nav>
@@ -551,5 +557,7 @@ document.querySelectorAll(".audit-card").forEach(card=>{
   });
 })();
 </script>
+<script src="heading-search-index.js?build=nav-search-20261211-v1"></script>
+<script src="ease-nav-search.js?build=nav-search-20261211-v1"></script>
 </body>
 </html>

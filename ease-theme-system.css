@@ -603,3 +603,67 @@ html body main :is(
     row-gap: 14px;
   }
 }
+
+
+/* Higher-specificity rules neutralise older page-local navbar search borders. */
+html body .navbar .nav-links .ease-nav-search,
+html body .navbar .nav-links .ease-nav-search:focus-within,
+html body .nav .links .ease-nav-search,
+html body .nav .links .ease-nav-search:focus-within {
+  border:0 !important; outline:0 !important; box-shadow:none !important;
+  border-radius:0 !important; background:transparent !important;
+}
+html body .navbar .nav-links .ease-nav-search input,
+html body .navbar .nav-links .ease-nav-search input:focus,
+html body .navbar .nav-links .ease-nav-search input:focus-visible,
+html body .nav .links .ease-nav-search input,
+html body .nav .links .ease-nav-search input:focus,
+html body .nav .links .ease-nav-search input:focus-visible {
+  border:0 !important; outline:0 !important; box-shadow:none !important;
+  background:transparent !important;
+}
+html body .navbar .nav-links .ease-nav-search-item,
+html body .nav .links .ease-nav-search-item { position:relative; min-width:0; }
+html body .navbar .nav-links .ease-nav-search,
+html body .nav .links .ease-nav-search {
+  display:flex; align-items:center; gap:9px; min-width:0; min-height:42px; padding:0 4px;
+}
+html body .navbar .nav-links .ease-nav-search input,
+html body .nav .links .ease-nav-search input {
+  width:100%; min-width:0; min-height:40px; padding:8px 0; font:inherit; font-size:13px;
+}
+html body .navbar .nav-links .ease-nav-search-results,
+html body .nav .links .ease-nav-search-results {
+  display:none; position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:100010;
+  max-height:360px; overflow:auto; padding:7px; border:1px solid var(--theme-border);
+  border-radius:12px; background:var(--theme-surface); box-shadow:var(--shadow);
+}
+html body .navbar .nav-links .ease-nav-search-results.is-visible,
+html body .nav .links .ease-nav-search-results.is-visible { display:block; }
+html body .navbar .nav-links .ease-nav-search-result,
+html body .nav .links .ease-nav-search-result { display:block; padding:10px; border-radius:8px; text-decoration:none; }
+html body .navbar .nav-links .ease-nav-search-result:hover,
+html body .navbar .nav-links .ease-nav-search-result.is-active,
+html body .nav .links .ease-nav-search-result:hover,
+html body .nav .links .ease-nav-search-result.is-active { background:var(--theme-surface-soft); }
+
+/* Use comfortable gutters on service-detail pages even when they lack a .section class. */
+html body main > section:not(.hero),
+html body main .section {
+  box-sizing:border-box;
+  padding-inline:clamp(16px, 3vw, 30px);
+  padding-block:clamp(40px, 5vw, 64px);
+}
+html body main :is(
+  .grid, .cards, .service-grid, .services-grid, .service-cards, .service-card-grid,
+  .cards-grid, .card-grid, .info-grid, .feature-grid, .features-grid, .faq-grid,
+  .related-grid, .related-services-grid, .tool-grid, .tools-grid, .calculator-grid,
+  .steps-grid, .contact-grid, .grid-2, .grid-3
+) {
+  column-gap:clamp(14px, 1.8vw, 22px);
+  row-gap:clamp(14px, 1.8vw, 22px);
+}
+@media(max-width:767px) {
+  html body main > section:not(.hero),
+  html body main .section { padding-inline:16px; padding-block:38px; }
+}
