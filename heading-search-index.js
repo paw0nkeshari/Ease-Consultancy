@@ -5,8 +5,8 @@ window.EASE_HEADING_INDEX = [{"heading":"15CB Certificate / Form 146","file":"15
   const currentScript = document.currentScript;
   const loader = document.createElement("script");
   loader.src = currentScript && currentScript.src
-    ? new URL("./ease-enquiry-context.js?build=service-guides-20261211", currentScript.src).href
-    : "/ease-enquiry-context.js?build=service-guides-20261211";
+    ? new URL("./ease-enquiry-context.js?build=seo-structured-links-20261211", currentScript.src).href
+    : "/ease-enquiry-context.js?build=seo-structured-links-20261211";
   loader.async = false;
   document.head.appendChild(loader);
 })();

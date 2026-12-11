@@ -79,6 +79,13 @@ try {
           formActions: [...document.querySelectorAll("form")].map(form => form.action),
           quickServiceCount: document.querySelectorAll("#quick-service-finder .quick-service-card").length,
           quickServiceTargets: [...document.querySelectorAll("#quick-service-finder .quick-service-card")].map(link => link.getAttribute("href")),
+          structuredTypes: [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(script => {
+            try {
+              const parsed = JSON.parse(script.textContent);
+              return (Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [parsed]).map(node => node["@type"]);
+            } catch (_) { return []; }
+          }),
+          breadcrumbItems: [...document.querySelectorAll(".service-seo-breadcrumb li")].map(item => item.innerText.trim()),
           serviceGuide: (() => {
             const guide = document.querySelector(".service-enquiry-guide");
             if (!guide) return null;
@@ -90,7 +97,11 @@ try {
             return {
               bulletCount: guide.querySelectorAll(".service-guide-list li").length,
               contact: parse(guide.querySelector(".service-guide-contact")),
-              booking: parse(guide.querySelector(".service-guide-booking"))
+              booking: parse(guide.querySelector(".service-guide-booking")),
+              relatedLinks: [...guide.querySelectorAll(".service-guide-related a")].map(link => ({
+                text: link.textContent.trim(),
+                path: new URL(link.href).pathname
+              }))
             };
           })()
         }));
@@ -103,6 +114,9 @@ try {
         if (route === "/" && state.quickServiceCount !== 8) {
           failures.push(viewport.name + " homepage: expected eight quick-service shortcuts, found " + state.quickServiceCount);
         }
+        if (route === "/" && (!state.structuredTypes.includes("Organization") || !state.structuredTypes.includes("WebSite"))) {
+          failures.push(viewport.name + " homepage: Organization or WebSite structured data is missing");
+        }
         if (route === "/" && state.quickServiceTargets.length &&
             !["Accounting.html", "GST Services.html", "Income Tax Services.html", "Auditing.html",
               "Company Services.html", "Salary Slip & Payroll Services.html", "loan-assistance.html",
@@ -110,6 +124,17 @@ try {
           failures.push(viewport.name + " homepage: a quick-service shortcut is missing or links to the wrong category page");
         }
         if (SERVICE_GUIDE_ROUTES.includes(route)) {
+          if (!state.structuredTypes.includes("BreadcrumbList") || !state.structuredTypes.includes("Service")) {
+            failures.push(viewport.name + " " + route + ": BreadcrumbList or Service structured data is missing");
+          }
+          if (state.breadcrumbItems.length !== 3 || state.breadcrumbItems[0] !== "Home" || state.breadcrumbItems[1] !== "Services") {
+            failures.push(viewport.name + " " + route + ": visible breadcrumb trail is incomplete");
+          }
+          if (!state.serviceGuide || state.serviceGuide.relatedLinks.length < 3) {
+            failures.push(viewport.name + " " + route + ": related service links are missing");
+          } else if (state.serviceGuide.relatedLinks.some(link => !link.path.startsWith("/"))) {
+            failures.push(viewport.name + " " + route + ": related-service links are not local crawlable paths");
+          }
           const expectedSource = decodeURIComponent(route.replace(/^\//, ""));
           if (!state.serviceGuide || state.serviceGuide.bulletCount < 5) {
             failures.push(viewport.name + " " + route + ": service-specific starting checklist is missing or incomplete");

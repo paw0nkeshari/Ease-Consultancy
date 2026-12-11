@@ -271,13 +271,74 @@ function main() {
     }
   }
 
+  const seoPageData = [
+    ["Accounting.html", "https://easeconsultancy.in/Accounting.html", "Accounting & Bookkeeping"],
+    ["GST Services.html", "https://easeconsultancy.in/GST%20Services.html", "GST Services"],
+    ["Income Tax Services.html", "https://easeconsultancy.in/Income%20Tax%20Services.html", "Income Tax & TDS"],
+    ["Auditing.html", "https://easeconsultancy.in/Auditing.html", "Audit & Assurance"],
+    ["Company Services.html", "https://easeconsultancy.in/Company%20Services.html", "Company & LLP Services"],
+    ["Salary Slip & Payroll Services.html", "https://easeconsultancy.in/Salary%20Slip%20%26%20Payroll%20Services.html", "Payroll & Labour Compliance"],
+    ["loan-assistance.html", "https://easeconsultancy.in/loan-assistance.html", "Loan Assistance"],
+    ["Business Startup.html", "https://easeconsultancy.in/Business%20Startup.html", "Startup & Business Advisory"]
+  ];
+  const parseJsonLd = (html, file) => {
+    const parsed = [];
+    for (const match of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+      try { parsed.push(JSON.parse(match[1])); }
+      catch { FAILURES.push(file + " contains invalid JSON-LD."); }
+    }
+    return parsed.flatMap(node => Array.isArray(node["@graph"]) ? node["@graph"] : [node]);
+  };
+  const homepageNodes = parseJsonLd(homePage, "index.html");
+  if (!homepageNodes.some(node => node["@type"] === "Organization" && node.name === "Ease Consultancy")) FAILURES.push("Homepage Organization structured data is missing.");
+  if (!homepageNodes.some(node => node["@type"] === "WebSite" && node.name === "Ease Consultancy")) FAILURES.push("Homepage WebSite structured data is missing.");
+  const seenSeoTitles = [];
+  const sitemapXml = read("sitemap.xml");
+  for (const [file, canonicalUrl, breadcrumbName] of seoPageData) {
+    const html = htmlMap.get(file) || "";
+    const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "";
+    const description = attr(meta(html, "name", "description"), "content");
+    const canonicalTag = tags(html, "link").find(tag => attr(tag, "rel").toLowerCase() === "canonical") || "";
+    const canonical = attr(canonicalTag, "href");
+    if (!title.trim()) FAILURES.push(file + " is missing a search title.");
+    if (title && seenSeoTitles.includes(title)) FAILURES.push(file + " has a duplicate search title.");
+    if (title) seenSeoTitles.push(title);
+    if (description.length < 70 || description.length > 170) FAILURES.push(file + " meta description should be a concise page-specific summary (70–170 characters).");
+    if (canonical !== canonicalUrl) FAILURES.push(file + " canonical URL does not match its intended URL.");
+    const nodes = parseJsonLd(html, file);
+    const breadcrumb = nodes.find(node => node["@type"] === "BreadcrumbList");
+    const service = nodes.find(node => node["@type"] === "Service");
+    if (!breadcrumb || !Array.isArray(breadcrumb.itemListElement) || breadcrumb.itemListElement.length !== 3) FAILURES.push(file + " is missing its three-level BreadcrumbList structured data.");
+    else if (breadcrumb.itemListElement[2]?.name !== breadcrumbName) FAILURES.push(file + " breadcrumb name does not match its service category.");
+    if (!service || service.url !== canonicalUrl || service.provider?.["@id"] !== "https://easeconsultancy.in/#organization") FAILURES.push(file + " Service structured data is missing or does not reference the site Organization.");
+    if (!sitemapXml.includes("<loc>" + canonicalUrl + "</loc><lastmod>2026-12-11</lastmod>")) FAILURES.push(file + " sitemap entry is missing its last-modified date.");
+  }
+  if (!sitemapXml.includes("<loc>https://easeconsultancy.in/</loc><lastmod>2026-12-11</lastmod>")) FAILURES.push("Homepage sitemap last-modified date is missing.");
+  const relatedTargets = [
+    "cloud-accounting.html","cash-flow-forecasting.html","gst-registration-return-filing.html","gst-audit-annual-return.html","e-invoice-e-way-bill.html",
+    "income-tax-return-filing-itr.html","advance-tax-planning.html","tds-returns-filing.html","income-tax-representation.html",
+    "statutory-audit.html","tax-audit-44ab.html","internal-audit.html","stock-audit.html","process-audit.html","due-diligence.html",
+    "company-llp-registration.html","mca-filings-director-kyc.html","closure-strike-off.html","payroll-processing.html","monthly-salary-slip.html",
+    "salary-structuring.html","pf-esi-registration.html","form-16-generation.html","cma-report-for-loans.html","loan-proposal-docs.html",
+    "working-capital-monitoring.html","credit-rating-support.html","business-model-setup.html","project-reports.html","investor-pitch-deck.html",
+    "dpiit-registration.html","funding-support.html","feasibility-study.html"
+  ];
+  const serviceGuideSource = read("ease-enquiry-context.js");
+  for (const target of relatedTargets) {
+    if (!allSet.has(target)) FAILURES.push("Related-service internal link target does not exist: " + target);
+    if (!serviceGuideSource.includes('"' + target + '"')) FAILURES.push("Service guide does not include related link: " + target);
+  }
+  if (!serviceGuideSource.includes('aria-label", "Breadcrumb"') || !serviceGuideSource.includes('aria-label", "Related services"')) {
+    FAILURES.push("Visible service breadcrumbs or related-service navigation is missing.");
+  }
+
   const serviceGuidePages = [
     "Accounting.html", "GST Services.html", "Income Tax Services.html", "Auditing.html",
     "Company Services.html", "Salary Slip & Payroll Services.html", "loan-assistance.html",
     "Business Startup.html"
   ];
   const guideScript = read("ease-enquiry-context.js");
-  if (!read("heading-search-index.js").includes("service-guides-20261211")) {
+  if (!read("heading-search-index.js").includes("seo-structured-links-20261211")) {
     FAILURES.push("Shared heading index does not cache-bust the service guide helper.");
   }
   if (!guideScript.includes("__EASE_ENQUIRY_CONTEXT_INITIALIZED__") ||

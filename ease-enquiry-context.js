@@ -22,7 +22,8 @@
         "Existing trial balance, ledgers, opening balances and prior financial statements, if available.",
         "Stock, fixed-asset, receivable and payable details where these form part of the work.",
         "Accounting software exports and the reporting frequency you need."
-      ]
+      ],
+      related: [{"label":"Cloud Accounting","href":"cloud-accounting.html"},{"label":"Cash Flow Forecasting","href":"cash-flow-forecasting.html"},{"label":"GST Registration & Return Filing","href":"gst-registration-return-filing.html"}]
     },
     "gst services.html": {
       serviceName: "GST Services",
@@ -33,7 +34,8 @@
         "E-invoice, e-way bill, export/import and reverse-charge details where applicable.",
         "Input tax credit records, vendor details and payment or challan information relevant to the issue.",
         "Any GST notice, portal communication or registration amendment/cancellation details related to the enquiry."
-      ]
+      ],
+      related: [{"label":"GST Registration & Return Filing","href":"gst-registration-return-filing.html"},{"label":"GST Audit & Annual Return","href":"gst-audit-annual-return.html"},{"label":"E-Invoice & E-Way Bill","href":"e-invoice-e-way-bill.html"}]
     },
     "income tax services.html": {
       serviceName: "Income Tax & TDS",
@@ -44,7 +46,8 @@
         "Proof of deductions, exemptions or tax-saving investments you want reviewed.",
         "Previous ITR acknowledgement and computation, plus any tax notice or e-proceeding communication.",
         "TDS payment, challan, deduction and employee/payee details if the enquiry concerns TDS work."
-      ]
+      ],
+      related: [{"label":"Income Tax Return Filing","href":"income-tax-return-filing-itr.html"},{"label":"Advance Tax Planning","href":"advance-tax-planning.html"},{"label":"TDS Returns Filing","href":"tds-returns-filing.html"},{"label":"Income Tax Representation","href":"income-tax-representation.html"}]
     },
     "auditing.html": {
       serviceName: "Audit & Assurance",
@@ -55,7 +58,8 @@
         "Bank statements, fixed-asset register, inventory/stock records and reconciliations relevant to the assignment.",
         "Relevant agreements, statutory registers, minutes and compliance records where applicable to the entity.",
         "Any earlier audit observations, notices, inspection findings or reporting deadlines connected with the work."
-      ]
+      ],
+      related: [{"label":"Statutory Audit","href":"statutory-audit.html"},{"label":"Tax Audit (Section 44AB)","href":"tax-audit-44ab.html"},{"label":"Internal Audit","href":"internal-audit.html"},{"label":"Stock Audit","href":"stock-audit.html"},{"label":"Process Audit","href":"process-audit.html"},{"label":"Due Diligence","href":"due-diligence.html"}]
     },
     "company services.html": {
       serviceName: "Company / MCA Compliance",
@@ -66,7 +70,8 @@
         "Proposed shareholding, capital or partner-contribution details and basic ownership structure.",
         "DSC/DIN/DPIN and existing MCA master data, if already available.",
         "Previous MCA filings, financial statements, annual-return details or notices for an existing entity."
-      ]
+      ],
+      related: [{"label":"Company / LLP Registration","href":"company-llp-registration.html"},{"label":"MCA Filings & Director KYC","href":"mca-filings-director-kyc.html"},{"label":"Closure / Strike-Off","href":"closure-strike-off.html"}]
     },
     "salary slip & payroll services.html": {
       serviceName: "Payroll & Labour Compliance",
@@ -77,7 +82,8 @@
         "Employer PF/ESI registration details and employee UAN/IP information where applicable.",
         "Previous payroll register, payslips, challans and statutory return records, if available.",
         "Salary payment method and any approved reimbursements, advances or other payroll adjustments."
-      ]
+      ],
+      related: [{"label":"Payroll Processing","href":"payroll-processing.html"},{"label":"Monthly Salary Slip","href":"monthly-salary-slip.html"},{"label":"Salary Structuring","href":"salary-structuring.html"},{"label":"PF & ESI Registration","href":"pf-esi-registration.html"},{"label":"Form 16 Generation","href":"form-16-generation.html"}]
     },
     "loan-assistance.html": {
       serviceName: "Loan Assistance",
@@ -88,7 +94,8 @@
         "Existing loan schedules, repayment obligations and details of borrower contribution.",
         "Project cost estimates, supplier quotations, machinery details or other use-of-funds information where relevant.",
         "Cash-flow projections, CMA information and property/security papers only where the proposed lender or facility requires them."
-      ]
+      ],
+      related: [{"label":"CMA Report for Loans","href":"cma-report-for-loans.html"},{"label":"Loan Proposal Documents","href":"loan-proposal-docs.html"},{"label":"Working Capital Monitoring","href":"working-capital-monitoring.html"},{"label":"Credit Rating Support","href":"credit-rating-support.html"}]
     },
     "business startup.html": {
       serviceName: "Startup & Business Advisory",
@@ -99,7 +106,8 @@
         "Estimated project cost, promoter contribution, funding requirement and intended use of funds.",
         "Supplier quotations, equipment or operating-cost estimates and market inputs where available.",
         "Existing registrations, financial records or scheme/recognition details, such as DPIIT, only if relevant to the assignment."
-      ]
+      ],
+      related: [{"label":"Business Model Setup","href":"business-model-setup.html"},{"label":"Project Reports","href":"project-reports.html"},{"label":"Investor Pitch Deck","href":"investor-pitch-deck.html"},{"label":"DPIIT Registration","href":"dpiit-registration.html"},{"label":"Funding Support","href":"funding-support.html"},{"label":"Feasibility Study","href":"feasibility-study.html"}]
     }
   };
 
@@ -140,6 +148,20 @@
       "@media(max-width:820px){.service-guide-layout{grid-template-columns:1fr}.service-guide-next{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}.service-guide-next h3,.service-guide-next p{grid-column:1}.service-guide-actions{grid-column:2;grid-row:1 / span 2;min-width:205px}}\\n" +
       "@media(max-width:620px){.service-enquiry-guide{padding:34px 16px}.service-guide-list{padding:18px}.service-guide-list ul{grid-template-columns:1fr;gap:10px}.service-guide-next{display:flex;align-items:stretch}.service-guide-actions{min-width:0}.service-guide-heading h2{font-size:29px}}\\n" +
       "@media(prefers-reduced-motion:reduce){.service-guide-action{transition:none}.service-guide-action:hover{transform:none}}";
+    style.textContent += "\n" +
+      ".service-seo-breadcrumb{max-width:1180px;margin:0 auto;padding:12px 24px 0;color:var(--muted,#766e60);font-size:12px;line-height:1.5}\n" +
+      ".service-seo-breadcrumb ol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:0;list-style:none}\n" +
+      ".service-seo-breadcrumb li+li:before{content:'›';margin-right:8px;color:var(--gold,#ad8748)}\n" +
+      ".service-seo-breadcrumb a{color:var(--muted,#766e60);text-decoration:none}\n" +
+      ".service-seo-breadcrumb a:hover{color:var(--gold,#ad8748);text-decoration:underline}\n" +
+      ".service-guide-related{margin-top:18px;padding:19px 21px;border:1px solid var(--line,#ded3bf);border-radius:15px;background:var(--card,#fffaf0)}\n" +
+      ".service-guide-related h3{margin:0 0 11px;color:var(--ink,#302c24);font-family:'Playfair Display',Georgia,serif;font-size:18px}\n" +
+      ".service-guide-related ul{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0;list-style:none}\n" +
+      ".service-guide-related a{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line,#ded3bf);border-radius:9px;color:var(--ink,#302c24);font-size:12px;font-weight:700;text-decoration:none}\n" +
+      ".service-guide-related a:hover{border-color:var(--gold,#ad8748);color:var(--gold,#ad8748)}\n" +
+      ".service-guide-related a:focus-visible,.service-seo-breadcrumb a:focus-visible{outline:3px solid var(--gold,#ad8748);outline-offset:3px}\n" +
+      "@media(max-width:620px){.service-seo-breadcrumb{padding:10px 16px 0}.service-guide-related{padding:16px}.service-guide-related ul{display:grid;grid-template-columns:1fr 1fr}.service-guide-related a{height:100%;align-items:flex-start;line-height:1.45}}\n" +
+      "@media(prefers-reduced-motion:reduce){.service-guide-related a{transition:none}}";
     document.head.appendChild(style);
   };
 
@@ -152,6 +174,32 @@
       section.setAttribute("aria-labelledby", "service-guide-title");
       const inner = document.createElement("div");
       inner.className = "service-guide-inner";
+
+      const breadcrumb = document.createElement("nav");
+      breadcrumb.className = "service-seo-breadcrumb";
+      breadcrumb.setAttribute("aria-label", "Breadcrumb");
+      const breadcrumbList = document.createElement("ol");
+      [
+        { label: "Home", href: "/" },
+        { label: "Services", href: "/services.html" },
+        { label: guide.serviceName, current: true }
+      ].forEach(item => {
+        const li = document.createElement("li");
+        if (item.current) {
+          const current = document.createElement("span");
+          current.setAttribute("aria-current", "page");
+          current.textContent = item.label;
+          li.appendChild(current);
+        } else {
+          const link = document.createElement("a");
+          link.href = item.href;
+          link.textContent = item.label;
+          li.appendChild(link);
+        }
+        breadcrumbList.appendChild(li);
+      });
+      breadcrumb.appendChild(breadcrumbList);
+      hero.insertAdjacentElement("beforebegin", breadcrumb);
 
       const header = document.createElement("div");
       header.className = "service-guide-heading";
@@ -208,7 +256,24 @@
       note.textContent = "This is an indicative checklist, not a mandatory or exhaustive document list. Requirements depend on your facts, service scope and applicable rules. Do not send passwords, OTPs or full account credentials through the public enquiry form.";
 
       layout.append(listCard, next);
-      inner.append(header, layout, note);
+
+      const relatedNav = document.createElement("nav");
+      relatedNav.className = "service-guide-related";
+      relatedNav.setAttribute("aria-label", "Related services");
+      const relatedTitle = document.createElement("h3");
+      relatedTitle.textContent = "Related services";
+      const relatedList = document.createElement("ul");
+      (guide.related || []).forEach(item => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.textContent = item.label;
+        li.appendChild(link);
+        relatedList.appendChild(li);
+      });
+      relatedNav.append(relatedTitle, relatedList);
+
+      inner.append(header, layout, relatedNav, note);
       section.appendChild(inner);
       hero.insertAdjacentElement("afterend", section);
     }
