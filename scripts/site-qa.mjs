@@ -239,6 +239,17 @@ function main() {
   if (!/wa\.me\/919935479764/.test(contactPage)) FAILURES.push("Contact page is missing its direct WhatsApp contact action.");
   if (!read("heading-search-index.js").includes("ease-enquiry-context.js")) FAILURES.push("Shared heading index does not load the enquiry-context helper.");
 
+  const bookingPage = htmlMap.get("consultation-availability.html") || "";
+  const thankYouPage = htmlMap.get("thank-you.html") || "";
+  if (!/name=["']source_page["']/.test(bookingPage)) FAILURES.push("Consultation form is missing source-page attribution.");
+  if (!/name=["']preferred_date["'][^>]*type=["']date["']/.test(bookingPage)) FAILURES.push("Consultation form is missing its preferred date input.");
+  if (!/preferred time window \(IST\)/i.test(bookingPage)) FAILURES.push("Consultation form does not label its time window as IST.");
+  if (!/not a confirmed booking/i.test(bookingPage)) FAILURES.push("Consultation page must clearly state that requests are not confirmed bookings.");
+  if (!/Asia\/Kolkata/.test(read("ease-form-handler.js"))) FAILURES.push("Shared form handler does not validate booking dates using IST.");
+  if (!/request-context/.test(thankYouPage) || !/params\.get\("service"\)/.test(thankYouPage)) FAILURES.push("Thank-you page is missing safe service-context confirmation.");
+  if (!/not a confirmed appointment/i.test(thankYouPage)) FAILURES.push("Thank-you page must state that consultation requests are not confirmed appointments.");
+  if (!/consultation-availability/.test(read("ease-enquiry-context.js"))) FAILURES.push("Service-context helper does not preserve consultation links.");
+
   for (const id of ["contactForm", "careerForm", "bookingForm"]) {
     const found = forms.some(({ html }) => html.includes('id="' + id + '"') || html.includes("id='" + id + "'"));
     if (!found) FAILURES.push("Expected enquiry form is missing: " + id);

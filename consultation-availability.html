@@ -510,6 +510,18 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <meta property="og:image:alt" content="Ease Consultancy founder portrait"/>
 <meta name="twitter:image" content="https://easeconsultancy.in/founder.jpg"/>
 <meta name="twitter:image:alt" content="Ease Consultancy founder portrait"/>
+<style id="ease-booking-clarity">
+.booking-expectation{display:grid;grid-template-columns:auto 1fr;gap:13px;align-items:start;margin:18px 0 24px;padding:17px 19px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink)}
+.booking-expectation i{color:var(--gold);font-size:20px;margin-top:2px}
+.booking-expectation strong{display:block;margin-bottom:4px}
+.booking-expectation p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+#bookingForm .form-note{margin:2px 0 6px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--muted);line-height:1.7}
+#bookingForm .field small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}
+#bookingForm button[type="submit"]{min-height:48px}
+body.dark .booking-expectation,body.midnight .booking-expectation{background:var(--card);color:var(--ink);border-color:var(--line);border-left-color:var(--gold)}
+@media(max-width:600px){.booking-expectation{padding:15px;gap:10px}}
+</style>
+
 </head><body>
 <div class="topbar"><span><i class="fa-solid fa-circle-check"></i> Accounting, taxation &amp; business advisory</span><span><i class="fa-solid fa-phone"></i> +91-9935479764</span></div>
 <nav class="navbar"><div class="nav-inner">
@@ -531,24 +543,26 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <article class="card"><h3 id="availability-status"><i class="fa-solid fa-clock"></i> Availability status</h3><p><strong>Requests are accepted online at any time.</strong> The time windows below are preferences, not live availability. All dates and times are interpreted in Indian Standard Time (IST, Asia/Kolkata).</p></article>
 </div></section>
 <section class="section"><div class="kicker">Request a time slot</div><h2 id="choose-your-preferred-consultation-time">Choose your preferred consultation time.</h2><p class="lead">No appointment is booked automatically. We will confirm the slot with you before it is final.</p>
+<div class="booking-expectation" role="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div><strong>What happens after you send this request?</strong><p>We review your preferred date, time window and consultation mode, then contact you using your chosen confirmation method. Your appointment is confirmed only after our team confirms it with you.</p></div></div>
 <div class="card"><form action="https://formspree.io/f/mdenravb" accept-charset="UTF-8" data-ease-async="true" id="bookingForm" method="POST">
 <input name="_subject" type="hidden" value="Consultation time request – Ease Consultancy"/><input name="form_type" type="hidden" value="Consultation booking request"/>
 <input name="_next" type="hidden" value="https://easeconsultancy.in/thank-you.html?type=consultation"/>
+<input name="source_page" type="hidden" value="direct"/>
 <div class="ease-honeypot" aria-hidden="true"><label for="booking-website">Leave this field empty<input autocomplete="off" id="booking-website" name="_gotcha" tabindex="-1" type="text"/></label></div>
 <div class="form-grid">
 <div class="field"><label for="booking-name">Your name *</label><input autocomplete="name" id="booking-name" name="name" required=""/></div>
 <div class="field"><label for="booking-contact">Phone or WhatsApp number *</label><input autocomplete="tel" id="booking-contact" name="phone" required="" type="tel"/></div>
 <div class="field"><label for="booking-email">Email address</label><input autocomplete="email" id="booking-email" name="email" type="email"/></div>
 <div class="field"><label for="booking-service">Consultation topic *</label><select id="booking-service" name="consultation_topic" required=""><option value="">Select topic</option><option>Accounting &amp; Bookkeeping</option><option>Income Tax</option><option>GST</option><option>Audit &amp; Compliance</option><option>Business Registration / MCA</option><option>Finance / Loan Documentation</option><option>Payroll / PF / ESI</option><option>Other</option></select></div>
-<div class="field"><label for="booking-date">Preferred date *</label><input id="booking-date" name="preferred_date" required="" type="date"/></div>
-<div class="field"><label for="booking-time">Preferred time window *</label><select id="booking-time" name="preferred_time_window" required=""><option value="">Select time window</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Evening</option><option>Flexible</option></select></div>
+<div class="field"><label for="booking-date">Preferred date *</label><input id="booking-date" name="preferred_date" required="" type="date"/><small>Past dates are not accepted. The date is checked using Indian Standard Time (IST).</small></div>
+<div class="field"><label for="booking-time">Preferred time window (IST) *</label><select id="booking-time" name="preferred_time_window" required=""><option value="">Select time window</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Evening</option><option>Flexible</option></select></div>
 <div class="field"><label for="booking-mode">Consultation mode *</label><select id="booking-mode" name="consultation_mode" required=""><option value="">Select mode</option><option>Phone call</option><option>WhatsApp call</option><option>Video meeting</option><option>In-person (subject to confirmation)</option></select></div>
 <div class="field"><label for="booking-reply">Preferred confirmation method</label><select id="booking-reply" name="preferred_confirmation"><option>Phone / WhatsApp</option><option>Email</option></select></div>
 <div class="field full"><label for="booking-message">Briefly describe your requirement</label><textarea id="booking-message" name="message" placeholder="Share a short description. Do not include passwords, OTPs or full financial account details."></textarea></div>
 </div>
-<p class="form-note">This is a time-slot request, not a confirmed booking. We will contact you to confirm availability. Please do not send passwords, OTPs or account login credentials.</p>
+<p class="form-note"><strong>Important:</strong> This is a preferred time-slot request, not a confirmed booking. All time preferences use IST (Asia/Kolkata). We will contact you to confirm availability. Please do not send passwords, OTPs or account login credentials.</p>
 <div class="ease-form-status" aria-live="polite" role="status" tabindex="-1" hidden></div>
-<button class="btn" type="submit"><i class="fa-solid fa-calendar-plus"></i> Request Consultation</button>
+<button class="btn" type="submit"><i class="fa-solid fa-calendar-plus"></i> Send Consultation Request</button>
 </form></div></section>
 <section class="section"><div class="kicker">Before your consultation</div><h2 id="make-the-discussion-productive">Make the discussion productive.</h2><div class="grid">
 <article class="card"><h3 id="keep-the-basics-ready">Keep the basics ready</h3><p>Know your requirement, relevant dates and any questions you want answered. We will tell you if supporting documents are needed.</p></article>
@@ -674,7 +688,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 })();
 </script>
 <script id="ease-page-controls">(()=>{const b=document.body,t=document.getElementById("modeToggle"),m=document.getElementById("menuBtn"),n=document.getElementById("navLinks");const apply=x=>{b.classList.toggle("dark",x==="dark");t.innerHTML=b.classList.contains("dark")?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'};apply(localStorage.getItem("easeTheme")||"light");t.addEventListener("click",()=>{const x=b.classList.contains("dark")?"light":"dark";localStorage.setItem("easeTheme",x);apply(x)});window.addEventListener("storage",e=>{if(e.key==="easeTheme")apply(e.newValue||"light")});m.addEventListener("click",()=>{const o=n.classList.toggle("open");m.setAttribute("aria-expanded",String(o));m.innerHTML=o?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>'});})();</script>
-<script>document.getElementById("booking-date").min=new Date().toLocaleDateString("en-CA");</script>
+
 <script src="heading-search-index.js"></script>
 <script id="ease-global-nav-search">
 (()=>{

@@ -4,51 +4,107 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="robots" content="noindex, nofollow"/>
-<meta name="theme-color" content="#0b1f33"/>
+<meta name="theme-color" content="#293a30"/>
+<title>Request Received | Ease Consultancy</title>
+<meta name="description" content="Your request has been received by Ease Consultancy."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
-
-<title>Thank You | Ease Consultancy</title>
-<meta name="description" content="Thank you for contacting Ease Consultancy. Your request has been received."/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
 <style>
-:root{--forest:#0b1f33;--forest-dark:#102d47;--cream:#f6f8fb;--gold:#c89b3c;--ink:#17202a;--muted:#64748b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top right,rgba(178,138,69,.15),transparent 35%),var(--cream);font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
-main{width:min(100%,720px);padding:clamp(28px,6vw,58px);text-align:center;background:#fff;border:1px solid rgba(178,138,69,.42);border-radius:24px;box-shadow:0 24px 70px rgba(11,31,51,.12)}
-.brand{margin:0 auto 24px;color:var(--forest);font-family:"Playfair Display",Georgia,serif;font-size:clamp(22px,4vw,30px);font-weight:700;letter-spacing:.08em}
-.mark{width:54px;height:54px;margin:0 auto 16px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--forest);font-size:26px}
-h1{margin:0 0 12px;color:var(--forest-dark);font-family:Georgia,serif;font-size:clamp(28px,5vw,40px)}
-p{max-width:520px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
-.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px}
-a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid var(--gold);border-radius:10px;color:var(--forest);font-weight:700;text-decoration:none}
+:root{--forest:#293a30;--forest2:#3c5143;--cream:#f4efe4;--gold:#ad8748;--gold-soft:#f0e5cb;--ink:#302c24;--muted:#766e60;--line:#ded3bf;--card:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 88% 8%,rgba(173,135,72,.16),transparent 30%),var(--cream);font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
+main{width:min(100%,760px);padding:clamp(26px,5vw,54px);background:var(--card);border:1px solid rgba(173,135,72,.45);border-radius:24px;box-shadow:0 24px 70px rgba(49,43,31,.12)}
+.brand{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 auto 27px;color:var(--forest);font-family:"Playfair Display",Georgia,serif;font-size:clamp(21px,4vw,28px);font-weight:700;letter-spacing:.04em}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:10px;background:var(--forest);color:#fff;font-family:"DM Sans",sans-serif}
+.status{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--gold-soft);color:#695128;font-size:12px;font-weight:800;letter-spacing:.04em}
+h1{max-width:650px;margin:0 0 12px;color:var(--forest);font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,5.5vw,44px);line-height:1.12}
+.lead{max-width:650px;margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+.context{display:none;margin-top:22px;padding:15px 17px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;background:#f8f2e6}
+.context.visible{display:block}
+.context strong{display:block;margin-bottom:4px;color:var(--forest);font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.context span{color:var(--ink);font-weight:700}
+.next-step{margin-top:22px;padding:17px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(240,229,203,.32)}
+.next-step h2{margin:0 0 6px;color:var(--forest);font-family:"Playfair Display",Georgia,serif;font-size:20px}
+.next-step p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid var(--gold);border-radius:11px;color:var(--forest);font-size:13px;font-weight:800;text-decoration:none;transition:transform .18s,box-shadow .18s,background .18s}
+a:hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(49,43,31,.09)}
 a.primary{background:var(--forest);border-color:var(--forest);color:#fff}
-a:focus-visible{outline:3px solid rgba(178,138,69,.45);outline-offset:3px}
-small{display:block;margin-top:24px;color:#858a83;font-size:12px}
+a.whatsapp{background:#eaf5ec;border-color:#b6d7bd;color:#205a32}
+a:focus-visible{outline:3px solid rgba(173,135,72,.55);outline-offset:3px}
+.security{display:block;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:#827866;font-size:11px;line-height:1.6}
+@media(max-width:560px){body{padding:14px}main{padding:26px 20px;border-radius:19px}.actions{display:grid;grid-template-columns:1fr}.actions a{width:100%}}
+@media(prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
 </style>
 </head>
 <body>
 <main>
-<div class="brand">EASE CONSULTANCY</div>
-<div class="mark" aria-hidden="true">✓</div>
+<div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span>EASE CONSULTANCY</span></div>
+<div class="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span id="thanks-status">Request received</span></div>
 <h1 id="thanks-heading">Thank you. We have received your request.</h1>
-<p id="thanks-message">Our team will review your message and contact you using the details you provided.</p>
-<div class="actions">
-<a class="primary" href="/">Return to Homepage</a>
-<a href="/services.html">Explore Services</a>
-</div>
-<small>Please do not send passwords, OTPs or confidential account credentials through website forms.</small>
+<p class="lead" id="thanks-message">Our team will review your request and contact you using the details you provided.</p>
+<div class="context" id="request-context" aria-live="polite"><strong>Service selected</strong><span id="request-service"></span></div>
+<section class="next-step" aria-labelledby="next-step-heading">
+<h2 id="next-step-heading">What happens next?</h2>
+<p id="next-step-message">We will review the details you shared and contact you using your preferred contact method.</p>
+</section>
+<nav class="actions" aria-label="Next steps">
+<a class="primary" id="primary-action" href="/services.html"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Explore services</span></a>
+<a id="secondary-action" href="/consultation-availability.html"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Request a consultation</span></a>
+<a href="tel:+919935479764"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Call us</span></a>
+<a class="whatsapp" href="https://wa.me/919935479764" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+</nav>
+<small class="security">Please do not send passwords, OTPs or confidential account credentials through website forms or chat.</small>
 </main>
 <script>
 (() => {
+  "use strict";
   const messages = {
-    contact: ["Your enquiry has been sent.", "Our team will review your message and contact you using the details you provided."],
-    career: ["Your expression of interest has been sent.", "We will contact you if a relevant opportunity is identified. Submitting an expression of interest does not guarantee an interview or role."],
-    consultation: ["Your consultation request has been sent.", "This is not a confirmed appointment. Our team will contact you to confirm availability and the next step."]
+    contact: {
+      status: "Enquiry received",
+      heading: "Thank you. Your enquiry has been received.",
+      message: "Our team will review the details and contact you using the contact information you provided.",
+      next: "Keep your phone or email accessible. If we need any additional information or supporting documents, we will let you know through the contact channel you provided.",
+      primary: ["/services.html", "Explore services"],
+      secondary: ["/consultation-availability.html", "Request a consultation"]
+    },
+    career: {
+      status: "Expression received",
+      heading: "Thank you for your interest in Ease Consultancy.",
+      message: "Your expression of interest has been received.",
+      next: "We will contact you if a relevant opportunity is identified. Submitting an expression of interest does not guarantee an interview or role.",
+      primary: ["/career.html", "Return to careers"],
+      secondary: ["/", "Return home"]
+    },
+    consultation: {
+      status: "Consultation request received",
+      heading: "Thank you. Your consultation request has been received.",
+      message: "We have received your preferred date, time window and consultation mode.",
+      next: "This is a request, not a confirmed appointment. Our team will review your preference and contact you to confirm an available slot. Please wait for confirmation before making travel arrangements.",
+      primary: ["/", "Return home"],
+      secondary: ["/contact.html", "Contact the team"]
+    }
   };
-  const type = new URLSearchParams(window.location.search).get("type") || "contact";
-  const selected = messages[type] || messages.contact;
-  document.getElementById("thanks-heading").textContent = selected[0];
-  document.getElementById("thanks-message").textContent = selected[1];
+  const params = new URLSearchParams(window.location.search);
+  const selected = messages[params.get("type")] || messages.contact;
+  document.getElementById("thanks-status").textContent = selected.status;
+  document.getElementById("thanks-heading").textContent = selected.heading;
+  document.getElementById("thanks-message").textContent = selected.message;
+  document.getElementById("next-step-message").textContent = selected.next;
+  const primary = document.getElementById("primary-action");
+  const secondary = document.getElementById("secondary-action");
+  primary.href = selected.primary[0];
+  primary.querySelector("span").textContent = selected.primary[1];
+  secondary.href = selected.secondary[0];
+  secondary.querySelector("span").textContent = selected.secondary[1];
+
+  const service = (params.get("service") || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  if (service) {
+    document.getElementById("request-service").textContent = service;
+    document.getElementById("request-context").classList.add("visible");
+  }
 })();
 </script>
 </body>

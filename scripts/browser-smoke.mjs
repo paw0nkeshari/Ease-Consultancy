@@ -113,7 +113,12 @@ try {
             await page.locator('#ease-feedback-form button[type="submit"]').click();
             await page.getByText("Thank you. Your feedback has been received.", { exact: true }).waitFor({ state: "visible" });
             if (simulatedSubmissions !== 2) failures.push("desktop contact page: contact and feedback submissions did not both use the local test intercept");
-            console.log("PASS simulated contact and visitor-feedback form flows (no data sent to Formspree)");
+            await page.goto(BASE + "/thank-you.html?type=contact&service=Stock%20Audit");
+            const contactConfirmation = await page.locator("#thanks-heading").innerText();
+            const contextService = await page.locator("#request-service").innerText();
+            if (!contactConfirmation.includes("Your enquiry has been received")) failures.push("contact thank-you page did not show the enquiry confirmation");
+            if (contextService !== "Stock Audit") failures.push("contact thank-you page did not show the selected service");
+            console.log("PASS simulated contact, feedback and contextual confirmation flows (no data sent to Formspree)");
           }
 
           if (route === "/career.html") {
@@ -130,24 +135,45 @@ try {
           }
 
           if (route === "/consultation-availability.html") {
-            await page.locator('#bookingForm input[name="name"]').fill("Automated QA");
-            await page.locator('#bookingForm input[name="phone"]').fill("0000000000");
-            await page.locator("#booking-service").selectOption({ label: "Income Tax" });
-            await page.locator("#booking-date").evaluate(node => {
+            await page.goto(BASE + "/stock-audit.html");
+            const bookingLink = page.locator('a[href*="consultation-availability.html"]').first();
+            const bookingHref = await bookingLink.getAttribute("href");
+            const contextualBookingUrl = new URL(bookingHref, BASE);
+            if (contextualBookingUrl.searchParams.get("service") !== "Stock Audit") {
+              failures.push("desktop consultation page: service-page booking link did not carry its service name");
+            }
+            await bookingLink.click();
+            await page.waitForURL(url => url.pathname === "/consultation-availability.html");
+            const topicValue = await page.locator("#booking-service").inputValue();
+            if (topicValue !== "Stock Audit") failures.push("desktop consultation page: service topic was not preselected");
+            const bookingSource = await page.locator('#bookingForm [name="source_page"]').inputValue();
+            if (bookingSource !== "stock-audit.html") failures.push("desktop consultation page: source page was not captured");
+            const istToday = await page.evaluate(() => {
               const parts = new Intl.DateTimeFormat("en-CA", {
                 timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
               }).formatToParts(new Date());
               const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
-              node.value = date.year + "-" + date.month + "-" + date.day;
-              node.dispatchEvent(new Event("input", { bubbles: true }));
-              node.dispatchEvent(new Event("change", { bubbles: true }));
+              return date.year + "-" + date.month + "-" + date.day;
             });
+            const minimumBookingDate = await page.locator("#booking-date").getAttribute("min");
+            if (minimumBookingDate !== istToday) failures.push("desktop consultation page: preferred date minimum is not today's IST date");
+            await page.locator('#bookingForm input[name="name"]').fill("Automated QA");
+            await page.locator('#bookingForm input[name="phone"]').fill("0000000000");
+            await page.locator("#booking-date").fill(istToday);
             await page.locator("#booking-time").selectOption({ label: "Morning" });
             await page.locator("#booking-mode").selectOption({ label: "Phone call" });
             await page.locator('#bookingForm button[type="submit"]').click();
             await page.locator('#bookingForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
             if (simulatedSubmissions !== 1) failures.push("desktop consultation page: form did not use the local test intercept");
-            console.log("PASS simulated consultation request flow (no data sent to Formspree)");
+            await page.goto(BASE + "/thank-you.html?type=consultation&service=Stock%20Audit");
+            await page.locator("#thanks-heading").waitFor({ state: "visible" });
+            const confirmation = await page.locator("#thanks-heading").innerText();
+            const nextStep = await page.locator("#next-step-message").innerText();
+            const confirmedService = await page.locator("#request-service").innerText();
+            if (!confirmation.includes("consultation request has been received")) failures.push("consultation thank-you page did not show the correct confirmation");
+            if (!nextStep.includes("not a confirmed appointment")) failures.push("consultation thank-you page did not clarify that the slot is not confirmed");
+            if (confirmedService !== "Stock Audit") failures.push("consultation thank-you page did not display the requested service");
+            console.log("PASS consultation request, service context, IST date guard and confirmation flow");
           }
 
           await page.unroute("https://formspree.io/f/mdenravb");
