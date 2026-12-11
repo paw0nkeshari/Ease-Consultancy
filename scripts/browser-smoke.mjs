@@ -171,9 +171,9 @@ try {
               }
               for (const sample of samples) {
                 if (!sample.foreground || !sample.background) {
-                  results.push({ theme: theme.name, label: sample.label, ratio: 0 });
+                  results.push({ theme: theme.name, label: sample.label, ratio: 0, foreground: sample.foreground || "missing", background: sample.background || "missing" });
                 } else {
-                  results.push({ theme: theme.name, label: sample.label, ratio: contrast(sample.foreground, sample.background) });
+                  results.push({ theme: theme.name, label: sample.label, ratio: contrast(sample.foreground, sample.background), foreground: sample.foreground, background: sample.background });
                 }
               }
             }
@@ -185,7 +185,8 @@ try {
           for (const check of themeChecks) {
             if (check.ratio < 4.5) {
               failures.push(viewport.name + " " + route + " " + check.theme + " " + check.label +
-                " contrast is below WCAG AA: " + check.ratio.toFixed(2) + ":1");
+                " contrast is below WCAG AA: " + check.ratio.toFixed(2) + ":1" +
+                " (foreground " + check.foreground + ", background " + check.background + ")");
             }
           }
           if (themeChecks.length && themeChecks.every(check => check.ratio >= 4.5)) {

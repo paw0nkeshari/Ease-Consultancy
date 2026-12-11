@@ -463,3 +463,50 @@ html body .ease-ai-answer-mode[data-mode="self-ai"] {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Desktop navigation used a legacy high-specificity white/navy override.
+   Reassert the selected theme on the actual nav links and their container. */
+html body:not(.dark):not(.theme-midnight):not(.midnight) .navbar,
+html body:not(.dark):not(.theme-midnight):not(.midnight) .navbar .nav-links {
+  background: var(--theme-nav-bg) !important;
+}
+html body:not(.dark):not(.theme-midnight):not(.midnight) .navbar .nav-links > li > a {
+  color: var(--theme-muted) !important;
+}
+html body:not(.dark):not(.theme-midnight):not(.midnight) .navbar .nav-links > li > a:hover,
+html body:not(.dark):not(.theme-midnight):not(.midnight) .navbar .nav-links > li > a.active {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
+html body.dark .navbar,
+html body.dark .navbar .nav-links {
+  background: var(--theme-nav-bg) !important;
+}
+html body.dark .navbar .nav-links > li > a {
+  color: var(--theme-muted) !important;
+  background: transparent !important;
+}
+html body.dark .navbar .nav-links > li > a:hover,
+html body.dark .navbar .nav-links > li > a.active {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
+html body.theme-midnight .navbar,
+html body.theme-midnight .navbar .nav-links,
+html body.midnight .navbar,
+html body.midnight .navbar .nav-links {
+  background: var(--theme-nav-bg) !important;
+}
+html body.theme-midnight .navbar .nav-links > li > a,
+html body.midnight .navbar .nav-links > li > a {
+  color: var(--theme-muted) !important;
+  background: transparent !important;
+}
+html body.theme-midnight .navbar .nav-links > li > a:hover,
+html body.theme-midnight .navbar .nav-links > li > a.active,
+html body.midnight .navbar .nav-links > li > a:hover,
+html body.midnight .navbar .nav-links > li > a.active {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
