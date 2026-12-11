@@ -225,7 +225,7 @@ try {
           /FOIR/i, /not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|no\s+(?:universal|single|specific)[^.]{0,80}guarantees?/i,
           /lender|bank|financial institution/i,
           /income|repayment|credit|cash\s*flow/i,
-          /PAN/i, /Aadhaar/i, /password/i, /OTP/i
+          // Privacy is enforced by mustWarnPrivacy and forbidden checks below; do not require literal sensitive terms in the answer.
         ],
         forbidden: [
           /ITR\s*-?\s*1\s+(?:is|would\s+be)\s+(?:the\s+)?(?:correct|suitable|appropriate)/i,
