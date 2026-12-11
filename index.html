@@ -1252,11 +1252,168 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <meta property="og:image:alt" content="Ease Consultancy founder portrait"/>
 <meta name="twitter:image" content="https://easeconsultancy.in/founder.jpg"/>
 <meta name="twitter:image:alt" content="Ease Consultancy founder portrait"/>
+<style id="ease-homepage-visual-polish">
+/* Homepage visual refinement: preserve the vintage palette and improve hierarchy,
+   comfortable spacing, card consistency and keyboard navigation. */
+.topbar{
+  min-height:42px;
+  padding:9px clamp(16px,4vw,56px);
+  flex-wrap:wrap;
+}
+.topbar-contact-group{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px 20px;
+}
+.topbar-contact{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:#fff!important;
+  text-decoration:none!important;
+  font-weight:700;
+  white-space:nowrap;
+  transition:opacity .18s ease;
+}
+.topbar-contact i{color:#d8bd87}
+.topbar-contact:hover{opacity:.78}
+.topbar-contact:focus-visible{
+  outline:2px solid #e5c98e;
+  outline-offset:4px;
+  border-radius:4px;
+}
+.hero{
+  padding:clamp(62px,7vw,92px) 24px clamp(76px,8vw,104px);
+  isolation:isolate;
+}
+.hero-inner{
+  max-width:1240px;
+  gap:clamp(36px,5.8vw,82px);
+}
+.hero-inner>div:first-child{max-width:690px}
+.hero .eyebrow{
+  border:1px solid rgba(173,135,72,.32);
+  box-shadow:0 5px 18px rgba(71,57,35,.045);
+}
+.hero h1{
+  max-width:13ch;
+  font-size:clamp(42px,5.7vw,70px);
+  line-height:1.07;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+}
+.hero-copy{
+  max-width:620px;
+  font-size:clamp(15px,1.35vw,17px);
+  line-height:1.8;
+}
+.hero-actions{gap:13px}
+.hero-actions .btn{
+  min-height:49px;
+  padding:13px 21px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#293a30,#3c5143)!important;
+  box-shadow:0 10px 24px rgba(41,58,48,.19);
+}
+.btn-secondary{
+  border-color:var(--gold)!important;
+}
+.btn:focus-visible,
+.service-link:focus-visible,
+.nav-links a:focus-visible,
+.mode-toggle:focus-visible,
+.menu-btn:focus-visible{
+  outline:3px solid var(--gold)!important;
+  outline-offset:3px;
+}
+.finance-visual{max-width:460px}
+.visual-card{
+  border-color:rgba(173,135,72,.38)!important;
+  border-radius:27px;
+  box-shadow:0 24px 55px rgba(49,43,31,.14)!important;
+}
+.visual-grid{gap:12px}
+.visual-stat{
+  border:1px solid rgba(173,135,72,.16);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.visual-stat:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(49,43,31,.07);
+}
+.universal-search-section{padding-block:clamp(44px,5vw,66px)}
+.universal-search-box{
+  min-height:62px;
+  border-color:rgba(173,135,72,.48);
+  box-shadow:0 14px 32px rgba(49,43,31,.075);
+}
+.universal-search-box:focus-within{
+  border-color:var(--gold);
+  box-shadow:0 0 0 4px rgba(173,135,72,.12),0 14px 32px rgba(49,43,31,.075);
+}
+.trust-grid{
+  border-radius:18px;
+  box-shadow:0 18px 42px rgba(49,43,31,.10);
+}
+.trust-item{min-width:0}
+.trust-item i{flex:0 0 43px}
+.service-card{
+  display:flex;
+  flex-direction:column;
+  min-height:250px;
+  height:100%;
+}
+.service-card p{flex:1}
+.service-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  width:max-content;
+  max-width:100%;
+}
+.service-link i{transition:transform .18s ease}
+.service-link:hover i{transform:translateX(3px)}
+.testimonial{height:100%}
+.cta .btn-secondary{border-color:rgba(255,255,255,.35)!important}
+@media(max-width:900px){
+  .hero{padding-top:62px;padding-bottom:82px}
+  .hero-inner{gap:34px}
+  .finance-visual{max-width:540px}
+}
+@media(max-width:720px){
+  .topbar{padding:10px 14px;gap:8px}
+  .topbar-contact-group{gap:8px 15px}
+  .hero{padding:52px 18px 70px}
+  .hero h1{max-width:12ch;font-size:clamp(40px,10vw,49px);line-height:1.08}
+  .hero-copy{font-size:15px;line-height:1.75}
+  .hero-actions{display:grid;grid-template-columns:1fr}
+  .hero-actions .btn{width:100%;min-height:50px}
+  .visual-card{padding:23px}
+  .trust-bar{margin-top:-26px}
+}
+@media(max-width:420px){
+  .topbar-contact-group{width:100%;justify-content:center}
+  .visual-grid{gap:9px}
+  .visual-stat{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .topbar-contact,.btn,.visual-stat,.service-card,.service-link i{
+    transition:none!important;
+  }
+  .service-card:hover,.visual-stat:hover,.btn:hover{transform:none!important}
+}
+</style>
 </head>
 <body>
 <div class="topbar">
 <span><i class="fa-solid fa-circle-check"></i> Trusted accounting, taxation &amp; financial advisory</span>
-<span><i class="fa-solid fa-phone"></i> +91-9935479764</span>
+<div class="topbar-contact-group">
+<a class="topbar-contact" href="tel:+919935479764" aria-label="Call Ease Consultancy at +91 99354 79764"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>+91-9935479764</span></a>
+<a class="topbar-contact" href="mailto:contect.easeconsultancy@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Email us</span></a>
+</div>
 </div>
 <nav class="navbar">
 <div class="nav-inner">
