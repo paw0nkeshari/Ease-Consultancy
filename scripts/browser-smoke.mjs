@@ -56,7 +56,9 @@ try {
           menuButton: Boolean(document.querySelector("#menuBtn")),
           navLinks: Boolean(document.querySelector("#navLinks")),
           aiLauncher: Boolean(document.querySelector("#ease-ai-launcher")),
-          formActions: [...document.querySelectorAll("form")].map(form => form.action)
+          formActions: [...document.querySelectorAll("form")].map(form => form.action),
+          quickServiceCount: document.querySelectorAll("#quick-service-finder .quick-service-card").length,
+          quickServiceTargets: [...document.querySelectorAll("#quick-service-finder .quick-service-card")].map(link => link.getAttribute("href"))
         }));
 
         if (!state.title) failures.push(viewport.name + " " + route + ": page title is empty");
@@ -64,6 +66,15 @@ try {
         if (!state.canonical) failures.push(viewport.name + " " + route + ": canonical URL missing");
         if (!state.description) failures.push(viewport.name + " " + route + ": meta description missing");
         if (!state.ogImage) failures.push(viewport.name + " " + route + ": Open Graph image missing");
+        if (route === "/" && state.quickServiceCount !== 8) {
+          failures.push(viewport.name + " homepage: expected eight quick-service shortcuts, found " + state.quickServiceCount);
+        }
+        if (route === "/" && state.quickServiceTargets.length &&
+            !["Accounting.html", "GST Services.html", "Income Tax Services.html", "Auditing.html",
+              "Company Services.html", "Salary Slip & Payroll Services.html", "Finance and Loan.html.html",
+              "Business Startup.html"].every(target => state.quickServiceTargets.includes(target))) {
+          failures.push(viewport.name + " homepage: a quick-service shortcut is missing or links to the wrong category page");
+        }
         if (state.documentWidth > state.viewportWidth + 3) {
           failures.push(viewport.name + " " + route + ": horizontal overflow (" +
             state.documentWidth + "px document / " + state.viewportWidth + "px viewport)");
@@ -293,6 +304,12 @@ try {
           console.log("PASS English, Hindi and Auto language selector request routing");
           await page.unroute(workerChatUrl);
           await page.locator("#ease-ai-language").selectOption("both");
+
+          await page.locator('#quick-service-finder [data-quick-service="gst"]').click();
+          await page.waitForURL(url => decodeURIComponent(url.pathname) === "/GST Services.html");
+          const quickServiceHeading = await page.locator("main h1").first().innerText();
+          if (!/GST/i.test(quickServiceHeading)) failures.push("desktop homepage: GST quick-service shortcut did not open the matching GST service page");
+          console.log("PASS homepage quick-service shortcut opens the matching GST service page");
         }
 
         if (viewport.name === "mobile" && route === "/") {

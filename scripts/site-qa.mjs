@@ -230,6 +230,47 @@ function main() {
       FAILURES.push(file + " enables async form handling but does not load the shared handler.");
     }
   }
+  const homePage = htmlMap.get("index.html") || "";
+  const quickServiceSection = homePage.match(/<section\b[^>]*id=["']quick-service-finder["'][\s\S]*?<\/section>/i)?.[0] || "";
+  const quickServices = [
+    ["accounting", "Accounting.html", "Accounting.html"],
+    ["gst", "GST Services.html", "GST Services.html"],
+    ["income-tax", "Income Tax Services.html", "Income Tax Services.html"],
+    ["audit", "Auditing.html", "Auditing.html"],
+    ["company", "Company Services.html", "Company Services.html"],
+    ["payroll", "Salary Slip &amp; Payroll Services.html", "Salary Slip & Payroll Services.html"],
+    ["finance", "Finance and Loan.html.html", "Finance and Loan.html.html"],
+    ["startup", "Business Startup.html", "Business Startup.html"]
+  ];
+  if (!quickServiceSection) FAILURES.push("Homepage is missing the quick service finder.");
+  if ((quickServiceSection.match(/class=["']quick-service-card["']/g) || []).length !== 8) {
+    FAILURES.push("Homepage quick service finder should contain eight category shortcuts.");
+  }
+  for (const [key, href, target] of quickServices) {
+    if (!quickServiceSection.includes('data-quick-service="' + key + '"')) {
+      FAILURES.push("Homepage quick service shortcut is missing: " + key);
+    }
+    if (!quickServiceSection.includes('href="' + href + '"')) {
+      FAILURES.push("Homepage quick service shortcut has an unexpected target for: " + key);
+    }
+    if (!allSet.has(target)) {
+      FAILURES.push("Homepage quick service target does not exist: " + target);
+    }
+  }
+  if (!homePage.includes("What do you need help with?") || !homePage.includes("Browse all services")) {
+    FAILURES.push("Homepage quick service finder heading or full-directory link is missing.");
+  }
+  const indexedQuickTargets = [
+    "quick-accounting-bookkeeping", "quick-gst-services", "quick-income-tax-tds",
+    "quick-audit-assurance", "quick-company-llp", "quick-payroll-labour",
+    "quick-loan-finance", "quick-startup-business"
+  ];
+  for (const id of indexedQuickTargets) {
+    if (!read("heading-search-index.js").includes("index.html#" + id)) {
+      FAILURES.push("Homepage quick service shortcut is missing from website heading search: " + id);
+    }
+  }
+
   const contactPage = htmlMap.get("contact.html") || "";
   if (!/id=["']serviceInterest["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional service selector.");
   if (!/name=["']phone["'][^>]*type=["']tel["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional phone field.");

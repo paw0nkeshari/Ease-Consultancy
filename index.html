@@ -1406,6 +1406,37 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
   .service-card:hover,.visual-stat:hover,.btn:hover{transform:none!important}
 }
 </style>
+<style id="ease-homepage-service-finder">
+.quick-service-finder{padding:clamp(42px,5vw,66px) 24px clamp(48px,6vw,76px);background:linear-gradient(180deg,var(--page),var(--card))}
+.quick-service-inner{max-width:1240px;margin:0 auto}
+.quick-service-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:25px}
+.quick-service-intro{max-width:720px}
+.quick-service-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.quick-service-header h2{margin:0 0 9px;color:var(--ink);font-family:"Playfair Display",Georgia,serif;font-size:clamp(29px,4vw,40px);line-height:1.15;text-wrap:balance}
+.quick-service-header p{max-width:680px;margin:0;color:var(--muted);font-size:14px;line-height:1.75}
+.quick-service-all{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:11px 14px;border:1px solid var(--gold);border-radius:11px;color:var(--ink);font-size:12px;font-weight:800;text-decoration:none;transition:background .18s ease,transform .18s ease}
+.quick-service-all:hover{background:var(--gold-soft);transform:translateY(-2px)}
+.quick-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.quick-service-card{display:grid;grid-template-columns:43px minmax(0,1fr) 14px;align-items:center;gap:12px;min-height:94px;padding:15px 14px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 8px 22px rgba(49,43,31,.045);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.quick-service-card:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 14px 28px rgba(49,43,31,.09)}
+.quick-service-icon{width:43px;height:43px;display:grid;place-items:center;border:1px solid rgba(173,135,72,.25);border-radius:12px;background:var(--gold-soft);color:var(--gold);font-size:17px}
+.quick-service-copy{display:grid;gap:5px;min-width:0}
+.quick-service-copy strong{font-size:13px;line-height:1.35;font-weight:800}
+.quick-service-copy small{color:var(--muted);font-size:11px;line-height:1.5}
+.quick-service-arrow{color:var(--gold);font-size:12px;transition:transform .18s ease}
+.quick-service-card:hover .quick-service-arrow{transform:translateX(3px)}
+.quick-service-card:focus-visible,.quick-service-all:focus-visible,.quick-service-footer a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.quick-service-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(173,135,72,.07)}
+.quick-service-footer p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.quick-service-footer-actions{display:flex;flex-wrap:wrap;gap:9px;flex:0 0 auto}
+.quick-service-footer a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border:1px solid var(--gold);border-radius:10px;color:var(--ink);font-size:12px;font-weight:800;text-decoration:none}
+.quick-service-footer a.primary{background:var(--forest,#293a30);border-color:var(--forest,#293a30);color:#fff}
+@media(max-width:1050px){.quick-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.quick-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-service-header{align-items:flex-start}}
+@media(max-width:620px){.quick-service-finder{padding:42px 16px 50px}.quick-service-header{display:grid;gap:15px}.quick-service-all{width:max-content}.quick-service-grid{grid-template-columns:1fr;gap:10px}.quick-service-card{min-height:78px;padding:12px}.quick-service-footer{display:grid;padding:15px}.quick-service-footer-actions{display:grid;grid-template-columns:1fr 1fr}.quick-service-footer-actions a{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){.quick-service-all,.quick-service-card,.quick-service-arrow{transition:none}.quick-service-all:hover,.quick-service-card:hover{transform:none}.quick-service-card:hover .quick-service-arrow{transform:none}}
+</style>
+
 </head>
 <body>
 <div class="topbar">
@@ -1478,7 +1509,69 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="visual-ring"></div>
 </div>
 </div>
-</section><section aria-labelledby="universal-search-title" class="universal-search-section" id="universal-search">
+</section>
+<section aria-labelledby="quick-service-title" class="quick-service-finder" id="quick-service-finder">
+<div class="quick-service-inner">
+<div class="quick-service-header">
+<div class="quick-service-intro">
+<div class="quick-service-kicker"><i class="fa-solid fa-compass" aria-hidden="true"></i> Start with your requirement</div>
+<h2 id="quick-service-title">What do you need help with?</h2>
+<p>Choose the closest match to open the relevant service page. You can review what is covered, what information may be needed and how to get started.</p>
+</div>
+<a class="quick-service-all" href="services.html">Browse all services <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+</div>
+<div aria-label="Choose a service category" class="quick-service-grid">
+<a class="quick-service-card" id="quick-accounting-bookkeeping" data-quick-service="accounting" href="Accounting.html">
+<span class="quick-service-icon"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Accounting &amp; Bookkeeping</strong><small>Books, bank reconciliation and financial statements</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-gst-services" data-quick-service="gst" href="GST Services.html">
+<span class="quick-service-icon"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>GST Services</strong><small>Registration, returns and GST compliance support</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-income-tax-tds" data-quick-service="income-tax" href="Income Tax Services.html">
+<span class="quick-service-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Income Tax &amp; TDS</strong><small>ITR filing, TDS returns and tax assistance</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-audit-assurance" data-quick-service="audit" href="Auditing.html">
+<span class="quick-service-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Audit &amp; Assurance</strong><small>Statutory, tax, internal and special audit support</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-company-llp" data-quick-service="company" href="Company Services.html">
+<span class="quick-service-icon"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Company &amp; LLP Services</strong><small>Business registration, MCA filings and director KYC</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-payroll-labour" data-quick-service="payroll" href="Salary Slip &amp; Payroll Services.html">
+<span class="quick-service-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Payroll &amp; Labour Compliance</strong><small>Salary processing, PF, ESI and related support</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-loan-finance" data-quick-service="finance" href="Finance and Loan.html.html">
+<span class="quick-service-icon"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Loan &amp; Finance Support</strong><small>Project reports, CMA data and loan documentation</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+<a class="quick-service-card" id="quick-startup-business" data-quick-service="startup" href="Business Startup.html">
+<span class="quick-service-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>
+<span class="quick-service-copy"><strong>Startup &amp; Business Advisory</strong><small>Business setup, planning and growth support</small></span>
+<i class="fa-solid fa-arrow-right quick-service-arrow" aria-hidden="true"></i>
+</a>
+</div>
+<div class="quick-service-footer">
+<p><strong>Not sure where to start?</strong> Tell us a little about your requirement and we’ll help identify the relevant service.</p>
+<div class="quick-service-footer-actions">
+<a class="primary" href="contact.html?from=index.html#contactForm"><i class="fa-solid fa-comments" aria-hidden="true"></i> Talk to our team</a>
+<a href="consultation-availability.html?from=index.html"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Request a consultation</a>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="universal-search-title" class="universal-search-section" id="universal-search">
 <div class="universal-search-inner">
 <div class="universal-search-kicker"><i class="fa-solid fa-magnifying-glass"></i> Universal website search</div>
 <h2 id="universal-search-title">Find a service, topic or page.</h2>
@@ -1653,37 +1746,37 @@ document.querySelectorAll('.update-filter').forEach(button => button.addEventLis
 <div class="service-icon"><i class="fa-solid fa-calculator"></i></div>
 <h3 id="accounting-services">Accounting Services</h3>
 <p>Organized accounting support to keep your financial records structured and decision-ready.</p>
-<a class="service-link" href="services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
+<a class="service-link" href="Accounting.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
 </article>
 <article class="service-card">
 <div class="service-icon"><i class="fa-solid fa-receipt"></i></div>
 <h3 id="taxation-advisory">Taxation Advisory</h3>
 <p>Practical taxation guidance focused on compliance, planning and better financial visibility.</p>
-<a class="service-link" href="services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
+<a class="service-link" href="Income Tax Services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
 </article>
 <article class="service-card">
 <div class="service-icon"><i class="fa-solid fa-chart-line"></i></div>
 <h3 id="financial-advisory">Financial Advisory</h3>
 <p>Clear financial insights to support stronger planning and informed business decisions.</p>
-<a class="service-link" href="services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
+<a class="service-link" href="Extra Advisory Services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
 </article>
 <article class="service-card">
 <div class="service-icon"><i class="fa-solid fa-rocket"></i></div>
 <h3 id="startup-advisory">Startup Advisory</h3>
 <p>Guidance for entrepreneurs navigating financial structure, compliance and growth.</p>
-<a class="service-link" href="services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
+<a class="service-link" href="Business Startup.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
 </article>
 <article class="service-card">
 <div class="service-icon"><i class="fa-solid fa-building"></i></div>
 <h3 id="business-support">Business Support</h3>
 <p>Business-focused assistance that connects financial discipline with operational needs.</p>
-<a class="service-link" href="services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
+<a class="service-link" href="Company Services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
 </article>
 <article class="service-card">
 <div class="service-icon"><i class="fa-solid fa-compass"></i></div>
 <h3 id="strategic-guidance">Strategic Guidance</h3>
 <p>A practical approach to turning financial information into clear next steps.</p>
-<a class="service-link" href="services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
+<a class="service-link" href="Extra Advisory Services.html">View Services <i class="fa-solid fa-arrow-right"></i></a>
 </article>
 </div>
 </section>

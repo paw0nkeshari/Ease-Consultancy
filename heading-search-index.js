@@ -10,3 +10,18 @@ window.EASE_HEADING_INDEX = [{"heading":"15CB Certificate / Form 146","file":"15
   loader.async = false;
   document.head.appendChild(loader);
 })();
+
+
+/* Homepage quick-service options are searchable through the shared heading search. */
+if (Array.isArray(window.EASE_HEADING_INDEX)) {
+  window.EASE_HEADING_INDEX.push(
+    {heading:"Accounting & Bookkeeping",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-accounting-bookkeeping"},
+    {heading:"GST Services",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-gst-services"},
+    {heading:"Income Tax & TDS",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-income-tax-tds"},
+    {heading:"Audit & Assurance",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-audit-assurance"},
+    {heading:"Company & LLP Services",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-company-llp"},
+    {heading:"Payroll & Labour Compliance",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-payroll-labour"},
+    {heading:"Loan & Finance Support",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-loan-finance"},
+    {heading:"Startup & Business Advisory",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-startup-business"}
+  );
+}
