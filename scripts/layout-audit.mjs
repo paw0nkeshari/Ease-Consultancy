@@ -70,8 +70,8 @@ try {
             ".service-guide-related", ".calculator-card", ".calc-card",
             ".tool-card", ".hero-card", ".visual-card"
           ].join(",");
-          const cards = [...document.querySelectorAll("main " + cardSelector)].filter(visible);
-          const sectionNodes = [...document.querySelectorAll("main .section")].filter(visible);
+          const cards = [...document.querySelectorAll(cardSelector)].filter(visible);
+          const sectionNodes = [...new Set(document.querySelectorAll("section:not(.hero), .section"))].filter(visible);
           const gridParents = [...new Set(cards.map(card => card.parentElement).filter(Boolean))]
             .filter(parent => {
               const style = getComputedStyle(parent);

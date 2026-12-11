@@ -667,3 +667,28 @@ html body main :is(
   html body main > section:not(.hero),
   html body main .section { padding-inline:16px; padding-block:38px; }
 }
+
+
+/* Layout rhythm also applies to legacy pages that predate the shared <main> wrapper. */
+html body .section,
+html body > section:not(.hero) {
+  box-sizing:border-box;
+  padding-inline:clamp(16px, 3vw, 30px);
+  padding-block:clamp(40px, 5vw, 64px);
+}
+html body :is(
+  .grid, .cards, .service-grid, .services-grid, .service-cards, .service-card-grid,
+  .cards-grid, .card-grid, .info-grid, .feature-grid, .features-grid, .faq-grid,
+  .related-grid, .related-services-grid, .tool-grid, .tools-grid, .calculator-grid,
+  .steps-grid, .contact-grid, .grid-2, .grid-3
+) {
+  column-gap:clamp(14px, 1.8vw, 22px);
+  row-gap:clamp(14px, 1.8vw, 22px);
+}
+@media(max-width:767px) {
+  html body .section,
+  html body > section:not(.hero) {
+    padding-inline:16px;
+    padding-block:38px;
+  }
+}
