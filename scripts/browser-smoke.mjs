@@ -109,6 +109,15 @@ try {
         }));
 
         if (route === "/finance.html" || route === "/Finance%20and%20Loan.html.html") {
+          await page.locator("#ease-ai-launcher").waitFor({ state: "attached", timeout: 7000 });
+          const assistantState = await page.evaluate(() => ({
+            sharedAssistant: Boolean(document.querySelector("#ease-ai-root #ease-ai-launcher")),
+            legacyLauncher: Boolean(document.querySelector("#ai-fab")),
+            legacyPanel: Boolean(document.querySelector("#ai-panel"))
+          }));
+          if (!assistantState.sharedAssistant) failures.push(viewport.name + " " + route + ": shared Ease AI Assistant launcher is missing");
+          if (assistantState.legacyLauncher || assistantState.legacyPanel) failures.push(viewport.name + " " + route + ": duplicate legacy Finance AI assistant is still visible");
+          else console.log("PASS " + viewport.name + " " + route + " uses the shared Ease AI Assistant only");
           const checks = await page.evaluate(() => {
             const themes = [
               { name: "light", classes: [] },

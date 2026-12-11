@@ -393,8 +393,14 @@ function main() {
     if (!calculatorHtml.includes('id="calculator-three-theme-20261211"')) FAILURES.push(calculatorFile + " is missing the calculator three-theme visual system.");
     if (!calculatorHtml.includes("ease-theme-system.css?build=20261211-calculator-v1")) FAILURES.push(calculatorFile + " is missing the shared theme token stylesheet.");
     if (!calculatorHtml.includes('id="ease-final-theme-controller"')) FAILURES.push(calculatorFile + " is missing the three-theme controller.");
-    for (const selector of [".panel", ".sidebar", ".card", ".result", ".btn", "table th", ".ai-panel"]) {
+    for (const selector of [".panel", ".sidebar", ".card", ".result", ".btn", "table th", ".schedule"]) {
       if (!calculatorHtml.includes(selector)) FAILURES.push(calculatorFile + " is missing expected calculator surface selector: " + selector);
+    }
+    if (calculatorHtml.includes('id="ai-fab"') || calculatorHtml.includes('id="ai-panel"') || calculatorHtml.includes("Finance AI Assistant")) {
+      FAILURES.push(calculatorFile + " still contains the duplicate legacy Finance AI launcher or panel.");
+    }
+    if (!calculatorHtml.includes('src="ease-ai-assistant.js"')) {
+      FAILURES.push(calculatorFile + " is missing the shared Ease AI Assistant used across the website.");
     }
   }
 
