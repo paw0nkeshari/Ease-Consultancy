@@ -115,14 +115,14 @@ try {
           failures.push(viewport.name + " homepage: expected eight quick-service shortcuts, found " + state.quickServiceCount);
         }
         if (route === "/" || route === "/contact.html") {
-          const themeChecks = await page.evaluate(() => {
+          const themeChecks = await page.evaluate((route) => {
             const themes = [
               { name: "light", classes: [] },
               { name: "dark", classes: ["dark"] },
               { name: "midnight", classes: ["midnight", "theme-midnight"] }
             ];
             const parse = value => {
-              const m = String(value || "").match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/i);
+              const m = String(value || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
               return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
             };
             const luminance = rgb => {
@@ -181,7 +181,7 @@ try {
             if (saved === "dark") document.body.classList.add("dark");
             if (saved === "midnight") document.body.classList.add("midnight", "theme-midnight");
             return results;
-          });
+          }, route);
           for (const check of themeChecks) {
             if (check.ratio < 4.5) {
               failures.push(viewport.name + " " + route + " " + check.theme + " " + check.label +
