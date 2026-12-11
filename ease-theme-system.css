@@ -1,0 +1,465 @@
+/* Ease Consultancy — shared three-theme colour and contrast system.
+   Keep the vintage green-and-gold identity while giving every surface
+   semantic tokens so text, controls and backgrounds stay coordinated. */
+
+html body:not(.dark):not(.theme-midnight):not(.midnight) {
+  color-scheme: light;
+  --theme-page: #F6F1E6;
+  --theme-surface: #FFFCF5;
+  --theme-surface-raised: #FFFFFF;
+  --theme-surface-soft: #E8EFE8;
+  --theme-ink: #202A23;
+  --theme-heading: #202A23;
+  --theme-muted: #59645A;
+  --theme-link: #315B45;
+  --theme-accent: #876326;
+  --theme-border: #D5CEBF;
+  --theme-control-border: #7B877A;
+  --theme-input: #FFFCF5;
+  --theme-placeholder: #626B62;
+  --theme-primary-bg: #294737;
+  --theme-primary-bg-2: #20392C;
+  --theme-primary-fg: #FFFFFF;
+  --theme-topbar-bg: #294737;
+  --theme-nav-bg: #FFFCF5;
+  --theme-footer-bg: #172A20;
+  --theme-focus: #876326;
+  --theme-hero: linear-gradient(135deg, #EEE7D9 0%, #FFFCF5 57%, #F1E8D8 100%);
+  --page: var(--theme-page) !important;
+  --bg: var(--theme-page) !important;
+  --card: var(--theme-surface) !important;
+  --ink: var(--theme-ink) !important;
+  --muted: var(--theme-muted) !important;
+  --line: var(--theme-border) !important;
+  --navy: var(--theme-primary-bg) !important;
+  --navy-2: var(--theme-primary-bg-2) !important;
+  --navy2: var(--theme-primary-bg-2) !important;
+  --blue: var(--theme-link) !important;
+  --blue-light: var(--theme-surface-soft) !important;
+  --blueLight: var(--theme-surface-soft) !important;
+  --gold: var(--theme-accent) !important;
+  --gold-soft: #F0E6D1 !important;
+  --goldSoft: #F0E6D1 !important;
+  --soft: var(--theme-surface-soft) !important;
+  --goldsoft: #F0E6D1 !important;
+  --forest: var(--theme-primary-bg) !important;
+  --shadow: 0 18px 45px rgba(39, 52, 42, .11) !important;
+  background: var(--theme-page) !important;
+  color: var(--theme-ink) !important;
+}
+
+html body.dark {
+  color-scheme: dark;
+  --theme-page: #0D1117;
+  --theme-surface: #191F27;
+  --theme-surface-raised: #202833;
+  --theme-surface-soft: #263A31;
+  --theme-ink: #F3F4F6;
+  --theme-heading: #F3F4F6;
+  --theme-muted: #C3CBD4;
+  --theme-link: #8DB7A0;
+  --theme-accent: #D8B46A;
+  --theme-border: #3D4855;
+  --theme-control-border: #65717D;
+  --theme-input: #111820;
+  --theme-placeholder: #AAB4BF;
+  --theme-primary-bg: #356B54;
+  --theme-primary-bg-2: #244B39;
+  --theme-primary-fg: #FFFFFF;
+  --theme-topbar-bg: #14261D;
+  --theme-nav-bg: #121820;
+  --theme-footer-bg: #080C11;
+  --theme-focus: #D8B46A;
+  --theme-hero: linear-gradient(135deg, #17231D 0%, #101820 58%, #24251E 100%);
+  --page: var(--theme-page) !important;
+  --bg: var(--theme-page) !important;
+  --card: var(--theme-surface) !important;
+  --ink: var(--theme-ink) !important;
+  --muted: var(--theme-muted) !important;
+  --line: var(--theme-border) !important;
+  --navy: var(--theme-primary-bg) !important;
+  --navy-2: var(--theme-primary-bg-2) !important;
+  --navy2: var(--theme-primary-bg-2) !important;
+  --blue: var(--theme-link) !important;
+  --blue-light: var(--theme-surface-soft) !important;
+  --blueLight: var(--theme-surface-soft) !important;
+  --gold: var(--theme-accent) !important;
+  --gold-soft: #362E1E !important;
+  --goldSoft: #362E1E !important;
+  --soft: var(--theme-surface-soft) !important;
+  --goldsoft: #362E1E !important;
+  --forest: var(--theme-primary-bg) !important;
+  --shadow: 0 20px 55px rgba(0, 0, 0, .36) !important;
+  background: var(--theme-page) !important;
+  color: var(--theme-ink) !important;
+}
+
+html body.theme-midnight,
+html body.midnight {
+  color-scheme: dark;
+  --theme-page: #101916;
+  --theme-surface: #18251F;
+  --theme-surface-raised: #202D25;
+  --theme-surface-soft: #293B31;
+  --theme-ink: #EDF2E9;
+  --theme-heading: #EDF2E9;
+  --theme-muted: #C2CEC4;
+  --theme-link: #92B09A;
+  --theme-accent: #D2B06C;
+  --theme-border: #3C5145;
+  --theme-control-border: #66796A;
+  --theme-input: #121D17;
+  --theme-placeholder: #AEBBB1;
+  --theme-primary-bg: #315B45;
+  --theme-primary-bg-2: #244832;
+  --theme-primary-fg: #FFFFFF;
+  --theme-topbar-bg: #0B120F;
+  --theme-nav-bg: #141F18;
+  --theme-footer-bg: #0B120F;
+  --theme-focus: #D2B06C;
+  --theme-hero: linear-gradient(135deg, #17251D 0%, #101916 60%, #2A261B 100%);
+  --page: var(--theme-page) !important;
+  --bg: var(--theme-page) !important;
+  --card: var(--theme-surface) !important;
+  --ink: var(--theme-ink) !important;
+  --muted: var(--theme-muted) !important;
+  --line: var(--theme-border) !important;
+  --navy: var(--theme-primary-bg) !important;
+  --navy-2: var(--theme-primary-bg-2) !important;
+  --navy2: var(--theme-primary-bg-2) !important;
+  --blue: var(--theme-link) !important;
+  --blue-light: var(--theme-surface-soft) !important;
+  --blueLight: var(--theme-surface-soft) !important;
+  --gold: var(--theme-accent) !important;
+  --gold-soft: #303629 !important;
+  --goldSoft: #303629 !important;
+  --soft: var(--theme-surface-soft) !important;
+  --goldsoft: #303629 !important;
+  --forest: var(--theme-primary-bg) !important;
+  --shadow: 0 22px 58px rgba(0, 0, 0, .4) !important;
+  background: var(--theme-page) !important;
+  color: var(--theme-ink) !important;
+}
+
+/* Base page surfaces and common content. */
+html body,
+html body p,
+html body li,
+html body label,
+html body small {
+  color: var(--theme-ink);
+}
+html body .hero {
+  background: var(--theme-hero) !important;
+}
+html body .topbar,
+html body .top {
+  background: var(--theme-topbar-bg) !important;
+  color: #FFFFFF !important;
+}
+html body .topbar span,
+html body .topbar a,
+html body .top,
+html body .top * {
+  color: #FFFFFF !important;
+}
+html body .topbar i,
+html body .top i {
+  color: var(--theme-accent) !important;
+}
+html body .navbar,
+html body .nav {
+  background: var(--theme-nav-bg) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body .navbar .brand,
+html body .nav .brand,
+html body .brand {
+  color: var(--theme-heading) !important;
+}
+html body .navbar .brand-copy small {
+  color: var(--theme-accent) !important;
+}
+html body .navbar .brand-mark,
+html body .mark {
+  background: linear-gradient(135deg, var(--theme-primary-bg), var(--theme-primary-bg-2)) !important;
+  color: #FFFFFF !important;
+}
+html body .nav-links a,
+html body .nav .links a {
+  color: var(--theme-muted) !important;
+}
+html body .nav-links a:hover,
+html body .nav-links a.active,
+html body .nav .links a:hover {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
+html body .mode-toggle,
+html body .menu-btn,
+html body button.mode-toggle {
+  background: var(--theme-surface) !important;
+  color: var(--theme-heading) !important;
+  border: 1px solid var(--theme-control-border) !important;
+}
+html body .hero h1,
+html body .section h2,
+html body .section-head h2,
+html body .section-head h3,
+html body .head h2,
+html body .head h3,
+html body .info-card h2,
+html body .form-card h2,
+html body .hero-card h3,
+html body .visual-card h3,
+html body .service-card h3,
+html body .ease-faq-head h2,
+html body .legal-card h2,
+html body .legal-card h3,
+html body .service-guide-related h3 {
+  color: var(--theme-heading) !important;
+}
+html body .hero h1 span,
+html body .section-kicker,
+html body .section-head .section-kicker,
+html body .head small,
+html body .service-link,
+html body .update-read {
+  color: var(--theme-link) !important;
+}
+html body .hero-copy,
+html body .hero p,
+html body .section-head p,
+html body .service-card p,
+html body .service-card li,
+html body .info-card p,
+html body .form-note,
+html body .legal-card p,
+html body .legal-card li {
+  color: var(--theme-muted) !important;
+}
+
+/* Cards and information panels use one surface treatment in all modes. */
+html body .service-card,
+html body .hero-card,
+html body .visual-card,
+html body .info-card,
+html body .form-card,
+html body .ease-faq-item,
+html body .legal-card,
+html body .service-guide-related,
+html body .calculator-card,
+html body .calc-card,
+html body .tool-card,
+html body .box:not(.side) {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: var(--shadow);
+}
+html body .service-icon,
+html body .hero-icon,
+html body .visual-icon,
+html body .icon {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-link) !important;
+}
+html body .facts {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-muted) !important;
+}
+html body .facts strong,
+html body .warning strong {
+  color: var(--theme-heading) !important;
+}
+html body .warning {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-muted) !important;
+  border: 1px solid var(--theme-border) !important;
+}
+
+/* Buttons: primary actions stay dark enough to carry white text in every theme. */
+html body .btn-primary,
+html body .submit,
+html body button[type="submit"],
+html body .ease-feedback-submit,
+html body .legal-contact a,
+html body #ease-ai-send {
+  background: var(--theme-primary-bg) !important;
+  color: var(--theme-primary-fg) !important;
+  border-color: var(--theme-primary-bg) !important;
+}
+html body .btn-primary:hover,
+html body .submit:hover,
+html body button[type="submit"]:hover,
+html body .ease-feedback-submit:hover,
+html body #ease-ai-send:hover {
+  filter: brightness(1.08);
+}
+html body .btn-secondary,
+html body .mode-toggle,
+html body .menu-btn {
+  background: var(--theme-surface) !important;
+  color: var(--theme-heading) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body .contact-strip .btn-primary,
+html body .cta-box .btn-primary {
+  background: var(--theme-surface-raised) !important;
+  color: var(--theme-primary-bg) !important;
+  border-color: var(--theme-surface-raised) !important;
+}
+html body button:disabled,
+html body .btn[aria-disabled="true"] {
+  opacity: .62;
+  cursor: not-allowed;
+}
+
+/* Forms, search controls and native fields. */
+html body input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+html body select,
+html body textarea {
+  background: var(--theme-input) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body input::placeholder,
+html body textarea::placeholder {
+  color: var(--theme-placeholder) !important;
+  opacity: 1;
+}
+html body input[type="checkbox"],
+html body input[type="radio"],
+html body input[type="range"] {
+  accent-color: var(--theme-link);
+}
+html body :focus-visible {
+  outline: 3px solid var(--theme-focus) !important;
+  outline-offset: 3px;
+}
+html body ::selection {
+  background: var(--theme-accent);
+  color: var(--theme-page);
+}
+
+/* Links and small labels use accessible theme-aware accent colours. */
+html body .legal-card a,
+html body .service-guide-related a,
+html body .ease-nav-search-results a,
+html body .ease-ai-message a,
+html body .ease-ai-sources a,
+html body #ease-ai-quicklinks a,
+html body .ease-ai-speak {
+  color: var(--theme-link) !important;
+}
+html body .legal-contact a {
+  color: #FFFFFF !important;
+}
+html body .footer-links a,
+html body footer a {
+  color: #D7DED8 !important;
+}
+html body footer {
+  background: var(--theme-footer-bg) !important;
+  color: #F3F4F6 !important;
+}
+html body footer p,
+html body footer small {
+  color: #C3CBD4 !important;
+}
+
+/* Preserve readable white copy on the site's deep green CTA/banner panels. */
+html body .cta,
+html body .cta-box,
+html body .contact-strip,
+html body .side,
+html body .testimonials,
+html body .legal-hero {
+  color: #FFFFFF !important;
+}
+html body .cta h2,
+html body .cta-box h2,
+html body .contact-strip h2,
+html body .side h3,
+html body .testimonials h2,
+html body .legal-hero h1,
+html body .legal-hero h2,
+html body .legal-hero h3 {
+  color: #FFFFFF !important;
+}
+html body .cta p,
+html body .cta-box p,
+html body .contact-strip p,
+html body .side p,
+html body .testimonials p,
+html body .legal-hero p {
+  color: rgba(255, 255, 255, .84) !important;
+}
+
+/* Keep the assistant's existing behaviour; only align its colour surfaces. */
+html body #ease-ai-panel {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body #ease-ai-header {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+}
+html body #ease-ai-header * {
+  color: #FFFFFF !important;
+}
+html body #ease-ai-toolbar,
+html body #ease-ai-compose,
+html body #ease-ai-suggestions,
+html body #ease-ai-status,
+html body #ease-ai-quicklinks {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body #ease-ai-messages {
+  background: var(--theme-page) !important;
+}
+html body .ease-ai-message.assistant {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body .ease-ai-message.user {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+}
+html body #ease-ai-input,
+html body #ease-ai-language,
+html body #ease-ai-suggestions button,
+html body .ease-ai-action {
+  background: var(--theme-input) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body #ease-ai-send {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+}
+html body .ease-ai-answer-mode {
+  background: var(--theme-surface-raised) !important;
+  color: var(--theme-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+html body .ease-ai-answer-mode[data-mode="gemini"] {
+  color: var(--theme-link) !important;
+}
+html body .ease-ai-answer-mode[data-mode="self-ai"] {
+  color: var(--theme-accent) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  html body *,
+  html body *::before,
+  html body *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

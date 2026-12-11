@@ -388,6 +388,38 @@ function main() {
     FAILURES.push("AI assistant website-knowledge fallback was not detected.");
   }
 
+  const themeCss = read("ease-theme-system.css");
+  const sharedThemeEntry = read("ease-ai-assistant.css");
+  if (!sharedThemeEntry.startsWith('@import url("./ease-theme-system.css?build=20261211-v1");')) {
+    FAILURES.push("Shared theme stylesheet is not loaded through the versioned global CSS entry.");
+  }
+  for (const token of [
+    "--theme-page", "--theme-surface", "--theme-ink", "--theme-muted",
+    "--theme-heading", "--theme-link", "--theme-primary-bg", "--theme-primary-fg",
+    "--theme-control-border", "--theme-focus"
+  ]) {
+    if (!themeCss.includes(token)) FAILURES.push("Global theme stylesheet is missing token: " + token);
+  }
+  if (!/html body\\.dark\\s*\\{/.test(themeCss)) FAILURES.push("Graphite dark theme tokens are missing.");
+  if (!/html body\\.theme-midnight[\\s\\S]*?html body\\.midnight/.test(themeCss)) FAILURES.push("Forest midnight theme tokens are missing.");
+  if (!/\\.topbar[\\s\\S]*?--theme-topbar-bg/.test(themeCss)) FAILURES.push("Theme-aware topbar contrast rules are missing.");
+  if (!/button\\[type="submit"\\][\\s\\S]*?--theme-primary-fg/.test(themeCss)) FAILURES.push("Theme-aware submit button foreground rules are missing.");
+  for (const file of htmlPages.filter(name => !["404.html", "thank-you.html"].includes(name))) {
+    if (!htmlMap.get(file)?.includes("ease-ai-assistant.css")) {
+      FAILURES.push(file + " is not connected to the shared theme stylesheet.");
+    }
+  }
+  for (const file of [
+    "Auditing.html", "Company Services.html", "Business Startup.html",
+    "Other Tax Services.html", "Representation Litigation.html",
+    "working-capital-monitoring.html"
+  ]) {
+    const html = htmlMap.get(file) || "";
+    if (!html.includes('id="modeToggle"') || !html.includes('id="ease-final-theme-controller"')) {
+      FAILURES.push(file + " does not support the shared three-theme controller.");
+    }
+  }
+
   console.log("Ease Consultancy static QA");
   console.log("HTML pages:", htmlPages.length);
   console.log("Indexable pages:", indexablePages.length);

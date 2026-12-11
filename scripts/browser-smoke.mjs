@@ -114,6 +114,85 @@ try {
         if (route === "/" && state.quickServiceCount !== 8) {
           failures.push(viewport.name + " homepage: expected eight quick-service shortcuts, found " + state.quickServiceCount);
         }
+        if (route === "/" || route === "/contact.html") {
+          const themeChecks = await page.evaluate(() => {
+            const themes = [
+              { name: "light", classes: [] },
+              { name: "dark", classes: ["dark"] },
+              { name: "midnight", classes: ["midnight", "theme-midnight"] }
+            ];
+            const parse = value => {
+              const m = String(value || "").match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/i);
+              return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+            };
+            const luminance = rgb => {
+              const channel = value => {
+                const v = value / 255;
+                return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+              };
+              return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+            };
+            const contrast = (foreground, background) => {
+              const fg = parse(foreground), bg = parse(background);
+              if (!fg || !bg) return 0;
+              const a = luminance(fg), b = luminance(bg);
+              return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            };
+            const styleOf = (selector, pseudo) => {
+              const element = document.querySelector(selector);
+              if (!element) return null;
+              const style = getComputedStyle(element, pseudo || null);
+              return { color: style.color, background: style.backgroundColor, border: style.borderColor };
+            };
+            const results = [];
+            const saved = (() => { try { return localStorage.getItem("easeTheme") || "light"; } catch (_) { return "light"; } })();
+            for (const theme of themes) {
+              document.body.classList.remove("dark", "midnight", "theme-midnight");
+              theme.classes.forEach(name => document.body.classList.add(name));
+              const samples = [
+                { label: "top bar", foreground: styleOf(".topbar span")?.color, background: styleOf(".topbar")?.background },
+                { label: "navigation link", foreground: styleOf(".nav-links a")?.color, background: styleOf(".navbar")?.background },
+                { label: "primary button", foreground: styleOf(route === "/contact.html" ? ".submit" : ".btn-primary")?.color,
+                  background: styleOf(route === "/contact.html" ? ".submit" : ".btn-primary")?.background },
+                { label: "card paragraph", foreground: styleOf(route === "/contact.html" ? ".info-card p" : ".service-card p")?.color,
+                  background: styleOf(route === "/contact.html" ? ".info-card" : ".service-card")?.background },
+                { label: "card heading", foreground: styleOf(route === "/contact.html" ? ".info-card h2" : ".service-card h3")?.color,
+                  background: styleOf(route === "/contact.html" ? ".info-card" : ".service-card")?.background }
+              ];
+              if (route === "/contact.html") {
+                const field = styleOf(".form-card input:not([type=hidden]):not([type=checkbox]):not([type=radio])");
+                if (field) samples.push({ label: "form field", foreground: field.color, background: field.background });
+                const placeholder = document.querySelector(".form-card input:not([type=hidden]):not([type=checkbox]):not([type=radio])");
+                if (placeholder) samples.push({
+                  label: "form placeholder",
+                  foreground: getComputedStyle(placeholder, "::placeholder").color,
+                  background: field?.background
+                });
+              }
+              for (const sample of samples) {
+                if (!sample.foreground || !sample.background) {
+                  results.push({ theme: theme.name, label: sample.label, ratio: 0 });
+                } else {
+                  results.push({ theme: theme.name, label: sample.label, ratio: contrast(sample.foreground, sample.background) });
+                }
+              }
+            }
+            document.body.classList.remove("dark", "midnight", "theme-midnight");
+            if (saved === "dark") document.body.classList.add("dark");
+            if (saved === "midnight") document.body.classList.add("midnight", "theme-midnight");
+            return results;
+          });
+          for (const check of themeChecks) {
+            if (check.ratio < 4.5) {
+              failures.push(viewport.name + " " + route + " " + check.theme + " " + check.label +
+                " contrast is below WCAG AA: " + check.ratio.toFixed(2) + ":1");
+            }
+          }
+          if (themeChecks.length && themeChecks.every(check => check.ratio >= 4.5)) {
+            console.log("PASS", viewport.name, route, "Light/Dark/Midnight text and control contrast");
+          }
+        }
+
         if (route === "/" && (!state.structuredTypes.includes("Organization") || !state.structuredTypes.includes("WebSite"))) {
           failures.push(viewport.name + " homepage: Organization or WebSite structured data is missing");
         }

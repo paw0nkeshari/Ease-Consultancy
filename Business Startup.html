@@ -329,5 +329,58 @@ document.querySelectorAll(".service-card").forEach(card=>{
 <script defer src="ease-ai-knowledge.js"></script>
 <script defer src="ease-ai-assistant.js"></script>
 <script defer src="ease-enquiry-context.js?build=seo-structured-links-20261211"></script>
+<script id="ease-final-theme-controller">
+(() => {
+  const body = document.body;
+  const original = document.getElementById("modeToggle");
+  if (!original) return;
+
+  // Replace the legacy toggle to detach its two-theme click listener.
+  const button = original.cloneNode(true);
+  original.replaceWith(button);
+
+  const themes = ["light", "dark", "midnight"];
+  const icons = {
+    light: '<i class="fa-solid fa-moon" aria-hidden="true"></i>',
+    dark: '<i class="fa-solid fa-sun" aria-hidden="true"></i>',
+    midnight: '<i class="fa-solid fa-star" aria-hidden="true"></i>'
+  };
+  const labels = {
+    light: "Switch to graphite dark theme",
+    dark: "Switch to forest midnight theme",
+    midnight: "Switch to warm light theme"
+  };
+
+  const applyTheme = theme => {
+    const selected = themes.includes(theme) ? theme : "light";
+    body.classList.remove("dark", "midnight", "theme-midnight");
+    if (selected === "dark") body.classList.add("dark");
+    if (selected === "midnight") body.classList.add("midnight", "theme-midnight");
+    button.innerHTML = icons[selected];
+    button.setAttribute("aria-label", labels[selected]);
+    button.setAttribute("title", labels[selected]);
+    button.setAttribute("data-current-theme", selected);
+    try { localStorage.setItem("easeTheme", selected); } catch (error) { /* Storage may be unavailable. */ }
+  };
+
+  let current = "light";
+  try {
+    const saved = localStorage.getItem("easeTheme");
+    if (themes.includes(saved)) current = saved;
+  } catch (error) { /* Keep the default light theme. */ }
+  applyTheme(current);
+
+  button.addEventListener("click", () => {
+    current = themes[(themes.indexOf(current) + 1) % themes.length];
+    applyTheme(current);
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === "easeTheme") {
+      current = themes.includes(event.newValue) ? event.newValue : "light";
+      applyTheme(current);
+    }
+  });
+})();
+</script>
 </body>
 </html>

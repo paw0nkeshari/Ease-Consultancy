@@ -28,7 +28,7 @@
 </head>
 <body>
 <div class="top"><span><i class="fa-solid fa-circle-check"></i> Loan & Finance Advisory</span><span>Ease Consultancy</span></div>
-<nav class="nav"><div class="navin"><a class="brand" href="index.html"><span class="mark"><i class="fa-solid fa-chart-line"></i></span>Ease Consultancy</a><div class="links"><a href="index.html">Home</a><a href="services.html">Services</a><a href="Finance and Loan.html.html">Loan & Finance</a><a href="contact.html">Contact</a></div></div></nav>
+<nav class="nav"><div class="navin"><a class="brand" href="index.html"><span class="mark"><i class="fa-solid fa-chart-line"></i></span>Ease Consultancy</a><div class="links"><a href="index.html">Home</a><a href="services.html">Services</a><a href="Finance and Loan.html.html">Loan & Finance</a><a href="contact.html">Contact</a></div><button class="mode-toggle" id="modeToggle" type="button" aria-label="Change colour theme" title="Change colour theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button></div></nav>
 <section class="hero"><div class="wrap hero-grid"><div><span class="tag"><i class="fa-solid fa-money-check-dollar"></i> Loan & Finance Services</span><h1>Working Capital Monitoring</h1><p>Monitor the operating cycle so inventory, receivables, payables and sanctioned working-capital limits remain aligned with business activity.</p></div><div class="hero-card"><div class="icon"><i class="fa-solid fa-money-check-dollar"></i></div><h3>Working Capital Monitoring</h3><p><strong>Utilization Advisory</strong></p><p>Practical preparation, analysis and coordination support designed around the specific lender, facility and borrower requirement.</p></div></div></section>
 <section class="section"><div class="head"><small>Service Details</small><h2>Working Capital Monitoring</h2><p>Monitor the operating cycle so inventory, receivables, payables and sanctioned working-capital limits remain aligned with business activity.</p></div>
 <div class="grid"><div class="box"><h3>What this service can cover</h3><ul class="scope"><li><i class="fa-solid fa-check"></i><span>Inventory and stock-level review</span></li><li><i class="fa-solid fa-check"></i><span>Receivable ageing and collection tracking</span></li><li><i class="fa-solid fa-check"></i><span>Payable-cycle monitoring</span></li><li><i class="fa-solid fa-check"></i><span>Working-capital limit utilization review</span></li><li><i class="fa-solid fa-check"></i><span>Liquidity and cash-conversion indicators</span></li></ul><div class="facts"><strong>Genuine business context:</strong><br>Working-capital management focuses on the timing of operating cash flows. RBI guidance for applicable working-capital facilities includes requirements around credit administration, review/renewal and monitoring.</div></div>
@@ -39,4 +39,57 @@
 <script defer src="ease-ai-config.js"></script>
 <script defer src="ease-ai-knowledge.js"></script>
 <script defer src="ease-ai-assistant.js"></script>
+<script id="ease-final-theme-controller">
+(() => {
+  const body = document.body;
+  const original = document.getElementById("modeToggle");
+  if (!original) return;
+
+  // Replace the legacy toggle to detach its two-theme click listener.
+  const button = original.cloneNode(true);
+  original.replaceWith(button);
+
+  const themes = ["light", "dark", "midnight"];
+  const icons = {
+    light: '<i class="fa-solid fa-moon" aria-hidden="true"></i>',
+    dark: '<i class="fa-solid fa-sun" aria-hidden="true"></i>',
+    midnight: '<i class="fa-solid fa-star" aria-hidden="true"></i>'
+  };
+  const labels = {
+    light: "Switch to graphite dark theme",
+    dark: "Switch to forest midnight theme",
+    midnight: "Switch to warm light theme"
+  };
+
+  const applyTheme = theme => {
+    const selected = themes.includes(theme) ? theme : "light";
+    body.classList.remove("dark", "midnight", "theme-midnight");
+    if (selected === "dark") body.classList.add("dark");
+    if (selected === "midnight") body.classList.add("midnight", "theme-midnight");
+    button.innerHTML = icons[selected];
+    button.setAttribute("aria-label", labels[selected]);
+    button.setAttribute("title", labels[selected]);
+    button.setAttribute("data-current-theme", selected);
+    try { localStorage.setItem("easeTheme", selected); } catch (error) { /* Storage may be unavailable. */ }
+  };
+
+  let current = "light";
+  try {
+    const saved = localStorage.getItem("easeTheme");
+    if (themes.includes(saved)) current = saved;
+  } catch (error) { /* Keep the default light theme. */ }
+  applyTheme(current);
+
+  button.addEventListener("click", () => {
+    current = themes[(themes.indexOf(current) + 1) % themes.length];
+    applyTheme(current);
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === "easeTheme") {
+      current = themes.includes(event.newValue) ? event.newValue : "light";
+      applyTheme(current);
+    }
+  });
+})();
+</script>
 </body></html>
