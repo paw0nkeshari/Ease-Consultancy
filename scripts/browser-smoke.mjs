@@ -116,6 +116,9 @@ try {
         }
         if (route === "/" || route === "/contact.html") {
           const themeChecks = await page.evaluate((route) => {
+            const probeStyle = document.createElement("style");
+            probeStyle.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+            document.head.appendChild(probeStyle);
             const themes = [
               { name: "light", classes: [] },
               { name: "dark", classes: ["dark"] },
