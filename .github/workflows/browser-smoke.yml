@@ -46,5 +46,8 @@ jobs:
           done
           echo "Timed out waiting for the published homepage revision."
           exit 1
-      - name: Verify public website in Chromium
+      - name: Verify selected critical journeys in Chromium
         run: node scripts/browser-smoke.mjs
+
+      - name: Audit spacing and responsive layout across every sitemap page
+        run: node scripts/layout-audit.mjs

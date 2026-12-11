@@ -1,0 +1,207 @@
+import { chromium } from "playwright";
+
+const BASE = "https://easeconsultancy.in";
+const VIEWPORTS = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 900 }
+];
+const failures = [];
+const spacingWarnings = [];
+let pageCount = 0;
+
+const sitemapResponse = await fetch(BASE + "/sitemap.xml", {
+  headers: { "cache-control": "no-cache" },
+  signal: AbortSignal.timeout(20000)
+});
+if (!sitemapResponse.ok) throw new Error("Sitemap returned HTTP " + sitemapResponse.status);
+const sitemapXml = await sitemapResponse.text();
+const routes = [...sitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)]
+  .map(match => match[1].trim())
+  .filter(Boolean)
+  .map(value => new URL(value))
+  .filter(url => url.origin === BASE)
+  .map(url => url.pathname)
+  .filter(path => path !== "/404.html" && path !== "/thank-you.html");
+
+if (!routes.includes("/")) throw new Error("Sitemap is missing the homepage.");
+if (!routes.length) throw new Error("Sitemap contains no indexable page URLs.");
+
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const viewport of VIEWPORTS) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.name === "mobile" ? 2 : 1,
+      isMobile: viewport.name === "mobile",
+      hasTouch: viewport.name === "mobile"
+    });
+    const page = await context.newPage();
+    page.setDefaultNavigationTimeout(30000);
+    page.setDefaultTimeout(5000);
+
+    page.on("pageerror", error => {
+      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + error.message);
+    });
+
+    for (const route of routes) {
+      const url = BASE + route;
+      try {
+        const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+        if (!response || !response.ok()) {
+          throw new Error("HTTP " + (response ? response.status() : "no response"));
+        }
+        await page.waitForTimeout(100);
+
+        const metrics = await page.evaluate(() => {
+          const visible = element => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return rect.width > 0 && rect.height > 0 && style.display !== "none" &&
+              style.visibility !== "hidden";
+          };
+          const padding = element => {
+            const style = getComputedStyle(element);
+            return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]
+              .map(value => Number.parseFloat(value) || 0);
+          };
+          const cardSelector = [
+            ".service-card", ".info-card", ".form-card", ".legal-card",
+            ".service-guide-related", ".calculator-card", ".calc-card",
+            ".tool-card", ".hero-card", ".visual-card"
+          ].join(",");
+          const cards = [...document.querySelectorAll("main " + cardSelector)].filter(visible);
+          const sectionNodes = [...document.querySelectorAll("main .section")].filter(visible);
+          const gridParents = [...new Set(cards.map(card => card.parentElement).filter(Boolean))]
+            .filter(parent => {
+              const style = getComputedStyle(parent);
+              const children = [...parent.children].filter(child => child.matches(cardSelector) && visible(child));
+              return children.length > 1 && (style.display === "grid" || style.display === "flex");
+            })
+            .map(parent => {
+              const style = getComputedStyle(parent);
+              return {
+                columnGap: Number.parseFloat(style.columnGap) || 0,
+                rowGap: Number.parseFloat(style.rowGap) || 0
+              };
+            });
+          const sectionPadding = sectionNodes.map(padding);
+          const cardPadding = cards.map(padding);
+          const allPadding = values => values.length
+            ? Math.min(...values.flat())
+            : null;
+          return {
+            title: document.title,
+            width: window.innerWidth,
+            documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+            hasMain: Boolean(document.querySelector("main")),
+            sectionCount: sectionNodes.length,
+            cardCount: cards.length,
+            gridParents,
+            minSectionPadding: allPadding(sectionPadding),
+            minCardPadding: allPadding(cardPadding),
+            searchExists: Boolean(document.getElementById("easeNavSearchInput")),
+            searchVisible: Boolean(document.getElementById("easeNavSearchInput") &&
+              visible(document.getElementById("easeNavSearchInput")))
+          };
+        });
+
+        if (!metrics.hasMain) failures.push(viewport.name + " " + route + " has no main landmark.");
+        if (metrics.documentWidth > metrics.width + 2) {
+          failures.push(viewport.name + " " + route + " horizontal overflow: " +
+            metrics.documentWidth + "px document on " + metrics.width + "px viewport.");
+        }
+        if (metrics.searchExists) {
+          const input = page.locator("#easeNavSearchInput").first();
+          if (viewport.name === "mobile" && !(await input.isVisible())) {
+            const menu = page.locator("#menuBtn").first();
+            if (await menu.count() && await menu.isVisible()) {
+              await menu.click();
+              await page.waitForTimeout(60);
+            }
+          }
+          if (!(await input.isVisible())) {
+            failures.push(viewport.name + " " + route + " navigation search exists but is not reachable.");
+          } else {
+            await input.click();
+            const searchStyle = await page.evaluate(() => {
+              const input = document.getElementById("easeNavSearchInput");
+              const shell = input?.closest(".ease-nav-search");
+              if (!input || !shell) return null;
+              const inputCss = getComputedStyle(input);
+              const shellCss = getComputedStyle(shell);
+              const icon = shell.querySelector("i");
+              return {
+                inputOutline: Number.parseFloat(inputCss.outlineWidth) || 0,
+                inputBorder: Math.max(
+                  Number.parseFloat(inputCss.borderTopWidth) || 0,
+                  Number.parseFloat(inputCss.borderRightWidth) || 0,
+                  Number.parseFloat(inputCss.borderBottomWidth) || 0,
+                  Number.parseFloat(inputCss.borderLeftWidth) || 0
+                ),
+                shellBorder: Math.max(
+                  Number.parseFloat(shellCss.borderTopWidth) || 0,
+                  Number.parseFloat(shellCss.borderRightWidth) || 0,
+                  Number.parseFloat(shellCss.borderBottomWidth) || 0,
+                  Number.parseFloat(shellCss.borderLeftWidth) || 0
+                ),
+                iconPresent: Boolean(icon),
+                inputWidth: input.getBoundingClientRect().width
+              };
+            });
+            if (!searchStyle || searchStyle.inputOutline > 0.5 ||
+                searchStyle.inputBorder > 0.5 || searchStyle.shellBorder > 0.5 ||
+                !searchStyle.iconPresent || searchStyle.inputWidth < 60) {
+              failures.push(viewport.name + " " + route +
+                " navigation search is boxed, outlined or visually incomplete: " +
+                JSON.stringify(searchStyle));
+            }
+          }
+        } else if (!route.endsWith("/404.html") && !route.endsWith("/thank-you.html")) {
+          failures.push(viewport.name + " " + route + " is missing the navigation search.");
+        }
+
+        if (metrics.minSectionPadding !== null && metrics.minSectionPadding < 15) {
+          spacingWarnings.push(viewport.name + " " + route +
+            " section gutter below 15px (min " + metrics.minSectionPadding.toFixed(1) + "px).");
+        }
+        if (metrics.minCardPadding !== null && metrics.minCardPadding < 12) {
+          spacingWarnings.push(viewport.name + " " + route +
+            " main card padding below 12px (min " + metrics.minCardPadding.toFixed(1) + "px).");
+        }
+        const tightGrid = metrics.gridParents.some(gap => gap.columnGap < 10 && gap.rowGap < 10);
+        if (tightGrid) {
+          spacingWarnings.push(viewport.name + " " + route +
+            " has a card grid with less than 10px gap.");
+        }
+
+        pageCount++;
+        console.log("PASS", viewport.name, route,
+          "width=" + metrics.documentWidth + "/" + metrics.width,
+          "sections=" + metrics.sectionCount, "cards=" + metrics.cardCount);
+      } catch (error) {
+        failures.push(viewport.name + " " + route + ": " + error.message);
+        console.error("FAIL", viewport.name, route, error.message);
+      }
+    }
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+
+console.log("\nFull-page layout audit");
+console.log("Sitemap pages:", routes.length);
+console.log("Page/viewport checks completed:", pageCount);
+console.log("Horizontal overflow / navigation-search failures / JavaScript errors:", failures.length);
+console.log("Spacing warnings:", spacingWarnings.length);
+if (spacingWarnings.length) {
+  console.warn("\nSpacing review items:");
+  for (const warning of spacingWarnings.slice(0, 60)) console.warn(" - " + warning);
+  if (spacingWarnings.length > 60) console.warn(" - ... and " + (spacingWarnings.length - 60) + " more.");
+}
+if (failures.length) {
+  console.error("\nLayout audit failures:");
+  for (const failure of failures) console.error(" - " + failure);
+  process.exit(1);
+}
+console.log("\nEvery sitemap page passed the mobile/desktop overflow and borderless-search checks.");

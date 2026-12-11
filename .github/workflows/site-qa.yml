@@ -28,6 +28,7 @@ jobs:
           node --check scripts/site-qa.mjs
           node --check scripts/ai-knowledge-qa.mjs
           node --check scripts/live-smoke.mjs
+          node --check scripts/layout-audit.mjs
 
       - name: Validate AI knowledge index and multilingual question mappings
         run: node scripts/ai-knowledge-qa.mjs

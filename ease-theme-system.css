@@ -527,3 +527,79 @@ html body.midnight .navbar .nav-links > li > a.active {
   background: var(--theme-surface-soft) !important;
   color: var(--theme-heading) !important;
 }
+
+
+/* Navigation search: keep the control looking like a search field, not a boxed form input. */
+html body .navbar .ease-nav-search,
+html body .nav .ease-nav-search,
+html body .navbar .ease-nav-search:focus-within,
+html body .nav .ease-nav-search:focus-within {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html body .navbar .ease-nav-search input,
+html body .navbar .ease-nav-search input:focus,
+html body .navbar .ease-nav-search input:focus-visible,
+html body .nav .ease-nav-search input,
+html body .nav .ease-nav-search input:focus,
+html body .nav .ease-nav-search input:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body .navbar .ease-nav-search > i,
+html body .nav .ease-nav-search > i {
+  color: var(--theme-muted) !important;
+  transition: color .18s ease, transform .18s ease;
+}
+html body .navbar .ease-nav-search:focus-within > i,
+html body .nav .ease-nav-search:focus-within > i {
+  color: var(--theme-accent) !important;
+  transform: scale(1.08);
+}
+
+/* Consistent page rhythm: comfortable section gutters and predictable card spacing. */
+html body main .section {
+  box-sizing: border-box;
+  padding-inline: clamp(16px, 3vw, 30px);
+  padding-block: clamp(44px, 5.2vw, 68px);
+}
+html body main .section-head {
+  margin-bottom: clamp(18px, 2.2vw, 28px);
+}
+html body main :is(
+  .service-grid, .services-grid, .service-cards, .service-card-grid,
+  .cards-grid, .card-grid, .info-grid, .feature-grid, .features-grid,
+  .faq-grid, .related-grid, .related-services-grid, .tool-grid, .tools-grid,
+  .calculator-grid, .steps-grid, .contact-grid, .grid-2, .grid-3
+) {
+  column-gap: clamp(14px, 1.8vw, 22px);
+  row-gap: clamp(14px, 1.8vw, 22px);
+}
+html body main :is(
+  .service-card, .info-card, .form-card, .legal-card, .service-guide-related,
+  .calculator-card, .calc-card, .tool-card, .hero-card, .visual-card
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  html body main .section {
+    padding-inline: 16px;
+    padding-block: 42px;
+  }
+  html body main :is(
+    .service-grid, .services-grid, .service-cards, .service-card-grid,
+    .cards-grid, .card-grid, .info-grid, .feature-grid, .features-grid,
+    .faq-grid, .related-grid, .related-services-grid, .tool-grid, .tools-grid,
+    .calculator-grid, .steps-grid, .contact-grid, .grid-2, .grid-3
+  ) {
+    column-gap: 14px;
+    row-gap: 14px;
+  }
+}

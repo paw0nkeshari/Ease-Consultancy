@@ -458,6 +458,26 @@ function main() {
     }
   }
 
+
+  // The shared design layer owns borderless navigation search and site-wide spacing.
+  const layoutCss = read("ease-theme-system.css");
+  for (const requiredRule of [
+    "html body .navbar .ease-nav-search:focus-within",
+    ".ease-nav-search input:focus-visible",
+    "focus-within > i",
+    "html body main .section",
+    ".related-services-grid",
+    "padding-inline: clamp(16px, 3vw, 30px)",
+    "row-gap: clamp(14px, 1.8vw, 22px)"
+  ]) {
+    if (!layoutCss.includes(requiredRule)) FAILURES.push("Shared layout stylesheet is missing rule: " + requiredRule);
+  }
+  const layoutAuditScript = read("scripts/layout-audit.mjs");
+  if (!layoutAuditScript.includes("sitemap.xml") || !layoutAuditScript.includes("1440") ||
+      !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput")) {
+    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
+  }
+
   console.log("Ease Consultancy static QA");
   console.log("HTML pages:", htmlPages.length);
   console.log("Indexable pages:", indexablePages.length);
