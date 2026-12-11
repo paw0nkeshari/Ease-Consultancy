@@ -571,6 +571,64 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <meta property="og:image:alt" content="Ease Consultancy founder portrait"/>
 <meta name="twitter:image" content="https://easeconsultancy.in/founder.jpg"/>
 <meta name="twitter:image:alt" content="Ease Consultancy founder portrait"/>
+<style id="ease-mca-detail-polish">
+
+/* Consistent service-detail finish for the corporate compliance page. */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(58px,7vw,86px)}
+.hero:after{content:"";position:absolute;right:-115px;top:-160px;width:390px;height:390px;border:1px solid rgba(201,157,66,.2);border-radius:50%;box-shadow:0 0 0 30px rgba(201,157,66,.04),0 0 0 70px rgba(201,157,66,.025);pointer-events:none}
+.heroGrid{position:relative;z-index:1;gap:clamp(28px,5vw,62px)}
+.heroGrid>div:first-child{min-width:0}
+.hero h1{max-width:760px;text-wrap:balance}
+.lead{max-width:62ch;line-height:1.85}
+.heroCard{position:relative;z-index:1;min-width:0;background:var(--card,var(--white,#fff));border-color:var(--line);box-shadow:0 18px 46px rgba(7,29,53,.10);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.heroCard:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 24px 52px rgba(7,29,53,.15)}
+.bigIcon{box-shadow:inset 0 0 0 1px rgba(201,157,66,.16)}
+.sectionTitle{max-width:800px;margin-bottom:30px}
+.sectionTitle h2{font-size:clamp(29px,4vw,40px);line-height:1.15;text-wrap:balance}
+.contentGrid{align-items:stretch;gap:clamp(16px,2.2vw,24px)}
+.contentGrid .box,.contentGrid .side{min-width:0;height:100%;box-sizing:border-box}
+.contentGrid .box{border-left-width:4px;box-shadow:0 12px 30px rgba(7,29,53,.055)}
+.contentGrid .side{display:flex;flex-direction:column;justify-content:center;box-shadow:0 15px 34px rgba(7,29,53,.13)}
+.contentGrid .side .btn{align-self:flex-start;min-height:46px;transition:transform .18s ease,box-shadow .18s ease}
+.contentGrid .side .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.contentGrid .fact{border:1px solid var(--line);border-left:3px solid var(--gold)}
+.notice{border:1px solid var(--line);border-left:4px solid var(--gold)}
+.pager{gap:14px;align-items:center}
+.pager a{display:inline-flex;align-items:center;max-width:48%;min-height:44px;box-sizing:border-box;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--white,#fff));transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.pager a:hover{transform:translateY(-2px);border-color:var(--gold);background:var(--goldsoft)}
+section[aria-labelledby="ease-faq-title"]{max-width:1200px;margin:0 auto;padding:12px 24px 70px}
+.ease-faq-head{padding:0 12px}
+.ease-faq-grid{align-items:stretch;gap:16px}
+.ease-faq-item{height:100%;box-sizing:border-box;box-shadow:0 8px 24px rgba(7,29,53,.045);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ease-faq-item:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 14px 28px rgba(7,29,53,.085)}
+.ease-faq-item h3{line-height:1.45;text-wrap:pretty}
+.hero a:focus-visible,.contentGrid a:focus-visible,.pager a:focus-visible,.ease-faq-item a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+body.dark .heroCard,body.midnight .heroCard,body.theme-midnight .heroCard,body.dark .contentGrid .box,body.midnight .contentGrid .box,body.theme-midnight .contentGrid .box,body.dark .ease-faq-item,body.midnight .ease-faq-item{background:var(--card,var(--white,#fff));color:var(--ink);border-color:var(--line)}
+body.dark .pager a,body.midnight .pager a,body.theme-midnight .pager a{background:var(--card,var(--white,#fff));color:var(--ink);border-color:var(--line)}
+@media(max-width:820px){
+ .hero{padding-block:54px}
+ .hero:after{right:-220px;top:-185px}
+ .contentGrid .box,.contentGrid .side{height:auto}
+ section[aria-labelledby="ease-faq-title"]{padding:8px 18px 56px}
+}
+@media(max-width:560px){
+ .hero{padding:48px 16px}
+ .hero h1{font-size:clamp(34px,10vw,44px);letter-spacing:-1.1px}
+ .heroCard{padding:24px}
+ .section{padding:48px 16px}
+ .contentGrid .box,.contentGrid .side{padding:23px}
+ .sectionTitle h2{font-size:clamp(28px,8vw,35px)}
+ .pager{align-items:stretch}
+ .pager a{max-width:50%;padding:10px 11px;font-size:12px;line-height:1.45}
+ section[aria-labelledby="ease-faq-title"]{padding:8px 14px 48px}
+ .ease-faq-item{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .heroCard,.contentGrid .side .btn,.pager a,.ease-faq-item{transition:none}
+ .heroCard:hover,.contentGrid .side .btn:hover,.pager a:hover,.ease-faq-item:hover{transform:none}
+}
+
+</style>
 </head><body>
 <div class="top"><span><i class="fa-solid fa-circle-check"></i> Corporate &amp; Compliance Support</span><span>Ease Consultancy</span></div>
 <nav class="navbar">
@@ -596,7 +654,8 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="notice"><strong>Important:</strong> Director KYC frequency and form requirements should be checked against the current MCA rules applicable to the director and entity before filing.</div>
 <div class="pager"><a href="company-llp-registration.html">← Company/LLP Registration</a><a href="closure-strike-off.html">Closure / Strike-Off →</a></div></section>
 <div class="ease-vintage-note"><strong>Service information note:</strong> This page provides general guidance, not a substitute for a case-specific review. Statutory rules, forms, thresholds, fees and deadlines can change; confirm the latest position from the relevant official portal before acting. <span></span></div>
-<section <div="" class="ease-vintage-note" id="ease-mca-reference"><strong>MCA portal reference:</strong> Company and LLP forms, filing workflows, resubmission instructions and portal FAQs can change. Check the latest MCA21 V3 forms and notices before filing. <a href="https://www.mca.gov.in/content/mca/global/en/home.html" rel="noopener noreferrer" target="_blank">Open the official MCA portal</a>.
+<div class="ease-vintage-note" id="ease-mca-reference"><strong>MCA portal reference:</strong> Company and LLP forms, filing workflows, resubmission instructions and portal FAQs can change. Check the latest MCA21 V3 forms and notices before filing. <a href="https://www.mca.gov.in/content/mca/global/en/home.html" rel="noopener noreferrer" target="_blank">Open the official MCA portal</a>.
+</div>
 <section aria-labelledby="ease-faq-title">
 <div class="ease-faq-head">
 <div class="ease-faq-kicker">MCA and company compliance</div>
