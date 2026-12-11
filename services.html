@@ -662,6 +662,210 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <meta property="og:image:alt" content="Ease Consultancy founder portrait"/>
 <meta name="twitter:image" content="https://easeconsultancy.in/founder.jpg"/>
 <meta name="twitter:image:alt" content="Ease Consultancy founder portrait"/>
+<style id="ease-services-directory-polish">
+/* Services directory refinement: fast category navigation and consistent cards. */
+#services{
+  max-width:1260px;
+  scroll-margin-top:92px;
+}
+#services .section-head{
+  max-width:790px;
+  margin-bottom:27px;
+}
+#services .section-head h2{
+  text-wrap:balance;
+}
+.service-quick-nav{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:0 0 25px;
+  padding:15px 16px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--card);
+  box-shadow:0 8px 24px rgba(49,43,31,.045);
+}
+.service-quick-label{
+  margin-right:3px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.service-quick-nav a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:39px;
+  padding:8px 13px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--page);
+  color:var(--ink)!important;
+  text-decoration:none!important;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.2;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.service-quick-nav a i{
+  color:var(--gold);
+  font-size:13px;
+}
+.service-quick-nav a:hover{
+  background:var(--gold-soft);
+  border-color:var(--gold);
+  transform:translateY(-1px);
+}
+.service-quick-nav a:focus-visible,
+.service-card a:focus-visible,
+.contact-strip a:focus-visible{
+  outline:3px solid var(--gold)!important;
+  outline-offset:3px;
+}
+.service-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:20px;
+}
+.service-card{
+  min-width:0;
+  min-height:308px;
+  height:100%;
+  padding:27px 26px 24px;
+  border:1px solid var(--line)!important;
+  border-radius:20px;
+  background:var(--card)!important;
+  box-shadow:0 9px 25px rgba(49,43,31,.055);
+  display:flex;
+  flex-direction:column;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+  scroll-margin-top:122px;
+}
+.service-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(173,135,72,.65)!important;
+  box-shadow:0 18px 38px rgba(49,43,31,.105);
+}
+.service-card .service-icon{
+  width:55px;
+  height:55px;
+  margin-bottom:19px;
+  border:1px solid rgba(173,135,72,.24);
+  border-radius:15px;
+  background:var(--gold-soft);
+  color:var(--navy);
+  font-size:21px;
+  flex:0 0 auto;
+}
+.service-card h3{
+  color:var(--navy);
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:20px;
+  line-height:1.3;
+  text-wrap:balance;
+  margin:0 0 14px;
+}
+.service-card ul{
+  gap:11px;
+  margin-bottom:5px;
+}
+.service-card li{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.55;
+  padding-left:21px;
+}
+.service-card li:before{
+  content:"✓";
+  left:1px;
+  color:var(--gold);
+  font-size:13px;
+}
+.service-card .service-link{
+  display:inline-flex;
+  align-items:center;
+  align-self:flex-start;
+  gap:7px;
+  min-height:42px;
+  margin-top:auto;
+  padding-top:14px;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:850;
+}
+.service-card .service-link i{
+  margin:0;
+  color:var(--gold);
+  transition:transform .18s ease;
+}
+.service-card .service-link:hover i{transform:translateX(4px)}
+.contact-strip{
+  border:1px solid rgba(173,135,72,.26);
+  border-radius:23px;
+  padding:clamp(27px,4vw,42px);
+}
+.contact-strip h2{font-family:"Playfair Display",Georgia,serif}
+.contact-strip .btn-primary{
+  min-height:48px;
+  padding:13px 20px;
+}
+body.dark .service-quick-nav,
+body.midnight .service-quick-nav{
+  background:var(--card);
+  border-color:var(--line);
+}
+body.dark .service-quick-nav a,
+body.midnight .service-quick-nav a{
+  background:var(--page);
+  border-color:var(--line);
+  color:var(--ink)!important;
+}
+body.dark .service-card,
+body.midnight .service-card{
+  background:var(--card)!important;
+  border-color:var(--line)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18);
+}
+body.dark .service-card h3,
+body.midnight .service-card h3{color:var(--ink)}
+@media(max-width:900px){
+  .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .service-card{min-height:294px}
+}
+@media(max-width:720px){
+  #services{padding-top:54px}
+  .service-quick-nav{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    padding:13px;
+  }
+  .service-quick-label{
+    grid-column:1/-1;
+    padding:2px 3px 4px;
+  }
+  .service-quick-nav a{
+    min-width:0;
+    justify-content:flex-start;
+    padding:10px 11px;
+    font-size:12px;
+  }
+  .service-grid{grid-template-columns:1fr;gap:14px}
+  .service-card{min-height:0;padding:23px}
+  .service-card .service-link{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .service-quick-nav a,.service-card,.service-card .service-link i{
+    transition:none!important;
+  }
+  .service-quick-nav a:hover,.service-card:hover{transform:none!important}
+}
+</style>
 </head>
 <body>
 <div class="topbar">
@@ -719,6 +923,14 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
           dedicated page, so your current website journey remains intact.
         </p>
 </div>
+<nav aria-label="Jump to a service area" class="service-quick-nav" id="service-quick-nav">
+<span class="service-quick-label">Jump to</span>
+<a href="#accounting-bookkeeping"><i class="fa-solid fa-calculator" aria-hidden="true"></i> Accounting</a>
+<a href="#income-tax-services"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Income Tax</a>
+<a href="#gst-services"><i class="fa-solid fa-receipt" aria-hidden="true"></i> GST</a>
+<a href="#salary-slip-payroll"><i class="fa-solid fa-money-check-dollar" aria-hidden="true"></i> Payroll</a>
+<a href="#pan-aadhaar-msme"><i class="fa-solid fa-id-card" aria-hidden="true"></i> PAN &amp; MSME</a>
+</nav>
 <div class="service-grid">
 <article class="service-card">
 <div class="service-icon"><i class="fa-solid fa-calculator"></i></div>
