@@ -66,7 +66,7 @@ try {
               .map(value => Number.parseFloat(value) || 0);
           };
           const cardSelector = [
-            ".service-card", ".info-card", ".form-card", ".legal-card",
+            ".service-card:not(:has(.service-card-link))", ".service-card-link", ".info-card", ".form-card", ".legal-card",
             ".service-guide-related", ".calculator-card", ".calc-card",
             ".tool-card", ".hero-card", ".visual-card"
           ].join(",");

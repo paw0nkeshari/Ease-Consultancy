@@ -128,6 +128,7 @@ function main() {
 
   for (const file of indexablePages) {
     const html = htmlMap.get(file);
+    if (!/<main\\b/i.test(html)) FAILURES.push(file + " is missing the main content landmark.");
     const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     if (!titleMatch || !titleMatch[1].replace(/<[^>]+>/g, "").trim()) FAILURES.push(file + " is missing a page title.");
 
