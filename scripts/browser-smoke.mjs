@@ -8,7 +8,20 @@ const ROUTES = [
   "/contact.html",
   "/career.html",
   "/consultation-availability.html",
-  "/Owner%20Profile%20Page.html"
+  "/Owner%20Profile%20Page.html",
+  "/Accounting.html",
+  "/GST%20Services.html",
+  "/Income%20Tax%20Services.html",
+  "/Auditing.html",
+  "/Company%20Services.html",
+  "/Salary%20Slip%20%26%20Payroll%20Services.html",
+  "/loan-assistance.html",
+  "/Business%20Startup.html"
+];
+const SERVICE_GUIDE_ROUTES = [
+  "/Accounting.html", "/GST%20Services.html", "/Income%20Tax%20Services.html",
+  "/Auditing.html", "/Company%20Services.html", "/Salary%20Slip%20%26%20Payroll%20Services.html",
+  "/loan-assistance.html", "/Business%20Startup.html"
 ];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
@@ -45,6 +58,9 @@ try {
           throw new Error("HTTP " + (response ? response.status() : "no response"));
         }
         await page.waitForTimeout(700);
+        if (SERVICE_GUIDE_ROUTES.includes(route)) {
+          await page.locator(".service-enquiry-guide").waitFor({ state: "attached", timeout: 7000 });
+        }
 
         const state = await page.evaluate(() => ({
           title: document.title,
@@ -62,7 +78,21 @@ try {
           aiLauncher: Boolean(document.querySelector("#ease-ai-launcher")),
           formActions: [...document.querySelectorAll("form")].map(form => form.action),
           quickServiceCount: document.querySelectorAll("#quick-service-finder .quick-service-card").length,
-          quickServiceTargets: [...document.querySelectorAll("#quick-service-finder .quick-service-card")].map(link => link.getAttribute("href"))
+          quickServiceTargets: [...document.querySelectorAll("#quick-service-finder .quick-service-card")].map(link => link.getAttribute("href")),
+          serviceGuide: (() => {
+            const guide = document.querySelector(".service-enquiry-guide");
+            if (!guide) return null;
+            const parse = link => {
+              if (!link) return null;
+              const url = new URL(link.href);
+              return { service: url.searchParams.get("service"), from: url.searchParams.get("from"), path: url.pathname };
+            };
+            return {
+              bulletCount: guide.querySelectorAll(".service-guide-list li").length,
+              contact: parse(guide.querySelector(".service-guide-contact")),
+              booking: parse(guide.querySelector(".service-guide-booking"))
+            };
+          })()
         }));
 
         if (!state.title) failures.push(viewport.name + " " + route + ": page title is empty");
@@ -75,10 +105,28 @@ try {
         }
         if (route === "/" && state.quickServiceTargets.length &&
             !["Accounting.html", "GST Services.html", "Income Tax Services.html", "Auditing.html",
-              "Company Services.html", "Salary Slip & Payroll Services.html", "Finance and Loan.html.html",
+              "Company Services.html", "Salary Slip & Payroll Services.html", "loan-assistance.html",
               "Business Startup.html"].every(target => state.quickServiceTargets.includes(target))) {
           failures.push(viewport.name + " homepage: a quick-service shortcut is missing or links to the wrong category page");
         }
+        if (SERVICE_GUIDE_ROUTES.includes(route)) {
+          const expectedSource = decodeURIComponent(route.replace(/^\//, ""));
+          if (!state.serviceGuide || state.serviceGuide.bulletCount < 5) {
+            failures.push(viewport.name + " " + route + ": service-specific starting checklist is missing or incomplete");
+          } else {
+            if (!state.serviceGuide.contact?.service || !state.serviceGuide.booking?.service) {
+              failures.push(viewport.name + " " + route + ": enquiry or consultation CTA is missing service context");
+            }
+            if (state.serviceGuide.contact?.from !== expectedSource || state.serviceGuide.booking?.from !== expectedSource) {
+              failures.push(viewport.name + " " + route + ": CTAs do not record the source service page");
+            }
+            if (state.serviceGuide.contact?.path !== "/contact.html" ||
+                state.serviceGuide.booking?.path !== "/consultation-availability.html") {
+              failures.push(viewport.name + " " + route + ": service CTAs point to incorrect destinations");
+            }
+          }
+        }
+
         if (state.documentWidth > state.viewportWidth + 3) {
           failures.push(viewport.name + " " + route + ": horizontal overflow (" +
             state.documentWidth + "px document / " + state.viewportWidth + "px viewport)");

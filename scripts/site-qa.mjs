@@ -239,7 +239,7 @@ function main() {
     ["audit", "Auditing.html", "Auditing.html"],
     ["company", "Company Services.html", "Company Services.html"],
     ["payroll", "Salary Slip &amp; Payroll Services.html", "Salary Slip & Payroll Services.html"],
-    ["finance", "Finance and Loan.html.html", "Finance and Loan.html.html"],
+    ["finance", "loan-assistance.html", "loan-assistance.html"],
     ["startup", "Business Startup.html", "Business Startup.html"]
   ];
   if (!quickServiceSection) FAILURES.push("Homepage is missing the quick service finder.");
@@ -271,7 +271,27 @@ function main() {
     }
   }
 
-  const contactPage = htmlMap.get("contact.html") || "";
+  const serviceGuidePages = [
+    "Accounting.html", "GST Services.html", "Income Tax Services.html", "Auditing.html",
+    "Company Services.html", "Salary Slip & Payroll Services.html", "loan-assistance.html",
+    "Business Startup.html"
+  ];
+  const guideScript = read("ease-enquiry-context.js");
+  if (!guideScript.includes("service-enquiry-guide") || !guideScript.includes("Useful information and records")) {
+    FAILURES.push("Shared service-enquiry guide renderer is missing.");
+  }
+  for (const file of serviceGuidePages) {
+    if (!allSet.has(file)) FAILURES.push("A service-guide page is missing: " + file);
+    const html = htmlMap.get(file) || "";
+    if (!html.includes("heading-search-index.js") && !html.includes('src="ease-enquiry-context.js"')) {
+      FAILURES.push(file + " does not load the service enquiry and checklist helper.");
+    }
+  }
+  if (!/href="loan-assistance\.html"/.test(quickServiceSection)) {
+    FAILURES.push("Homepage Loan & Finance shortcut should open the Loan Assistance service page.");
+  }
+
+  const contactPage = htmlMap.get("contact.html") || ""
   if (!/id=["']serviceInterest["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional service selector.");
   if (!/name=["']phone["'][^>]*type=["']tel["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional phone field.");
   if (!/name=["']source_page["']/.test(contactPage)) FAILURES.push("Contact form is missing source-page attribution.");
