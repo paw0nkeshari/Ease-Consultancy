@@ -173,8 +173,31 @@ try {
           await navSearch.waitFor({ state: "visible", timeout: 7000 });
 
           await navSearch.fill("!!!");
-          await page.locator("#easeNavSearchResults.is-visible .ease-nav-search-empty").waitFor({ state: "visible" });
-          if (await page.locator("#easeNavSearchResults a.ease-nav-search-result").count()) {
+          await page.waitForTimeout(150);
+          const punctuationState = await page.evaluate(() => {
+            const input = document.getElementById("easeNavSearchInput");
+            const results = document.getElementById("easeNavSearchResults");
+            const empty = results?.querySelector(".ease-nav-search-empty");
+            const style = results ? getComputedStyle(results) : null;
+            const rect = results?.getBoundingClientRect();
+            return {
+              value: input?.value || "",
+              bound: input?.dataset.easeSearchBound === "1",
+              helperReady: Boolean(window.__EASE_NAV_SEARCH_INITIALIZED__),
+              indexCount: window.EASE_HEADING_INDEX?.length || 0,
+              visibleClass: Boolean(results?.classList.contains("is-visible")),
+              resultCount: results?.querySelectorAll("a.ease-nav-search-result").length || 0,
+              emptyText: empty?.textContent || "",
+              display: style?.display || "",
+              resultHeight: rect?.height || 0,
+              menuOpen: document.getElementById("navLinks")?.classList.contains("open") || false
+            };
+          });
+          console.log("SEARCH DEBUG " + viewport.name + " " + JSON.stringify(punctuationState));
+          if (!punctuationState.visibleClass || !punctuationState.emptyText) {
+            failures.push(viewport.name + " homepage: punctuation-only search did not render its safe empty state");
+          }
+          if (punctuationState.resultCount) {
             failures.push(viewport.name + " homepage: punctuation-only search must not return every heading");
           }
 
@@ -201,8 +224,11 @@ try {
           const selectedHref = await activeOption.getAttribute("href");
           if (!/gst/i.test(selectedHref || "")) failures.push(viewport.name + " homepage: selected search result is not GST-related");
           await navSearch.press("Enter");
+          const homepageUrl = BASE + "/?qa_build=" + encodeURIComponent(homepageQaBuild);
           await page.waitForURL(url => /gst/i.test(url.pathname), { timeout: 7000 });
-          console.log("PASS " + viewport.name + " homepage navigation and universal search: safe empty query, Hindi alias, keyboard selection and Enter navigation");
+          await page.goto(homepageUrl, { waitUntil: "domcontentloaded" });
+          await page.locator("#quick-service-finder").waitFor({ state: "attached", timeout: 7000 });
+          console.log("PASS " + viewport.name + " homepage navigation and universal search: safe empty query, Hindi alias, keyboard selection, Enter navigation and return to homepage");
         }
 
         if (!state.title) failures.push(viewport.name + " " + route + ": page title is empty");
