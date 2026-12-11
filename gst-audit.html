@@ -841,44 +841,8 @@ body.dark .pager a,body.midnight .pager a{background:var(--card);color:var(--ink
  });
 })();
 </script>
-<script src="heading-search-index.js"></script>
-<script id="ease-global-nav-search">
-(()=>{
- const input=document.getElementById("easeNavSearchInput");
- const results=document.getElementById("easeNavSearchResults");
- if(!input||!results)return;
- const data=window.EASE_HEADING_INDEX||[];
- const normalize=s=>String(s||"").toLocaleLowerCase("en-IN").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
- const close=()=>{results.classList.remove("is-visible");results.innerHTML="";};
- const render=()=>{
-  const query=input.value.trim();
-  results.innerHTML="";
-  if(query.length<2){close();return;}
-  const tokens=normalize(query).split(/\s+/).filter(Boolean);
-  const found=data.filter(item=>{const heading=normalize(item.heading);return tokens.every(token=>heading.includes(token));});
-  found.sort((a,b)=>{
-   const q=normalize(query),ah=normalize(a.heading),bh=normalize(b.heading);
-   const score=x=>x===q?0:x.startsWith(q)?1:x.includes(q)?2:3;
-   return score(ah)-score(bh)||a.heading.localeCompare(b.heading);
-  });
-  if(!found.length){
-   const empty=document.createElement("div");empty.className="ease-nav-search-empty";empty.textContent="No heading matches found. Try another keyword.";results.appendChild(empty);
-  }else{
-   found.slice(0,15).forEach(item=>{
-    const a=document.createElement("a");a.className="ease-nav-search-result";a.href=item.href;a.setAttribute("role","option");
-    const strong=document.createElement("strong");strong.textContent=item.heading;
-    const small=document.createElement("small");small.textContent=item.title;
-    a.append(strong,small);results.appendChild(a);
-   });
-  }
-  results.classList.add("is-visible");
- };
- input.addEventListener("input",render);
- input.addEventListener("focus",()=>{if(input.value.trim().length>=2)render()});
- input.addEventListener("keydown",e=>{if(e.key==="Escape")close();if(e.key==="Enter"){const first=results.querySelector("a");if(first)location.href=first.href;}});
- document.addEventListener("click",e=>{if(!e.target.closest(".ease-nav-search-item"))close();});
-})();
-</script>
+<script src="heading-search-index.js?build=nav-search-20261211-v1"></script>
+<script src="ease-nav-search.js?build=nav-search-20261211-v1"></script>
 <script id="ease-global-contact-toggle">
 (()=>{
  const root=document.getElementById("ease-contact-cta");

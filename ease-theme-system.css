@@ -141,6 +141,23 @@ html body.midnight {
   color: var(--theme-ink) !important;
 }
 
+/* Shared heading-search keyboard focus and selected-result state. */
+html body .ease-nav-search-result.is-active,
+html body .ease-nav-search-result[aria-selected="true"] {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+  outline: 2px solid var(--theme-focus) !important;
+  outline-offset: -2px;
+}
+html body .ease-nav-search-result:focus-visible {
+  outline: 3px solid var(--theme-focus) !important;
+  outline-offset: -2px;
+}
+html body .ease-nav-search-empty {
+  color: var(--theme-muted) !important;
+  background: var(--theme-surface) !important;
+}
+
 /* Base page surfaces and common content. */
 html body,
 html body p,

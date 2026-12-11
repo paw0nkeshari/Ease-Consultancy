@@ -163,6 +163,48 @@ try {
           console.log("PASS "+viewport.name+" "+route+" calculator themes: "+checks.map(x=>x.theme+" topbar "+x.topbar.toFixed(2)+":1 / button "+x.button.toFixed(2)+":1").join("; "));
           await page.evaluate(()=>document.body.classList.remove("dark","midnight","theme-midnight"));
         }
+        if (route === "/") {
+          const menuButton = page.locator("#menuBtn");
+          if (await menuButton.isVisible()) {
+            const nav = page.locator("#navLinks");
+            if (!(await nav.evaluate(element => element.classList.contains("open")))) await menuButton.click();
+          }
+          const navSearch = page.locator("#easeNavSearchInput");
+          await navSearch.waitFor({ state: "visible", timeout: 7000 });
+
+          await navSearch.fill("!!!");
+          await page.locator("#easeNavSearchResults.is-visible .ease-nav-search-empty").waitFor({ state: "visible" });
+          if (await page.locator("#easeNavSearchResults a.ease-nav-search-result").count()) {
+            failures.push(viewport.name + " homepage: punctuation-only search must not return every heading");
+          }
+
+          await navSearch.fill("जीएसटी");
+          await page.locator("#easeNavSearchResults a.ease-nav-search-result").first().waitFor({ state: "visible", timeout: 7000 });
+          const hindiSearchTarget = await page.locator("#easeNavSearchResults a.ease-nav-search-result").first().getAttribute("href");
+          if (!/gst/i.test(hindiSearchTarget || "")) failures.push(viewport.name + " homepage: Hindi GST query did not resolve to a GST heading");
+
+          const homeSearch = page.locator("#siteHeadingSearch");
+          await homeSearch.fill("!!!");
+          if (await page.locator("#headingSearchResults a.heading-result").count()) {
+            failures.push(viewport.name + " homepage: universal search returned results for punctuation-only input");
+          }
+          await homeSearch.fill("GST registration");
+          await page.locator("#headingSearchResults a.heading-result").first().waitFor({ state: "visible", timeout: 7000 });
+          const universalMatchCount = await page.locator("#headingSearchResults a.heading-result").count();
+          if (!universalMatchCount) failures.push(viewport.name + " homepage: universal search did not return GST registration headings");
+
+          await navSearch.fill("GST registration");
+          await page.locator("#easeNavSearchResults a.ease-nav-search-result").first().waitFor({ state: "visible", timeout: 7000 });
+          await navSearch.press("ArrowDown");
+          const activeOption = page.locator("#easeNavSearchResults a.ease-nav-search-result[aria-selected='true']");
+          if (!(await activeOption.count())) failures.push(viewport.name + " homepage: ArrowDown did not select a search result");
+          const selectedHref = await activeOption.getAttribute("href");
+          if (!/gst/i.test(selectedHref || "")) failures.push(viewport.name + " homepage: selected search result is not GST-related");
+          await navSearch.press("Enter");
+          await page.waitForURL(url => /gst/i.test(url.pathname), { timeout: 7000 });
+          console.log("PASS " + viewport.name + " homepage navigation and universal search: safe empty query, Hindi alias, keyboard selection and Enter navigation");
+        }
+
         if (!state.title) failures.push(viewport.name + " " + route + ": page title is empty");
         if (state.headingCount < 1) failures.push(viewport.name + " " + route + ": no visible page headings");
         if (!state.canonical) failures.push(viewport.name + " " + route + ": canonical URL missing");

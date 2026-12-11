@@ -404,6 +404,28 @@ function main() {
     }
   }
 
+  const searchHelper = read("ease-nav-search.js");
+  if (!searchHelper.includes("ArrowDown") || !searchHelper.includes("aria-activedescendant") || !searchHelper.includes("findMatches")) {
+    FAILURES.push("Shared heading search is missing keyboard navigation or safe query matching.");
+  }
+  const searchPages = htmlPages.filter(file => (htmlMap.get(file) || "").includes('id="easeNavSearchInput"'));
+  if (!searchPages.length) FAILURES.push("No pages expose the shared navigation search input.");
+  for (const file of searchPages) {
+    const html = htmlMap.get(file) || "";
+    if (!html.includes("heading-search-index.js?build=nav-search-20261211-v1")) {
+      FAILURES.push(file + " does not use the versioned heading search index.");
+    }
+    if (!html.includes("ease-nav-search.js?build=nav-search-20261211-v1")) {
+      FAILURES.push(file + " does not load the shared navigation search controller.");
+    }
+    if (html.includes('id="ease-global-nav-search"')) {
+      FAILURES.push(file + " still contains the duplicated inline navigation search controller.");
+    }
+  }
+  if (htmlMap.get("index.html")?.includes('id="ease-universal-heading-search"')) {
+    FAILURES.push("Homepage still contains a separate legacy heading-search controller.");
+  }
+
   const themeCss = read("ease-theme-system.css");
   const sharedThemeEntry = read("ease-ai-assistant.css");
   if (!sharedThemeEntry.startsWith('@import url("./ease-theme-system.css?build=20261211-v2");')) {
