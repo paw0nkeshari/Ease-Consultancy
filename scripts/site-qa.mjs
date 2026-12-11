@@ -400,10 +400,10 @@ function main() {
   ]) {
     if (!themeCss.includes(token)) FAILURES.push("Global theme stylesheet is missing token: " + token);
   }
-  if (!/html body\\.dark\\s*\\{/.test(themeCss)) FAILURES.push("Graphite dark theme tokens are missing.");
-  if (!/html body\\.theme-midnight[\\s\\S]*?html body\\.midnight/.test(themeCss)) FAILURES.push("Forest midnight theme tokens are missing.");
-  if (!/\\.topbar[\\s\\S]*?--theme-topbar-bg/.test(themeCss)) FAILURES.push("Theme-aware topbar contrast rules are missing.");
-  if (!/button\\[type="submit"\\][\\s\\S]*?--theme-primary-fg/.test(themeCss)) FAILURES.push("Theme-aware submit button foreground rules are missing.");
+  if (!/html body\.dark\s*\{/.test(themeCss)) FAILURES.push("Graphite dark theme tokens are missing.");
+  if (!/html body\.theme-midnight[\s\S]*?html body\.midnight/.test(themeCss)) FAILURES.push("Forest midnight theme tokens are missing.");
+  if (!/\.topbar[\s\S]*?--theme-topbar-bg/.test(themeCss)) FAILURES.push("Theme-aware topbar contrast rules are missing.");
+  if (!/button\[type="submit"\][\s\S]*?--theme-primary-fg/.test(themeCss)) FAILURES.push("Theme-aware submit button foreground rules are missing.");
   for (const file of htmlPages.filter(name => !["404.html", "thank-you.html"].includes(name))) {
     if (!htmlMap.get(file)?.includes("ease-ai-assistant.css")) {
       FAILURES.push(file + " is not connected to the shared theme stylesheet.");
