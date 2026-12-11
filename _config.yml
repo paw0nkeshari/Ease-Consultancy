@@ -1,6 +1,7 @@
 exclude:
   - AI-SETUP-GUIDE.md
   - SITE-MAINTENANCE-NOTES.md
+  - WEBSITE-IMPROVEMENTS.md
   - VALIDATION-REPORT.txt
   - README-EXPANDED-AI.txt
   - README-Hybrid-AI-Update.txt
