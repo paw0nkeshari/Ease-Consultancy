@@ -388,6 +388,16 @@ function main() {
     FAILURES.push("AI assistant website-knowledge fallback was not detected.");
   }
 
+  for (const calculatorFile of ["finance.html", "Finance and Loan.html.html"]) {
+    const calculatorHtml = htmlMap.get(calculatorFile) || "";
+    if (!calculatorHtml.includes('id="calculator-three-theme-20261211"')) FAILURES.push(calculatorFile + " is missing the calculator three-theme visual system.");
+    if (!calculatorHtml.includes("ease-theme-system.css?build=20261211-calculator-v1")) FAILURES.push(calculatorFile + " is missing the shared theme token stylesheet.");
+    if (!calculatorHtml.includes('id="ease-final-theme-controller"')) FAILURES.push(calculatorFile + " is missing the three-theme controller.");
+    for (const selector of [".panel", ".sidebar", ".card", ".result", ".btn", "table th", ".ai-panel"]) {
+      if (!calculatorHtml.includes(selector)) FAILURES.push(calculatorFile + " is missing expected calculator surface selector: " + selector);
+    }
+  }
+
   const themeCss = read("ease-theme-system.css");
   const sharedThemeEntry = read("ease-ai-assistant.css");
   if (!sharedThemeEntry.startsWith('@import url("./ease-theme-system.css?build=20261211-v2");')) {

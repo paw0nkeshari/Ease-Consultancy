@@ -16,7 +16,9 @@ const ROUTES = [
   "/Company%20Services.html",
   "/Salary%20Slip%20%26%20Payroll%20Services.html",
   "/loan-assistance.html",
-  "/Business%20Startup.html"
+  "/Business%20Startup.html",
+  "/finance.html",
+  "/Finance%20and%20Loan.html.html"
 ];
 const SERVICE_GUIDE_ROUTES = [
   "/Accounting.html", "/GST%20Services.html", "/Income%20Tax%20Services.html",
@@ -106,6 +108,52 @@ try {
           })()
         }));
 
+        if (route === "/finance.html" || route === "/Finance%20and%20Loan.html.html") {
+          const checks = await page.evaluate(() => {
+            const themes = [
+              { name: "light", classes: [] },
+              { name: "dark", classes: ["dark"] },
+              { name: "midnight", classes: ["midnight", "theme-midnight"] }
+            ];
+            const rgb = value => {
+              const match = String(value || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+              return match ? match.slice(1, 4).map(Number) : null;
+            };
+            const luminance = color => {
+              const channel = value => { const v = value / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+              return .2126 * channel(color[0]) + .7152 * channel(color[1]) + .0722 * channel(color[2]);
+            };
+            const contrast = (fg,bg) => {
+              const a=rgb(fg),b=rgb(bg); if(!a||!b)return 0;
+              const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+            };
+            const style = selector => {
+              const el=document.querySelector(selector);if(!el)return null;
+              const s=getComputedStyle(el);return {color:s.color,background:s.backgroundColor};
+            };
+            const output=[];
+            for(const theme of themes){
+              document.body.classList.remove("dark","midnight","theme-midnight");
+              theme.classes.forEach(name=>document.body.classList.add(name));
+              const topText=style(".topbar span"),topBg=style(".topbar"),button=style(".btn");
+              output.push({
+                theme:theme.name,
+                topbar:topText&&topBg?contrast(topText.color,topBg.background):0,
+                button:button?contrast(button.color,button.background):0,
+                panel:!!style(".panel"),input:!!style("#tool-body input, #tool-body select"),
+                heading:!!style(".panel h2")
+              });
+            }
+            return output;
+          });
+          for(const item of checks){
+            if(item.topbar<4.5) failures.push(viewport.name+" "+route+" "+item.theme+": topbar contrast below 4.5:1 ("+item.topbar.toFixed(2)+")");
+            if(item.button<4.5) failures.push(viewport.name+" "+route+" "+item.theme+": primary button contrast below 4.5:1 ("+item.button.toFixed(2)+")");
+            if(!item.panel||!item.input||!item.heading) failures.push(viewport.name+" "+route+" "+item.theme+": calculator panel, input or heading missing");
+          }
+          console.log("PASS "+viewport.name+" "+route+" calculator themes: "+checks.map(x=>x.theme+" topbar "+x.topbar.toFixed(2)+":1 / button "+x.button.toFixed(2)+":1").join("; "));
+          await page.evaluate(()=>document.body.classList.remove("dark","midnight","theme-midnight"));
+        }
         if (!state.title) failures.push(viewport.name + " " + route + ": page title is empty");
         if (state.headingCount < 1) failures.push(viewport.name + " " + route + ": no visible page headings");
         if (!state.canonical) failures.push(viewport.name + " " + route + ": canonical URL missing");
