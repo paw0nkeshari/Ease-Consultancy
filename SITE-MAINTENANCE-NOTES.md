@@ -66,3 +66,19 @@ Run automated checks and manual keyboard/screen-reader checks. Cover landmarks, 
 
 ## Known verification boundaries
 A repository scan, static code review, or Cloudflare configuration read is not proof of end-to-end email delivery, real-user accessibility, or production runtime limits. Mark these items verified only after the corresponding live test evidence is recorded.
+
+
+## Shared asset cache versioning
+
+- The idempotent updater is `scripts/bump-asset-cache.mjs`; its workflow is `.github/workflows/asset-cache-bump.yml`.
+- It updates the cache keys for `ease-ai-assistant.css`, `ease-ai-assistant.js`, `ease-nav-search.js`, and `heading-search-index.js` across HTML pages.
+- Last run: 12 December 2026. GitHub Actions committed the cache-busted URLs across 102 HTML files.
+- Trigger the workflow only when intentionally refreshing shared browser assets, using a commit message containing `[bump-asset-cache]`.
+- After the workflow bot commit, make a normal repository commit to trigger the production Pages deployment and smoke tests.
+
+## Formspree production test result
+
+- The authorised dummy contact submission was accepted by Formspree with HTTP 200.
+- Test subject: `[TEST] Website enquiry – Ease Consultancy`.
+- The test used a synthetic QA identity and contained no customer or financial data.
+- Inbox receipt remains unverified until the destination mailbox is checked; HTTP 200 confirms endpoint acceptance only.
