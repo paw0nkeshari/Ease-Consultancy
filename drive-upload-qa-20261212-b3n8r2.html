@@ -62,6 +62,7 @@ small{color:#52657a}
       uploadedFiles:payload.uploadedFiles??null,
       message:payload.message||"",
       error:payload.error||"",
+      qaDiagnostics:payload.qaDiagnostics||null,
       responseKeys:Object.keys(payload)
     },null,2);
   }catch(error){
