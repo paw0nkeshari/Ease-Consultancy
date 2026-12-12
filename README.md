@@ -1,168 +1,54 @@
-# Ease Consultancy Website
+# Ease Consultancy — production website
 
-Ease Consultancy is a professional service website for accounting, taxation, audit, compliance, financial and business advisory services.
+Production website: https://easeconsultancy.in
 
-## About the Website
+Ease Consultancy provides accounting, taxation, audit, compliance, financial and business advisory services. This repository contains the live static website and its supporting scripts, content indexes, deployment checks and Cloudflare Worker source.
 
-The website is designed to present professional services in a clear, modern and user-friendly format. It provides service information for individuals, businesses, entrepreneurs and organisations and helps visitors understand available professional support.
+## Production architecture
 
-## Main Service Areas
+- Static HTML, CSS and JavaScript pages are served from the repository root.
+- GitHub Actions validates the site and publishes the production site.
+- Shared navigation search uses `heading-search-index.js` and `ease-nav-search.js`.
+- The website supports three visual themes: light, dark and midnight.
+- Enquiry forms use the configured Formspree endpoint. Do not change the endpoint without an approved migration and delivery test.
+- The AI assistant calls the Cloudflare Worker `ease-consultancy-ai` first and falls back to the local retrieval-based Self AI knowledge index after the configured 8-second Gemini timeout.
+- The Gemini API key is stored only as the Cloudflare Worker secret `GEMINI_API_KEY`; never commit it.
+- The Worker source is version-controlled at `ease-ai-worker/index.js`.
 
-- Income Tax Services
-- GST & Tax Compliance
-- Audit & Assurance Services
-- Concurrent Audit
-- Forensic Audit
-- Due Diligence
-- Stock Audit
-- Process Audit
-- Financial & Business Advisory
-- Other Accounting and Compliance Services
+## Important production assets
 
-## Key Website Features
+- `ease-ai-assistant.js` — browser assistant and local retrieval fallback.
+- `ease-ai-knowledge.js` — browser-loaded AI knowledge and response-pattern data.
+- `ease-ai-knowledge.json` — canonical knowledge data used by QA.
+- `ease-ai-question-library.csv` — multilingual question-to-page mappings used by QA.
+- `heading-search-index.js` — compact heading index and page-title dictionary.
+- `ease-nav-search.js` — shared navigation search behaviour.
+- `ease-ai-worker/index.js` — Cloudflare Worker source; secret values are not stored here.
+- `sitemap.xml` — public page inventory used by SEO and automated audits.
 
-- Professional and responsive UI
-- Mobile-friendly layout
-- Service-based navigation
-- Dedicated sub-pages for individual services
-- Detailed service descriptions
-- Business and individual applicability information
-- Practical benefits and risk/consequence information
-- Official-source based regulatory information where applicable
-- Contact / enquiry call-to-action sections
-- Internal navigation between related services
-- Clean typography and professional colour scheme
-- Font Awesome icons
-- Responsive design for desktop, tablet and mobile devices
+## Current quality and security checks
 
-## Website Structure
+GitHub Actions includes:
+- Static JavaScript syntax and AI knowledge consistency checks.
+- SEO, sitemap, internal-link, form and public-build checks.
+- Chromium smoke tests at desktop, tablet and mobile viewports.
+- Responsive spacing/layout audit across sitemap pages.
+- WCAG 2.2 AA axe-core checks across sitemap pages, with light/dark/midnight coverage on key routes.
+- Live production smoke checks for website pages, Worker health, API origin/method/content-type/body-size guards and focused Gemini behaviour.
+- CodeQL analysis.
 
-The website uses HTML-based service pages with supporting assets and internal links.
+Manual NVDA/screen-reader checks and Formspree inbox-receipt confirmation remain separate release checks; automated acceptance responses are not proof of inbox delivery.
 
-Example structure:
+## Maintenance and release
 
-```text
-Website/
-├── index.html
-├── services.html
-├── contact.html
-├── audit-services.html
-├── Income Tax Services(1).html
-├── income_tax_subpages/
-│   ├── income-tax-return-filing-itr.html
-│   ├── advance-tax-planning.html
-│   ├── tds-returns-filing.html
-│   ├── income-tax-representation.html
-│   └── dsc-for-itr.html
-├── concurrent-audit.html
-├── forensic-audit.html
-├── due-diligence.html
-├── stock-audit.html
-└── process-audit.html
-```
+1. Read `SITE-MAINTENANCE-NOTES.md` and `SECURITY.md` before production changes.
+2. Preserve existing page filenames, internal links, all three themes and the Services-page comments.
+3. Do not expose API keys, tokens, customer records or private data.
+4. Run the repository QA workflows and inspect their results before calling a release complete.
+5. For Worker updates, preserve `GEMINI_API_KEY`, `ALLOWED_ORIGINS`, `RATE_LIMITER`, Standard usage model and observability settings.
+6. Verify real form acceptance and inbox receipt using a clearly labelled test, not a customer enquiry.
+7. Keep original image assets until optimised replacements have been visually compared and regression-tested.
 
-The exact filenames may vary depending on the final website package.
+## Disclaimers
 
-## Technology
-
-The website is primarily built using:
-
-- HTML5
-- CSS3
-- JavaScript
-- Font Awesome
-- Google Fonts / web fonts where used
-
-No complex framework is required for the static HTML service pages.
-
-## Design Approach
-
-The design follows a professional consultancy-style presentation with:
-
-- Navy and blue corporate colour palette
-- Clear service cards
-- Large service headings
-- Informational content sections
-- Call-to-action buttons
-- Responsive grids
-- Professional icons
-- Consistent navigation and footer
-- Dedicated service-detail pages
-
-## Content Approach
-
-Service pages are designed to explain:
-
-1. What the service is
-2. What the service covers
-3. How the service is useful
-4. Who may benefit from it
-5. Applicability to businesses
-6. Applicability to individuals
-7. Who may not normally need it
-8. Possible circumstances or risks if important compliance or review requirements are ignored
-9. Relevant official/regulatory information
-10. Professional limitations and disclaimers
-
-Where regulatory information is included, the website should use current official sources such as the Income Tax Department, CBDT, RBI, SEBI, MCA or ICAI, depending on the subject.
-
-## Important Disclaimer
-
-The information presented on the website is intended for general information and service-awareness purposes. Regulatory requirements, tax provisions, audit requirements and compliance obligations can change.
-
-Visitors should verify the applicable law, rules, regulations, notifications and professional requirements for their specific circumstances. Professional advice should be obtained where required.
-
-## Deployment
-
-Because the website is primarily HTML/CSS/JavaScript, it can be hosted on most static hosting platforms.
-
-Typical deployment options include:
-
-- Netlify
-- GitHub Pages
-- Cloudflare Pages
-- Vercel
-- Other compatible static web hosting services
-
-For a custom domain, configure the domain's DNS records according to the hosting provider's instructions.
-
-## Maintenance
-
-Before publishing updates:
-
-1. Keep a backup of the current website.
-2. Preserve existing filenames and internal links.
-3. Test every navigation link.
-4. Test all service sub-pages.
-5. Check the website on desktop and mobile.
-6. Verify contact information.
-7. Review regulatory information against official sources.
-8. Check external links and official references.
-9. Test the website after deployment.
-
-## Future Enhancements
-
-Potential future improvements include:
-
-- Online enquiry / lead-generation forms
-- WhatsApp enquiry integration
-- Online appointment booking
-- Payment gateway integration
-- Customer enquiry tracking
-- Admin dashboard
-- Automated email notifications
-- WhatsApp notifications
-- SEO optimisation
-- Analytics and visitor tracking
-- Blog / knowledge centre
-- Document upload facility
-- Client portal
-
-## Business Objective
-
-The website's primary objective is to establish Ease Consultancy as a professional digital presence, clearly communicate its services, generate enquiries and help clients understand accounting, taxation, audit, compliance and business advisory requirements.
-
----
-
-**Ease Consultancy**  
-Professional Accounting, Taxation, Audit, Compliance & Business Advisory Services
+Website and AI content is general information, not a substitute for checking current legislation, official notifications or professional advice for an individual case. AI-generated answers must not be presented as guaranteed tax, legal, audit, loan or regulatory outcomes.
