@@ -38,5 +38,8 @@ This log tracks public website improvements separately from the deferred AI work
 - Preserved the Gemini secret binding, exact allowed origins, Standard usage model and production workers.dev endpoint; disabled preview URLs and enabled query-string redaction.
 - Reduced the AI knowledge JavaScript payload by 25.1% and the heading search index by 22.4%, retaining all records and question mappings.
 - Added keyboard focus management, focus trapping, Escape handling and focus restoration for the AI and visitor-feedback dialogs.
-- Added a sitemap-wide axe-core WCAG 2.2 AA audit and retained the manual NVDA checks as a separate release gate.
+- Added a sitemap-wide axe-core WCAG 2.2 AA audit, corrected shared theme CSS ordering and contrast rules, and made the audit wait for the versioned theme stylesheet before scanning; manual NVDA checks remain a separate release gate.
+- Added a server-side privacy reminder to AI responses when visitors mention sensitive identity, banking, login or tax-portal information.
+- Corrected the Formspree test record: HTTP 200 confirms endpoint acceptance only. The connected Gmail account did not match the published contact address, so destination inbox receipt remains unverified pending access to the actual notification mailbox.
+- Documented the Cloudflare native rate-limiter's region-scoped approximate behaviour to avoid treating 12 requests per minute as a strict global quota.
 - Owner image compression and Formspree inbox-receipt confirmation remain subject to their respective binary asset and mailbox verification steps.

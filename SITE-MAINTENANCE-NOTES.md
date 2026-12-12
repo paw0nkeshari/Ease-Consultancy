@@ -32,7 +32,7 @@ Last account inspection: 12 December 2026.
 - The account API did not expose an explicit per-Worker user limit or custom CPU/subrequest overrides in the inspected settings. Confirm actual plan quotas, CPU/request limits and billing/usage in the Cloudflare dashboard before changing traffic assumptions.
 - The production `workers.dev` endpoint remains enabled because the website's `ease-ai-config.js` uses it. Worker preview URLs have been disabled.
 - The Worker now enforces JSON content type and a streaming 18,000-byte request-body cap, including requests without `Content-Length`; oversized bodies return HTTP 413. It also applies method/origin checks and message/history/knowledge truncation.
-- The Worker now uses a native Cloudflare Rate Limiting binding at 12 requests per 60 seconds per client IP. Its counters are region-scoped, not a global quota. The in-memory Map is retained only as a local-development fallback. No active DNS zone for `easeconsultancy.in` was returned by the connected Cloudflare account, so zone-level WAF/rate-limit rules were not changed.
+- The Worker uses a native Cloudflare Rate Limiting binding at 12 calls per 60 seconds, keyed by `CF-Connecting-IP`. This is a regional, approximate limit: Cloudflare documents that rate-limit counters are evaluated per Cloudflare location and can exceed the configured threshold. Do not describe it as a strict, globally shared quota or rely on it as the only spend-control. The in-memory Map fallback applies only when the native binding is absent in local development. No active DNS zone for `easeconsultancy.in` was returned by the inspected Cloudflare account, so zone-level WAF/rate-limit rules were not changed.
 - Rotate the Gemini key if exposure is suspected; update it through Cloudflare secret management, never a source file.
 
 ## AI knowledge and search-index maintenance
@@ -63,6 +63,16 @@ Run automated checks and manual keyboard/screen-reader checks. Cover landmarks, 
 5. Verify Worker health, allowed origins, invalid-origin rejection, oversized-request rejection, rate-limit behaviour and secret binding presence without exposing secret values.
 6. Run keyboard, screen-reader and contrast checks.
 7. Deploy only after the release gate passes; smoke-test the live domain and keep the prior release available for rollback.
+
+## 12 December 2026 — verification corrections
+
+- The published Formspree endpoint accepted the authorised synthetic contact test with HTTP 200 and the website showed its success state. This proves endpoint acceptance only.
+- A Gmail search was performed in `pawankeshari1999@gmail.com`, but that account is not the same address as the website's published contact address `contect.easeconsultancy@gmail.com`. The search found no matching test reference in the connected Gmail account or its Spam folder. Because the notification recipient configured inside Formspree was not inspected, destination delivery remains **unverified**, not failed.
+- Do not submit another test until the actual Formspree notification recipient is confirmed. Verify the destination in the Formspree account or connect the correct recipient mailbox, then search for the unique test reference.
+- Cloudflare's current Workers documentation states that native Rate Limiting bindings are evaluated per Cloudflare location and are approximate. The configured 12-per-60-second per-IP threshold is a useful abuse-control layer, not a strict global limit. Confirm the account's CPU limits, monthly usage bundle and Workers spending limit in the dashboard before making traffic or cost assumptions.
+- The Cloudflare account identity was confirmed after reconnection, but a fresh account-resource review was not completed in this session. The previously inspected metadata showed `GEMINI_API_KEY` as a `secret_text` binding; its value was not exposed or copied.
+- The latest committed server-side privacy guard adds an explicit no-sensitive-data reminder to AI responses when a visitor asks about PAN, Aadhaar, bank details, passwords, OTPs or tax-portal credentials.
+- Automated axe-core scans remain a release gate. The new audit now waits for the versioned theme stylesheet to load before measuring contrast. Do not report WCAG conformance until this scan passes and manual keyboard/NVDA checks are recorded.
 
 ## Known verification boundaries
 A repository scan, static code review, or Cloudflare configuration read is not proof of end-to-end email delivery, real-user accessibility, or production runtime limits. Mark these items verified only after the corresponding live test evidence is recorded.
