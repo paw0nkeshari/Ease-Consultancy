@@ -1,9 +1,51 @@
 import process from "node:process";
+import fs from "node:fs";
 
 const BASE = "https://easeconsultancy.in";
 const WORKER = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev";
 const failures = [];
 const degradedChecks = [];
+
+let runFormspreeDeliveryTest = false;
+try {
+  const eventPath = process.env.GITHUB_EVENT_PATH;
+  if (eventPath) {
+    const event = JSON.parse(fs.readFileSync(eventPath, "utf8"));
+    runFormspreeDeliveryTest = String(event.head_commit?.message || "").includes("[run-formspree-test]");
+  }
+} catch (_) {
+  runFormspreeDeliveryTest = false;
+}
+
+if (runFormspreeDeliveryTest) {
+  try {
+    const form = new FormData();
+    form.set("_subject", "[TEST] Ease Consultancy Formspree delivery verification");
+    form.set("_next", "https://easeconsultancy.in/thank-you.html?type=contact");
+    form.set("source_page", "automated-formspree-delivery-test");
+    form.set("form_type", "Authorised production delivery test");
+    form.set("name", "Ease Consultancy QA Test");
+    form.set("email", "test@example.com");
+    form.set("phone", "");
+    form.set("service_interest", "");
+    form.set("message", "This is an authorised automated test of the production Formspree contact endpoint. It is not a customer enquiry and requires no follow-up. Please ignore this message.");
+    form.set("_gotcha", "");
+    const response = await fetch("https://formspree.io/f/mdenravb", {
+      method: "POST",
+      body: form,
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(20000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.ok === false) {
+      failures.push("Formspree production test was rejected with HTTP " + response.status);
+    } else {
+      console.log("PASS Formspree accepted the authorised production test: HTTP " + response.status);
+    }
+  } catch (error) {
+    failures.push("Formspree production test failed: " + (error?.message || String(error)));
+  }
+}
 
 async function fetchText(url, label) {
   const response = await fetch(url, {
