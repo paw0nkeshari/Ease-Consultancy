@@ -56,15 +56,21 @@ async function scan(route, theme, viewport) {
       try {
         hasTargetedNavRule = themeSheet ? Array.from(themeSheet.cssRules).some(rule => rule.cssText.includes('a[href$="about.html"]')) : false;
       } catch {}
+      const primary = document.querySelector(".primary");
+      const formNote = document.querySelector("footer .form-note");
+      const testimonialText = document.querySelector(".testimonial-inner > .section-head > p");
       return {
         bodyClass: document.body.className,
         themeSheetLoaded: Boolean(themeSheet),
         themeSheetUrl: themeSheet?.href || null,
+        themeMuted: getComputedStyle(document.body).getPropertyValue("--theme-muted").trim(),
         hasTargetedNavRule,
         navColor: nav ? getComputedStyle(nav).color : null,
         navBackground: nav ? getComputedStyle(nav).backgroundColor : null,
-        faqColor: faq ? getComputedStyle(faq).color : null,
-        faqBackground: faq ? getComputedStyle(faq).backgroundColor : null,
+        primaryColor: primary ? getComputedStyle(primary).color : null,
+        primaryBackground: primary ? getComputedStyle(primary).backgroundColor : null,
+        formNoteColor: formNote ? getComputedStyle(formNote).color : null,
+        testimonialColor: testimonialText ? getComputedStyle(testimonialText).color : null,
         styleSheets: sheets.filter(url => /ease-ai-assistant|ease-theme-system/.test(url))
       };
     });
@@ -109,8 +115,16 @@ try {
         failures.push(route + " returned HTTP " + (response ? response.status() : "no response"));
         continue;
       }
+      // Wait until the versioned shared theme stylesheet has loaded before
+      // measuring colours. DOMContentLoaded alone does not guarantee a late
+      // stylesheet has finished downloading and applying its CSS rules.
+      await page.waitForFunction(() =>
+        Array.from(document.styleSheets).some(sheet =>
+          sheet.href && sheet.href.includes("ease-theme-system.css")
+        ), null, { timeout: 15000 }
+      );
       await page.addScriptTag({ path: axePath });
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(100);
       report.routes.push(route);
       await page.evaluate(() => {
         document.body.classList.remove("dark", "midnight", "theme-midnight");
