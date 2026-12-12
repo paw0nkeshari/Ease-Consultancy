@@ -401,7 +401,7 @@ function main() {
     if (calculatorHtml.includes('id="ai-fab"') || calculatorHtml.includes('id="ai-panel"') || calculatorHtml.includes("Finance AI Assistant")) {
       FAILURES.push(calculatorFile + " still contains the duplicate legacy Finance AI launcher or panel.");
     }
-    if (!calculatorHtml.includes('src="ease-ai-assistant.js"')) {
+    if (!/src=["']ease-ai-assistant\\.js(?:\\?[^"']*)?["']/.test(calculatorHtml)) {
       FAILURES.push(calculatorFile + " is missing the shared Ease AI Assistant used across the website.");
     }
   }
