@@ -147,6 +147,10 @@ async function checkKeyboardNavigation(route) {
 }
 
 async function scan(route, theme, viewport) {
+  // Let theme-class and viewport-driven style updates settle before Axe reads computed colours.
+  await page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
   if (route === "/services.html") {
     const themeDebug = await page.evaluate(() => {
       const navLinks = Array.from(document.querySelectorAll(".navbar .nav-links > li > a")).slice(0, 8);
@@ -162,7 +166,15 @@ async function scan(route, theme, viewport) {
       const sheetInfo = styleSheets.map((sheet, index) => {
         let ruleCount = null;
         try { ruleCount = sheet.cssRules?.length ?? null; } catch {}
-        return { index, href: sheet.href || "[inline]", ruleCount };
+        const owner = sheet.ownerNode;
+        return {
+          index,
+          href: sheet.href || "[inline]",
+          ruleCount,
+          ownerId: owner?.id || "",
+          ownerTag: owner?.tagName || "",
+          ownerText: owner?.tagName === "STYLE" ? (owner.textContent || "").trim().slice(0, 220) : ""
+        };
       });
       const matchedRules = (element) => {
         if (!element) return [];
@@ -208,7 +220,19 @@ async function scan(route, theme, viewport) {
           color: style.color,
           background: style.backgroundColor,
           muted: style.getPropertyValue("--muted").trim(),
-          themeMuted: style.getPropertyValue("--theme-muted").trim()
+          themeMuted: style.getPropertyValue("--theme-muted").trim(),
+          inlineStyle: element.getAttribute("style") || "",
+          inlineColor: element.style.getPropertyValue("color"),
+          inlineColorPriority: element.style.getPropertyPriority("color"),
+          inlineBackground: element.style.getPropertyValue("background-color"),
+          inlineBackgroundPriority: element.style.getPropertyPriority("background-color"),
+          parent: element.parentElement ? {
+            tag: element.parentElement.tagName,
+            className: element.parentElement.className || "",
+            inlineStyle: element.parentElement.getAttribute("style") || "",
+            color: getComputedStyle(element.parentElement).color,
+            background: getComputedStyle(element.parentElement).backgroundColor
+          } : null
         };
       };
       const bodyStyle = getComputedStyle(document.body);
