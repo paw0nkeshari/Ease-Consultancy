@@ -752,12 +752,12 @@ html body.theme-midnight main :is(h1, h2, h3, h4, h5, h6),
 html body.midnight main :is(h1, h2, h3, h4, h5, h6) {
   color: #F3F4F6 !important;
 }
-html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn),
+html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
 html body.dark footer .ease-bottom-quicklinks a {
   color: #8DB7A0 !important;
 }
-html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn),
-html body.midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn),
+html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
+html body.midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
 html body.theme-midnight footer .ease-bottom-quicklinks a,
 html body.midnight footer .ease-bottom-quicklinks a {
   color: #92B09A !important;
@@ -1136,11 +1136,11 @@ html body .ease-skip-link:focus-visible {
 /* Final WCAG contrast corrections — shared, theme-aware overrides for legacy pages. */
 
 /* Navigation labels use the active theme's readable muted tone. */
-html body:has(.navbar) .navbar .nav-links > li > a {
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.navbar) .navbar .nav-links > li > a {
   color: var(--theme-muted) !important;
   background: transparent !important;
 }
-html body:has(.navbar) .navbar .nav-links > li > a:is(:hover, .active) {
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.navbar) .navbar .nav-links > li > a:is(:hover, .active) {
   color: var(--theme-heading) !important;
   background: var(--theme-surface-soft) !important;
 }
@@ -1634,4 +1634,84 @@ html body.dark #main-content .notice a[href$="capital-gain-certificate.html"],
 html body.midnight #main-content .notice a[href$="capital-gain-certificate.html"],
 html body.theme-midnight #main-content .notice a[href$="capital-gain-certificate.html"] {
   color: #244A34 !important;
+}
+
+/* Final theme contrast safeguards: keep legacy broad link colours off controls. */
+html body.dark:has(.navbar) nav.navbar ul.nav-links > li > a:link,
+html body.dark:has(.navbar) nav.navbar ul.nav-links > li > a:visited {
+  color: #F3F4F6 !important;
+  background: transparent !important;
+}
+html body.dark:has(.navbar) nav.navbar ul.nav-links > li > a.active,
+html body.dark:has(.navbar) nav.navbar ul.nav-links > li > a:hover {
+  color: #FFFFFF !important;
+  background: #263341 !important;
+}
+html body.midnight:has(.navbar) nav.navbar ul.nav-links > li > a:link,
+html body.midnight:has(.navbar) nav.navbar ul.nav-links > li > a:visited,
+html body.theme-midnight:has(.navbar) nav.navbar ul.nav-links > li > a:link,
+html body.theme-midnight:has(.navbar) nav.navbar ul.nav-links > li > a:visited {
+  color: #EDF2E9 !important;
+  background: transparent !important;
+}
+html body.midnight:has(.navbar) nav.navbar ul.nav-links > li > a.active,
+html body.midnight:has(.navbar) nav.navbar ul.nav-links > li > a:hover,
+html body.theme-midnight:has(.navbar) nav.navbar ul.nav-links > li > a.active,
+html body.theme-midnight:has(.navbar) nav.navbar ul.nav-links > li > a:hover {
+  color: #FFFFFF !important;
+  background: #244B39 !important;
+}
+
+/* Service quick links use a pale surface in light mode and dark surfaces in dark modes. */
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a:link,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a:visited {
+  color: #244A34 !important;
+  background: #FFFCF5 !important;
+}
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a:link,
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a:visited {
+  color: #F3F4F6 !important;
+  background: #191F27 !important;
+}
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a:link,
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a:visited,
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a:link,
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a:visited {
+  color: #EDF2E9 !important;
+  background: #18251F !important;
+}
+
+/* Keep text on buttons and navigation cards distinct from ordinary dark-mode links. */
+html body.midnight:has(.primary) main a.primary:link,
+html body.midnight:has(.primary) main a.primary:visited,
+html body.theme-midnight:has(.primary) main a.primary:link,
+html body.theme-midnight:has(.primary) main a.primary:visited {
+  color: #FFFFFF !important;
+}
+html body.midnight:has(.cta-box) .cta-box > a[href^="tel:"]:link,
+html body.midnight:has(.cta-box) .cta-box > a[href^="tel:"]:visited,
+html body.theme-midnight:has(.cta-box) .cta-box > a[href^="tel:"]:link,
+html body.theme-midnight:has(.cta-box) .cta-box > a[href^="tel:"]:visited {
+  color: #24372C !important;
+  background: #FFFFFF !important;
+}
+html body.midnight:has(.legal-contact) .legal-contact > a:link,
+html body.midnight:has(.legal-contact) .legal-contact > a:visited,
+html body.theme-midnight:has(.legal-contact) .legal-contact > a:link,
+html body.theme-midnight:has(.legal-contact) .legal-contact > a:visited {
+  color: #FFFFFF !important;
+  background: #244B39 !important;
+}
+html body.midnight:has(.pager) main .pager > a:link,
+html body.midnight:has(.pager) main .pager > a:visited,
+html body.theme-midnight:has(.pager) main .pager > a:link,
+html body.theme-midnight:has(.pager) main .pager > a:visited {
+  color: #244A34 !important;
+  background: #FFFCF5 !important;
+}
+
+/* The About testimonial introduction is white text on a dark banner. */
+html body:has(.testimonial-inner) section.testimonials .testimonial-inner > .section-head > p,
+html body:has(.testimonial-inner) .testimonials .testimonial-inner > .section-head > p {
+  color: #FFFFFF !important;
 }
