@@ -37,7 +37,7 @@ if (runFormspreeDeliveryTest) {
       signal: AbortSignal.timeout(20000)
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload.ok === false) {
+    if (!response.ok || !(payload.ok === true || payload.success === true)) {
       failures.push("Formspree production test was rejected with HTTP " + response.status);
     } else {
       console.log("PASS Formspree accepted the authorised production test: HTTP " + response.status);
