@@ -48,7 +48,7 @@ html body:not(.dark):not(.theme-midnight):not(.midnight) {
   color: var(--theme-ink) !important;
 }
 
-html body.dark:not(.theme-midnight):not(.midnight) {
+html body.dark {
   color-scheme: dark;
   --theme-page: #0D1117;
   --theme-surface: #191F27;
@@ -1145,32 +1145,32 @@ html body:has(.navbar) .navbar .nav-links > li > a:is(:hover, .active) {
   background: var(--theme-surface-soft) !important;
 }
 
-/* FAQ sections and headings must share one consistent theme surface. */
-html body:has(.ease-faq-section) .ease-faq-section {
+/* FAQ sections and headings use the actual labelled section markup. */
+html body section[aria-labelledby="ease-faq-title"] {
   background: var(--theme-page) !important;
   color: var(--theme-ink) !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head {
+html body section[aria-labelledby="ease-faq-title"] > .ease-faq-head {
   background: transparent !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head .ease-faq-kicker {
+html body section[aria-labelledby="ease-faq-title"] .ease-faq-kicker {
   color: var(--theme-link) !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head h2 {
+html body section[aria-labelledby="ease-faq-title"] #ease-faq-title {
   color: var(--theme-heading) !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head > p {
+html body section[aria-labelledby="ease-faq-title"] .ease-faq-head > p {
   color: var(--theme-muted) !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-item {
+html body section[aria-labelledby="ease-faq-title"] .ease-faq-item {
   background: var(--theme-surface) !important;
   color: var(--theme-ink) !important;
   border-color: var(--theme-border) !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-item :is(h3, h4, strong) {
+html body section[aria-labelledby="ease-faq-title"] .ease-faq-item :is(h3, h4, strong) {
   color: var(--theme-heading) !important;
 }
-html body:has(.ease-faq-section) .ease-faq-section .ease-faq-item :is(p, li) {
+html body section[aria-labelledby="ease-faq-title"] .ease-faq-item :is(p, li) {
   color: var(--theme-muted) !important;
 }
 
@@ -1287,4 +1287,53 @@ html body:has(.legal-contact) .legal-contact > a {
 }
 html body:has(.primary) .primary {
   color: #FFFFFF !important;
+}
+
+
+/* Specific page-local overrides that were found by the WCAG contrast scan. */
+html body .navbar .nav-links > li > a {
+  color: var(--theme-muted) !important;
+}
+html body.dark .navbar .nav-links > li > a {
+  color: #D9E1E8 !important;
+}
+html body.theme-midnight .navbar .nav-links > li > a,
+html body.midnight .navbar .nav-links > li > a {
+  color: #D8E6D9 !important;
+}
+html body .testimonial-inner .section-head > p,
+html body .testimonial-inner .section-head > .kicker {
+  color: #FFFFFF !important;
+}
+html body footer .footer-inner > div:first-child > .form-note,
+html body footer .footer-inner > div:first-child > p.form-note {
+  color: #E6EEE8 !important;
+}
+html body .cta-box > a,
+html body .cta-box > a[href^="tel:"] {
+  background: #FFFFFF !important;
+  color: #24372C !important;
+}
+html body .legal-contact > a,
+html body .legal-contact > a:visited {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+  border-color: var(--theme-primary-bg) !important;
+}
+html body.dark .legal-contact > a,
+html body.dark .legal-contact > a:visited,
+html body.theme-midnight .legal-contact > a,
+html body.theme-midnight .legal-contact > a:visited,
+html body.midnight .legal-contact > a,
+html body.midnight .legal-contact > a:visited {
+  color: #FFFFFF !important;
+}
+html body .primary,
+html body .primary a {
+  color: #FFFFFF !important;
+}
+html body:has(.service-quick-nav) .service-quick-nav > a,
+html body:has(.service-quick-nav) .service-quick-nav > a:visited {
+  color: var(--theme-link) !important;
+  background: var(--theme-page) !important;
 }

@@ -449,6 +449,8 @@ function main() {
   if (!/html body\.theme-midnight[\s\S]*?html body\.midnight/.test(themeCss)) FAILURES.push("Forest midnight theme tokens are missing.");
   if (/html body\.theme-midnight:not\(\.dark\):not\(\.midnight\)/.test(themeCss) || !/html body\.theme-midnight:not\(\.dark\)/.test(themeCss)) FAILURES.push("Midnight theme selectors must support both midnight classes applied together.");
   if (!themeCss.includes("Final WCAG contrast corrections")) FAILURES.push("Final theme contrast corrections are missing.");
+  if (!themeCss.includes('section[aria-labelledby="ease-faq-title"]')) FAILURES.push("Shared theme stylesheet is missing FAQ section contrast rules.");
+  if (!themeCss.includes("Specific page-local overrides that were found by the WCAG contrast scan.")) FAILURES.push("Shared theme stylesheet is missing the final targeted contrast overrides.");
   if (!/\.topbar[\s\S]*?--theme-topbar-bg/.test(themeCss)) FAILURES.push("Theme-aware topbar contrast rules are missing.");
   if (!/button\[type="submit"\][\s\S]*?--theme-primary-fg/.test(themeCss)) FAILURES.push("Theme-aware submit button foreground rules are missing.");
   for (const file of htmlPages.filter(name => !["404.html", "thank-you.html"].includes(name))) {
