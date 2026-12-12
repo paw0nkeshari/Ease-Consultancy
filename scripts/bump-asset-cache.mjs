@@ -7,7 +7,7 @@ const excluded = new Set([".git", "node_modules", "dist", "firebase-release", ".
 const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261212-a11y-v3",
-  "ease-theme-system.css": "20261212-a11y-v7",
+  "ease-theme-system.css": "20261212-a11y-v8",
   "ease-nav-search.js": "nav-search-20261212-a11y-v3",
   "heading-search-index.js": "nav-search-20261212-a11y-v3"
 };
@@ -32,23 +32,42 @@ function walk(directory) {
       return attr + "=" + quote + prefix + filename + "?build=" + versions[filename] + quote;
     });
 
-    // Place the shared theme layer last in <head>, after any page-local styles.
-    // This gives the semantic tokens the final cascade word without invalid body links.
+    // Older pages contain inline <style> elements inside <body>, where they
+    // currently appear after head styles and override the shared theme tokens.
+    // Move those existing blocks (unchanged) into <head>, preserving their order,
+    // then place the shared theme stylesheet last so it wins the intended cascade.
     const themeLinkPattern = /<link\b(?=[^>]*\bhref=["'][./]*ease-theme-system[.]css(?:[?][^"']*)?["'])[^>]*>\s*/gi;
     let removedThemeLinks = 0;
     after = after.replace(themeLinkPattern, () => {
       removedThemeLinks += 1;
       return "";
     });
+
+    const headClose = after.toLowerCase().lastIndexOf("</head>");
+    const bodyOpen = after.toLowerCase().indexOf("<body", headClose);
+    const bodyOpenEnd = bodyOpen >= 0 ? after.indexOf(">", bodyOpen) : -1;
+    const bodyClose = after.toLowerCase().lastIndexOf("</body>");
+    if (headClose < 0 || bodyOpenEnd < 0 || bodyClose < bodyOpenEnd) {
+      throw new Error("Cannot normalise inline styles for " + filePath + ": expected head/body landmarks were not found.");
+    }
+
+    const bodyContent = after.slice(bodyOpenEnd + 1, bodyClose);
+    const bodyStyles = [];
+    const bodyStylePattern = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+    const cleanBodyContent = bodyContent.replace(bodyStylePattern, styleBlock => {
+      bodyStyles.push(styleBlock);
+      return "";
+    });
+
     const relativeThemePath = path.relative(path.dirname(filePath), path.join(root, "ease-theme-system.css")).split(path.sep).join("/") || "ease-theme-system.css";
     const themeLink = '<link rel="stylesheet" href="' + relativeThemePath + '?build=' +
       versions["ease-theme-system.css"] + '">';
-    const closingHeadIndex = after.toLowerCase().lastIndexOf("</head>");
-    if (closingHeadIndex < 0) {
-      throw new Error("Cannot place the shared theme stylesheet last in head: " + filePath + " has no closing </head> tag.");
-    }
-    after = after.slice(0, closingHeadIndex) + themeLink + after.slice(closingHeadIndex);
-    fileReplacements += Math.max(1, removedThemeLinks) + 1;
+
+    const headWithStyles = after.slice(0, headClose) +
+      (bodyStyles.length ? "\n" + bodyStyles.join("\n") + "\n" : "\n") +
+      themeLink + "\n" + after.slice(headClose, bodyOpenEnd + 1);
+    after = headWithStyles + cleanBodyContent + after.slice(bodyClose);
+    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length + 1;
     if (after !== before) {
       fs.writeFileSync(filePath, after);
       changed += 1;

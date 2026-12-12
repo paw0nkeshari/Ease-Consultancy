@@ -1337,3 +1337,74 @@ html body:has(.service-quick-nav) .service-quick-nav > a:visited {
   color: var(--theme-link) !important;
   background: var(--theme-page) !important;
 }
+
+
+/* Final cascade-safe contrast corrections for legacy page-local styles. */
+html body.dark nav.navbar .nav-links > li > a[href],
+html body.dark .navbar ul.nav-links > li > a[href] {
+  color: #EDF3F8 !important;
+}
+html body.theme-midnight nav.navbar .nav-links > li > a[href],
+html body.midnight nav.navbar .nav-links > li > a[href],
+html body.theme-midnight .navbar ul.nav-links > li > a[href],
+html body.midnight .navbar ul.nav-links > li > a[href] {
+  color: #EAF2EA !important;
+}
+
+/* Primary service actions use white text on their existing green surface. */
+html body .primary,
+html body .primary *,
+html body a.primary,
+html body a.primary * {
+  color: #FFFFFF !important;
+}
+
+/* Contact CTA and policy links must keep dark text on white buttons or white
+   text on green buttons, regardless of the selected theme. */
+html body .cta-box > a[href^="tel:"],
+html body .cta-box > a[href^="https:"] {
+  color: #24372C !important;
+  background: #FFFFFF !important;
+}
+html body.dark .legal-contact > a,
+html body.theme-midnight .legal-contact > a,
+html body.midnight .legal-contact > a {
+  color: #FFFFFF !important;
+  background: #244B39 !important;
+  border-color: #244B39 !important;
+}
+html body.dark .legal-contact > a *,
+html body.theme-midnight .legal-contact > a *,
+html body.midnight .legal-contact > a * {
+  color: #FFFFFF !important;
+}
+
+/* A testimonial paragraph sits directly on the dark green banner. */
+html body .testimonial-inner > .section-head > p {
+  color: #FFFFFF !important;
+}
+
+/* Quick navigation in the Services page remains readable across themes. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a:visited {
+  color: #244A34 !important;
+  background: #FFFCF5 !important;
+}
+html body.dark .service-quick-nav > a,
+html body.dark .service-quick-nav > a:visited {
+  color: #F2F6F2 !important;
+  background: #191F27 !important;
+}
+html body.theme-midnight .service-quick-nav > a,
+html body.midnight .service-quick-nav > a,
+html body.theme-midnight .service-quick-nav > a:visited,
+html body.midnight .service-quick-nav > a:visited {
+  color: #EDF2E9 !important;
+  background: #18251F !important;
+}
+
+/* Short footer note uses a light foreground on the consistently dark footer. */
+html body footer .footer-inner > div:first-child > .form-note,
+html body footer .footer-inner > div:first-child > p.form-note {
+  color: #E6EEE8 !important;
+}
