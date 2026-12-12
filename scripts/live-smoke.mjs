@@ -109,7 +109,7 @@ function getLiveKnowledgeRecord(url) {
           text: String(section.text || "").slice(0, 1500)
         }))
       : [],
-    bodyText: String(record.bodyText || "").slice(0, 1800)
+    bodyText: String(record.bodyText || (Array.isArray(record.sections) ? record.sections.map(section => [section.heading, section.text].join(" ")).join(" ") : "")).slice(0, 1800)
   };
 }
 
