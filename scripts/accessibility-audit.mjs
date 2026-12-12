@@ -171,6 +171,11 @@ async function scan(route, theme, viewport) {
           index,
           href: sheet.href || "[inline]",
           ruleCount,
+          disabled: sheet.disabled,
+          media: sheet.media?.mediaText || "",
+          mediaMatches: !sheet.media?.mediaText || window.matchMedia(sheet.media.mediaText).matches,
+          ownerDisabled: owner?.disabled ?? false,
+          ownerMedia: owner?.media || "",
           ownerId: owner?.id || "",
           ownerTag: owner?.tagName || "",
           ownerText: owner?.tagName === "STYLE" ? (owner.textContent || "").trim().slice(0, 220) : ""
