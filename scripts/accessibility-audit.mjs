@@ -149,47 +149,92 @@ async function checkKeyboardNavigation(route) {
 async function scan(route, theme, viewport) {
   if (route === "/services.html") {
     const themeDebug = await page.evaluate(() => {
-      const nav = document.querySelector('.navbar .nav-links a[href$="services.html"]') ||
-        document.querySelector('.nav-links a[href$="about.html"]');
-      const jump = document.querySelector('.service-quick-nav a');
-      const primary = document.querySelector('a.primary, .primary');
-      const themeSheet = Array.from(document.styleSheets).find(sheet => sheet.href && sheet.href.includes("ease-theme-system.css"));
-      const ruleTexts = [];
-      const collect = rules => {
-        for (const rule of Array.from(rules || [])) {
-          if (rule.cssRules) collect(rule.cssRules);
-          else if (rule.selectorText && (/service-quick-nav|nav-links > li > a:visited|a\.primary:visited/.test(rule.selectorText))) {
-            ruleTexts.push(rule.cssText);
+      const navLinks = Array.from(document.querySelectorAll(".navbar .nav-links > li > a")).slice(0, 8);
+      const jump = document.querySelector(".service-quick-nav a");
+      const primary = document.querySelector("a.primary, .primary");
+      const testimonial = document.querySelector(".testimonial-inner > .section-head > p");
+      const legal = document.querySelector(".legal-contact > a");
+      const cta = document.querySelector('.cta-box > a[href^="tel:"]');
+      const styleSheets = Array.from(document.styleSheets);
+      const themeSheet = styleSheets.find(sheet =>
+        sheet.href && sheet.href.includes("ease-theme-system.css")
+      );
+      const sheetInfo = styleSheets.map((sheet, index) => {
+        let ruleCount = null;
+        try { ruleCount = sheet.cssRules?.length ?? null; } catch {}
+        return { index, href: sheet.href || "[inline]", ruleCount };
+      });
+      const matchedRules = (element) => {
+        if (!element) return [];
+        const matches = [];
+        const visit = (rules, sheetHref, sheetIndex, trail = "") => {
+          for (const rule of Array.from(rules || [])) {
+            if (rule.style && rule.selectorText) {
+              const selectors = rule.selectorText.split(",");
+              const matched = selectors.filter(selector => {
+                try { return element.matches(selector.trim()); } catch { return false; }
+              });
+              const color = rule.style.getPropertyValue("color");
+              const background = rule.style.getPropertyValue("background-color") || rule.style.getPropertyValue("background");
+              if (matched.length && (color || background)) {
+                matches.push({
+                  sheet: sheetHref || "[inline]",
+                  sheetIndex,
+                  at: trail,
+                  selector: matched.join(", "),
+                  color: color ? color + (rule.style.getPropertyPriority("color") ? " !" + rule.style.getPropertyPriority("color") : "") : "",
+                  background: background ? background.slice(0, 90) : ""
+                });
+              }
+            }
+            if (rule.cssRules) visit(rule.cssRules, sheetHref, sheetIndex, trail + (rule.conditionText || rule.name || "group") + " / ");
+            if (rule.styleSheet) {
+              try { visit(rule.styleSheet.cssRules, rule.styleSheet.href || sheetHref, sheetIndex, trail + "@import / "); } catch {}
+            }
           }
-        }
+        };
+        styleSheets.forEach((sheet, index) => {
+          try { visit(sheet.cssRules, sheet.href || "[inline]", index); } catch {}
+        });
+        return matches.slice(-30);
       };
-      try { if (themeSheet) collect(themeSheet.cssRules); } catch {}
+      const colorState = (element) => {
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName,
+          selectorHint: element.className?.baseVal || element.className || "",
+          href: element.getAttribute("href") || "",
+          color: style.color,
+          background: style.backgroundColor,
+          muted: style.getPropertyValue("--muted").trim(),
+          themeMuted: style.getPropertyValue("--theme-muted").trim()
+        };
+      };
       const bodyStyle = getComputedStyle(document.body);
-      const navStyle = nav ? getComputedStyle(nav) : null;
-      const jumpStyle = jump ? getComputedStyle(jump) : null;
-      const primaryStyle = primary ? getComputedStyle(primary) : null;
       return {
         bodyClass: document.body.className,
         bodyThemeMuted: bodyStyle.getPropertyValue("--theme-muted").trim(),
+        bodyMuted: bodyStyle.getPropertyValue("--muted").trim(),
         bodyThemeLink: bodyStyle.getPropertyValue("--theme-link").trim(),
         themeSheetUrl: themeSheet?.href || null,
-        navHref: nav?.getAttribute("href") || null,
-        navMatchesDarkSelector: Boolean(nav && nav.matches("html body.dark .navbar .nav-links > li > a")),
-        navIsVisited: Boolean(nav && nav.matches(":visited")),
-        navColor: navStyle?.color || null,
-        navBackground: navStyle?.backgroundColor || null,
-        jumpHref: jump?.getAttribute("href") || null,
-        jumpMatchesDarkSelector: Boolean(jump && jump.matches("html body.dark .service-quick-nav > a")),
-        jumpIsVisited: Boolean(jump && jump.matches(":visited")),
-        jumpColor: jumpStyle?.color || null,
-        jumpBackground: jumpStyle?.backgroundColor || null,
-        primaryColor: primaryStyle?.color || null,
-        primaryBackground: primaryStyle?.backgroundColor || null,
-        themeRules: ruleTexts.slice(-18)
+        themeSheetRuleCount: (() => { try { return themeSheet?.cssRules?.length ?? null; } catch { return "inaccessible"; } })(),
+        sheetInfo,
+        navLinks: navLinks.map(colorState),
+        navMatchedRules: matchedRules(navLinks.find(element => element.getAttribute("href")?.endsWith("services.html")) || navLinks[0]),
+        jump: colorState(jump),
+        jumpMatchedRules: matchedRules(jump),
+        primary: colorState(primary),
+        primaryMatchedRules: matchedRules(primary),
+        testimonial: colorState(testimonial),
+        testimonialMatchedRules: matchedRules(testimonial),
+        legal: colorState(legal),
+        legalMatchedRules: matchedRules(legal),
+        cta: colorState(cta),
+        ctaMatchedRules: matchedRules(cta)
       };
     });
-    console.log("THEME DEBUG", theme, JSON.stringify(themeDebug));
-  }
+    console.log("THEME DEBUG", theme, JSON.stringify(themeDebug));  }
   const result = await page.evaluate(async tags => {
     return await window.axe.run(document, {
       runOnly: { type: "tag", values: tags }
