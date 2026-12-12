@@ -6,6 +6,7 @@
   window.__EASE_NAV_SEARCH_INITIALIZED__ = true;
 
   const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+  const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
     .toLocaleLowerCase("en-IN")
     .normalize("NFD")
@@ -131,18 +132,19 @@
         navResults.appendChild(createStatusOption(statusText(result)));
       } else {
         result.matches.slice(0, 15).forEach((item, indexValue) => {
+          const pageTitleText = pageTitles[item.file] || item.title || item.file;
           const link = document.createElement("a");
           link.className = "ease-nav-search-result";
           link.href = item.href;
           link.id = "ease-nav-search-option-" + indexValue;
           link.setAttribute("role", "option");
           link.setAttribute("aria-selected", "false");
-          link.setAttribute("aria-label", item.heading + " — " + item.title);
+          link.setAttribute("aria-label", item.heading + " — " + pageTitleText);
 
           const heading = document.createElement("strong");
           heading.textContent = item.heading;
           const pageTitle = document.createElement("small");
-          pageTitle.textContent = item.title;
+          pageTitle.textContent = pageTitleText;
           link.append(heading, pageTitle);
           navResults.appendChild(link);
         });
