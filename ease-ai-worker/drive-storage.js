@@ -285,7 +285,23 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !service || !consent) {
       return driveJson({ error: "Please complete your name, valid email, mobile number, service and document-sharing consent." }, 400, cors);
     }
-    const files = form.getAll("documents").filter(value => value && typeof value.arrayBuffer === "function" && typeof value.size === "number" && value.size > 0);
+    const rawDocuments = form.getAll("documents");
+    const fileDiagnostics = rawDocuments.map(value => ({
+      valueType: typeof value,
+      constructor: value && value.constructor ? String(value.constructor.name || "") : "",
+      name: value && typeof value.name === "string" ? safeDriveText(value.name, 120) : "",
+      sizeType: value && typeof value.size,
+      size: value && typeof value.size === "number" ? value.size : null,
+      hasSlice: !!value && typeof value.slice === "function",
+      hasArrayBuffer: !!value && typeof value.arrayBuffer === "function",
+      hasStream: !!value && typeof value.stream === "function"
+    }));
+    // Cloudflare's multipart parser exposes uploaded attachments as File/Blob values.
+    // Do not require arrayBuffer() specifically; validateDocumentFile only needs slice().
+    const files = rawDocuments.filter(value =>
+      value && typeof value.size === "number" && value.size > 0 &&
+      typeof value.slice === "function"
+    );
     if (files.length > MAX_FILES) return driveJson({ error: "Please select no more than 8 files." }, 400, cors);
     const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
     if (files.some(file => file.size > MAX_FILE_BYTES) || totalBytes > MAX_TOTAL_BYTES) {
@@ -340,7 +356,14 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         ok: true,
         reference,
         uploadedFiles: uploadedFiles.length,
-        message: "Your document submission has been saved securely. Keep this reference: " + reference + ". Our team will review your enquiry and contact you."
+        message: "Your document submission has been saved securely. Keep this reference: " + reference + ". Our team will review your enquiry and contact you.",
+        ...(email === "qa-drive-test@easeconsultancy.in" ? {
+          qaDiagnostics: {
+            rawDocumentParts: rawDocuments.length,
+            acceptedDocumentParts: files.length,
+            fileParts: fileDiagnostics
+          }
+        } : {})
       }, 200, cors);
     } catch (error) {
       for (const id of uploadedIds) await deleteDriveFile(accessToken, id);
