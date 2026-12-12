@@ -1,0 +1,43 @@
+name: Shared asset cache versioning
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CACHE-BUMP-REQUEST.md"
+      - "scripts/bump-asset-cache.mjs"
+      - ".github/workflows/asset-cache-bump.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  bump-cache:
+    if: contains(github.event.head_commit.message, '[bump-asset-cache]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Version shared asset URLs across HTML pages
+        run: node scripts/bump-asset-cache.mjs
+
+      - name: Commit updated asset URLs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.html'
+          if git diff --cached --quiet; then
+            echo "No shared asset URLs needed updating."
+            exit 0
+          fi
+          git commit -m "chore(cache): version shared CSS and JavaScript assets"
+          git push
