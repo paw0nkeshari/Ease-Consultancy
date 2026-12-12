@@ -789,7 +789,8 @@ html body:not(.dark):not(.theme-midnight):not(.midnight) :is(
   color: #202A23 !important;
 }
 html body:not(.dark):not(.theme-midnight):not(.midnight) #ease-bottom-quicklinks > a {
-  color: #294737 !important;
+  color: #FFFFFF !important;
+  background: #294737 !important;
 }
 html body:not(.dark):not(.theme-midnight):not(.midnight) .testimonial-heading .section-kicker,
 html body:not(.dark):not(.theme-midnight):not(.midnight) .cta .section-kicker,
@@ -953,4 +954,25 @@ html body button[data-filter="all"] {
   background: #294737 !important;
   border-color: #294737 !important;
   color: #FFFFFF !important;
+}
+
+
+/* Additional contrast for green testimonial cards and service jump links. */
+html body .testimonial p,
+html body .testimonial-heading .section-kicker {
+  color: #FFFFFF !important;
+}
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#professional-services-organized-for-easy-decisions) a[href$="#accounting-bookkeeping"],
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#professional-services-organized-for-easy-decisions) a[href$="#income-tax-services"],
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#professional-services-organized-for-easy-decisions) a[href$="#gst-services"],
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#professional-services-organized-for-easy-decisions) a[href$="#salary-slip-payroll"],
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#professional-services-organized-for-easy-decisions) a[href$="#pan-aadhaar-msme"] {
+  color: #315B45 !important;
+}
+html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#accounting-bookkeeping"],
+html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#income-tax-services"],
+html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#gst-services"],
+html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#salary-slip-payroll"],
+html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#pan-aadhaar-msme"] {
+  color: #F3F4F6 !important;
 }
