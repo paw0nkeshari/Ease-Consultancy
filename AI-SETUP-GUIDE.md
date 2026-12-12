@@ -22,6 +22,10 @@ Do not promise customers unlimited service. If free quota is exhausted, the assi
 
 ## Deployment steps
 
+### Production source and configuration
+
+The version-controlled Worker source is in `ease-ai-worker/index.js`. Production currently uses the Cloudflare Worker named `ease-consultancy-ai`, with `ALLOWED_ORIGINS`, the `GEMINI_API_KEY` secret, and the `RATE_LIMITER` binding managed in the Cloudflare account. Do not upload a version without preserving the existing secret binding. Keep preview URLs disabled and the production `workers.dev` hostname enabled because the website uses it.
+
 ### A. Create a Gemini API key
 
 1. Open Google AI Studio: https://aistudio.google.com/app/apikey
@@ -33,20 +37,9 @@ Do not promise customers unlimited service. If free quota is exhausted, the assi
 
 Requirements: a free Cloudflare account and Node.js/npm installed on your computer.
 
-1. Open a terminal in the `ease-ai-worker` folder.
-2. Run:
-
-   ```bash
-   npx wrangler login
-   npx wrangler secret put GEMINI_API_KEY
-   ```
-
-3. Paste the Gemini API key only into the secure prompt shown by Wrangler.
-4. Deploy:
-
-   ```bash
-   npx wrangler deploy
-   ```
+1. Sign in to the Cloudflare dashboard and open Workers & Pages → `ease-consultancy-ai`.
+2. Confirm the `GEMINI_API_KEY` secret binding exists. If rotating it, add the new value through the dashboard's secret management or Wrangler's secure prompt; never paste it into a source file.
+3. Deploy only from the version-controlled `ease-ai-worker/index.js` and preserve the existing `ALLOWED_ORIGINS`, `RATE_LIMITER`, usage model and observability settings. Verify the secret binding after version upload and before deployment.
 
 5. Wrangler will print a Worker URL, normally similar to:
 
@@ -85,7 +78,9 @@ Until `apiBase` is configured, the assistant runs in knowledge-only fallback mod
 
 - The Gemini key is stored as a Cloudflare Worker secret named `GEMINI_API_KEY`.
 - The browser only receives the Worker URL; it never receives the key.
-- The Worker allows only the configured website origins, limits request size, truncates user input, applies a basic per-isolate request throttle and does not write chat messages to a database.
+- The Worker allows only the configured website origins, validates JSON requests, enforces a streaming 18,000-byte request-body cap (including chunked requests without Content-Length), and truncates user input before forwarding it.
+- Production uses a native Cloudflare Worker Rate Limiting binding: 12 requests per 60 seconds per client IP. Cloudflare's counters are regional, not a globally consistent quota. The in-memory Map is only a local-development fallback.
+- The production `workers.dev` API hostname remains enabled; preview URLs are disabled. Query-string redaction is enabled for observability logs.
 - The site does not persist chat transcripts in localStorage.
 - Do not request or accept PAN, Aadhaar, bank account details, passwords, OTPs, tax portal credentials or confidential documents in chat.
 - Gemini's free tier may use submitted content to improve Google products under Google's terms. The privacy policy on the site discloses this. Do not use the free tier for sensitive or confidential customer information.
