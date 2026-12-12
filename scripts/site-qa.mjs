@@ -414,8 +414,8 @@ function main() {
   if (!searchPages.length) FAILURES.push("No pages expose the shared navigation search input.");
   for (const file of searchPages) {
     const html = htmlMap.get(file) || "";
-    const headingIndexBuild = html.match(/heading-search-index\\.js\\?build=([^"'\\s]+)/)?.[1];
-    const navigationSearchBuild = html.match(/ease-nav-search\\.js\\?build=([^"'\\s]+)/)?.[1];
+    const headingIndexBuild = html.match(/heading-search-index\.js\?build=([^"'\s]+)/)?.[1];
+    const navigationSearchBuild = html.match(/ease-nav-search\.js\?build=([^"'\s]+)/)?.[1];
     if (!headingIndexBuild) {
       FAILURES.push(file + " does not use a versioned heading search index.");
     }
