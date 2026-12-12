@@ -119,7 +119,7 @@ await checkPage("/services.html", [
 ]);
  
 try {
-  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261212-a11y-v11", "shared theme stylesheet");
+  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261212-a11y-v12", "shared theme stylesheet");
   const requiredThemeSelectors = [
     "html body.dark .navbar .nav-links > li > a:visited",
     "html body.dark .service-quick-nav > a:visited",
