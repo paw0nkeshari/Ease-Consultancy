@@ -7,7 +7,7 @@ const excluded = new Set([".git", "node_modules", "dist", "firebase-release", ".
 const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261212-a11y-v3",
-  "ease-theme-system.css": "20261212-a11y-v6",
+  "ease-theme-system.css": "20261212-a11y-v7",
   "ease-nav-search.js": "nav-search-20261212-a11y-v3",
   "heading-search-index.js": "nav-search-20261212-a11y-v3"
 };
@@ -32,9 +32,9 @@ function walk(directory) {
       return attr + "=" + quote + prefix + filename + "?build=" + versions[filename] + quote;
     });
 
-    // Load the shared semantic theme layer after page-local styles so its
-    // accessibility tokens and contrast overrides take final cascade precedence.
-    const themeLinkPattern = /<link\\b(?=[^>]*\\bhref=[\\"'][./]*ease-theme-system[.]css(?:[?][^\\"']*)?[\\"'])[^>]*>\\s*/gi;
+    // Place the shared theme layer last in <head>, after any page-local styles.
+    // This gives the semantic tokens the final cascade word without invalid body links.
+    const themeLinkPattern = /<link\b(?=[^>]*\bhref=["'][./]*ease-theme-system[.]css(?:[?][^"']*)?["'])[^>]*>\s*/gi;
     let removedThemeLinks = 0;
     after = after.replace(themeLinkPattern, () => {
       removedThemeLinks += 1;
@@ -43,11 +43,11 @@ function walk(directory) {
     const relativeThemePath = path.relative(path.dirname(filePath), path.join(root, "ease-theme-system.css")).split(path.sep).join("/") || "ease-theme-system.css";
     const themeLink = '<link rel="stylesheet" href="' + relativeThemePath + '?build=' +
       versions["ease-theme-system.css"] + '">';
-    const closingBodyIndex = after.toLowerCase().lastIndexOf("</body>");
-    if (closingBodyIndex < 0) {
-      throw new Error("Cannot place the shared theme stylesheet after page styles: " + filePath + " has no closing </body> tag.");
+    const closingHeadIndex = after.toLowerCase().lastIndexOf("</head>");
+    if (closingHeadIndex < 0) {
+      throw new Error("Cannot place the shared theme stylesheet last in head: " + filePath + " has no closing </head> tag.");
     }
-    after = after.slice(0, closingBodyIndex) + themeLink + after.slice(closingBodyIndex);
+    after = after.slice(0, closingHeadIndex) + themeLink + after.slice(closingHeadIndex);
     fileReplacements += Math.max(1, removedThemeLinks) + 1;
     if (after !== before) {
       fs.writeFileSync(filePath, after);

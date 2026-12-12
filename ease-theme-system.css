@@ -48,7 +48,7 @@ html body:not(.dark):not(.theme-midnight):not(.midnight) {
   color: var(--theme-ink) !important;
 }
 
-html body.dark {
+html body.dark:not(.theme-midnight):not(.midnight) {
   color-scheme: dark;
   --theme-page: #0D1117;
   --theme-surface: #191F27;
