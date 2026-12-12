@@ -32,7 +32,7 @@
   // Apply last-in-cascade contrast corrections after legacy page styles have loaded.
   const a11yContrastStyle = document.createElement("style");
   a11yContrastStyle.id = "ease-a11y-contrast-overrides";
-  a11yContrastStyle.textContent = \`
+  a11yContrastStyle.textContent = `
     html body.dark nav a:not(.btn):not(.button),
     html body.midnight nav a:not(.btn):not(.button),
     html body.theme-midnight nav a:not(.btn):not(.button) { color:#D7DEE6 !important; }
@@ -212,7 +212,7 @@
     html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#pan-aadhaar-msme"] {
       color:#202A23 !important;
     }
-  \`;
+  `;
   document.head.appendChild(a11yContrastStyle);
   // Each indexed site page receives 52 searchable English/Hinglish/Hindi question forms.
   // With 102 indexed pages the library exposes 5,304 page-specific query patterns. Answers remain source-grounded.
