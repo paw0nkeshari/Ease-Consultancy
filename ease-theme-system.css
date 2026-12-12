@@ -797,3 +797,160 @@ html body:not(.dark):not(.theme-midnight):not(.midnight) .cta-box .section-kicke
 html body:not(.dark):not(.theme-midnight):not(.midnight) .contact-strip .section-kicker {
   color: #FFFFFF !important;
 }
+
+
+/* Targeted WCAG AA corrections for components whose surfaces are intentionally different. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .ease-faq-head > p,
+html body:not(.dark):not(.midnight):not(.theme-midnight) #ease-faq-title,
+html body:not(.dark):not(.midnight):not(.theme-midnight) #faq-title,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .section-head > p {
+  color: #4B5563 !important;
+}
+html body.dark .ease-faq-head > p,
+html body.dark #ease-faq-title,
+html body.dark #faq-title,
+html body.dark .section-head > p {
+  color: #D7DEE6 !important;
+}
+html body.midnight .ease-faq-head > p,
+html body.midnight #ease-faq-title,
+html body.midnight #faq-title,
+html body.midnight .section-head > p {
+  color: #D7DEE6 !important;
+}
+
+/* Homepage, services and founder-page feature panels use light text only on dark midnight surfaces. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) :is(
+  #solutions-built-around-your-financial-needs,
+  #experience-backed-by-a-practical-approach,
+  #professional-services-organized-for-easy-decisions,
+  #tell-us-about-your-experience,
+  #choose-your-preferred-consultation-time,
+  #make-the-discussion-productive
+) {
+  color: #202A23 !important;
+}
+html body.midnight :is(
+  #solutions-built-around-your-financial-needs,
+  #experience-backed-by-a-practical-approach,
+  #professional-services-organized-for-easy-decisions,
+  #tell-us-about-your-experience,
+  #choose-your-preferred-consultation-time,
+  #make-the-discussion-productive
+) {
+  color: #F3F4F6 !important;
+}
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#solutions-built-around-your-financial-needs) .section:nth-child(7) > .section-head > p,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#experience-backed-by-a-practical-approach) .section-head > p,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#professional-services-organized-for-easy-decisions) .section-head > p,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#tell-us-about-your-experience) .section-head > p,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#choose-your-preferred-consultation-time) .section-head > p,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#make-the-discussion-productive) .section-head > p {
+  color: #4B5563 !important;
+}
+html body.midnight:has(#solutions-built-around-your-financial-needs) .section:nth-child(7) > .section-head > p,
+html body.midnight:has(#experience-backed-by-a-practical-approach) .section-head > p,
+html body.midnight:has(#professional-services-organized-for-easy-decisions) .section-head > p,
+html body.midnight:has(#tell-us-about-your-experience) .section-head > p,
+html body.midnight:has(#choose-your-preferred-consultation-time) .section-head > p,
+html body.midnight:has(#make-the-discussion-productive) .section-head > p {
+  color: #D7DEE6 !important;
+}
+
+/* Consultation and career sections: use text colors that match their actual theme surfaces. */
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#tell-us-about-your-experience) .section:nth-child(3) > .kicker,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#tell-us-about-your-experience) .lead,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#choose-your-preferred-consultation-time) .section:nth-child(3) > .kicker,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#choose-your-preferred-consultation-time) .lead,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(#make-the-discussion-productive) .section:nth-child(4) > .kicker {
+  color: #4B5563 !important;
+}
+html body.midnight:has(#tell-us-about-your-experience) .section:nth-child(3) > .kicker,
+html body.midnight:has(#tell-us-about-your-experience) .lead,
+html body.midnight:has(#choose-your-preferred-consultation-time) .section:nth-child(3) > .kicker,
+html body.midnight:has(#choose-your-preferred-consultation-time) .lead,
+html body.midnight:has(#make-the-discussion-productive) .section:nth-child(4) > .kicker {
+  color: #D7DEE6 !important;
+}
+
+/* Quick links are placed on a dark floating surface; keep their text light and their hit area obvious. */
+html body #ease-bottom-quicklinks > a,
+html body #ease-bottom-quicklinks > a[href$="career.html"] {
+  color: #FFFFFF !important;
+  background: #294737 !important;
+}
+
+/* High-contrast navigation links on the dark navigation bar. */
+html body.dark a[href$="about.html"],
+html body.dark a[href$="updates.html"],
+html body.dark a[href$="finance.html"],
+html body.dark a[href$="Owner Profile Page.html"],
+html body.dark a[href$="services.html"],
+html body.dark li > a[href="index.html"] {
+  color: #D7DEE6 !important;
+}
+
+/* Dark green panels and buttons need light foregrounds in dark/midnight themes. */
+html body.dark .primary,
+html body.midnight .primary,
+html body.dark .legal-contact a,
+html body.midnight .legal-contact a,
+html body.dark .contact-direct-whatsapp > span,
+html body.midnight .contact-direct-whatsapp > span,
+html body.dark .testimonial p,
+html body.midnight .testimonial p,
+html body.dark .testimonial-heading .section-kicker,
+html body.midnight .testimonial-heading .section-kicker,
+html body.dark .contact-strip > .btn-primary.btn,
+html body.midnight .contact-strip > .btn-primary.btn {
+  color: #FFFFFF !important;
+}
+html body.dark .trust-item strong,
+html body.midnight .trust-item strong,
+html body.dark .map-head > strong,
+html body.midnight .map-head > strong,
+html body.dark .portrait-badge,
+html body.midnight .portrait-badge,
+html body.dark .detail strong,
+html body.midnight .detail strong {
+  color: #F3F4F6 !important;
+}
+html body.dark .cta-box > a[href^="tel:"],
+html body.midnight .cta-box > a[href^="tel:"] {
+  color: #315B45 !important;
+}
+
+/* Links on pale surfaces in dark theme; links on dark surfaces in midnight theme. */
+html body.dark a[href$="gst-services.html"],
+html body.dark a[href="gst-audit-annual-return.html"],
+html body.dark .pager > a,
+html body.dark .pager > a[href="credit-rating-support.html"] {
+  color: #315B45 !important;
+}
+html body.midnight a[href$="gst-services.html"],
+html body.midnight a[href="gst-audit-annual-return.html"],
+html body.midnight .pager > a,
+html body.midnight .pager > a[href="credit-rating-support.html"],
+html body.midnight a[rel="noopener"],
+html body.dark a[rel="noopener"] {
+  color: #F3F4F6 !important;
+}
+
+/* Light form surfaces use dark text; the dark notice/footer surfaces retain light text. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .form-note,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .form-note > strong,
+html body:not(.dark):not(.midnight):not(.theme-midnight) #careerForm > .form-note,
+html body:not(.dark):not(.midnight):not(.theme-midnight) #bookingForm > .form-note,
+html body:not(.dark):not(.midnight):not(.theme-midnight) main > div:nth-child(4) {
+  color: #4B5563 !important;
+}
+html body.midnight #ease-ai-terms > h2,
+html body.midnight #ease-ai-terms > p,
+html body.midnight .active {
+  color: #F3F4F6 !important;
+}
+html body button[data-filter="all"] {
+  background: #294737 !important;
+  border-color: #294737 !important;
+  color: #FFFFFF !important;
+}
