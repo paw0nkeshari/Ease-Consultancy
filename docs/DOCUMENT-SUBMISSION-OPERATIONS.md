@@ -38,3 +38,22 @@ Do not use real customer identity or financial records for test uploads. Never s
 - IP India trademark filing workflow: https://ipindia.gov.in/application-workflow/trademark-filing-process
 - EPFO OLRE registration checklist: https://epfindia.gov.in/site_docs/PDFs/OLRE_PDFs/OLRE_withDSC.pdf
 - Formspree file upload setup and limits: https://help.formspree.io/articles/building-your-form/file-uploads
+
+
+## Google Drive migration status (2026-12-12)
+
+The secure Drive storage module has been added to the existing Cloudflare Worker and deployed with a dedicated KV token store. The public website has **not** yet been switched: it continues using the existing Formspree document endpoint until owner OAuth is configured and a real sample upload is verified.
+
+Approved storage owner: `contect.easeconsultancy@gmail.com`.
+
+The Drive integration uses the minimum `drive.file` scope and creates private, owner-owned submission folders. Refresh tokens are AES-256-GCM encrypted before storage in the bound KV namespace. Required Worker secrets are `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and `DRIVE_TOKEN_ENCRYPTION_KEY`. The exact redirect URI and Google Cloud configuration are documented in `ease-ai-worker/README.md`.
+
+Do not remove the existing Formspree route or switch the public form until:
+1. Google Drive API is enabled in the OAuth project.
+2. The web OAuth client has the exact callback URI.
+3. All three Worker secrets are present.
+4. The callback verifies `contect.easeconsultancy@gmail.com`.
+5. A harmless sample PDF is successfully stored and verified in the owner's private Drive.
+6. The website's document form handler is updated and end-to-end tested.
+
+The ordinary contact and consultation forms are not part of this migration and remain on Formspree.
