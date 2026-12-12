@@ -1,6 +1,6 @@
-# Owner portrait optimisation
+# Owner page image optimisation
 
-Generated from the original `owner.jpeg`; the original JPEG is retained as the fallback.
+Generated from the original `owner.jpeg` brand graphic; the original JPEG is retained as the fallback.
 
 - Original: 20,01,966 bytes (1024 × 1536 display pixels).
 - owner-480.webp: 62,094 bytes (480px wide).
