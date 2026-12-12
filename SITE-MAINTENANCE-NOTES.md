@@ -25,13 +25,14 @@ Before release, perform one agreed, clearly labelled test submission using a con
 Worker: `ease-consultancy-ai`
 
 Last account inspection: 12 December 2026.
-- Worker is deployed and uses the Standard usage model.
+- Worker is deployed and uses the Standard usage model. Its current source is now version-controlled at `ease-ai-worker/index.js`.
 - `GEMINI_API_KEY` is configured as a `secret_text` binding. Its value is not readable through the inspected account metadata and must never be copied into source control.
 - `ALLOWED_ORIGINS` is a plain-text binding containing the apex and www HTTPS site origins.
-- Account settings showed invocation logs enabled and persisted; traces and global observability were disabled. Review whether logs can contain request content and apply minimisation/retention controls.
-- The account API did not expose an explicit per-Worker user limit in the usage-model response. Confirm actual plan quotas, CPU/request limits and billing/usage in the Cloudflare dashboard before changing traffic assumptions.
-- The Worker architecture inspection showed the deployed worker.dev endpoint and preview capability. Disable public preview/worker.dev access if not required, after validating production routing and deployment workflow.
-- Keep CORS allowlisting, but do not treat it as an abuse-control mechanism. Maintain server-side input validation, request-size limits, method/content-type checks and rate limiting. An isolate-local throttle is not a global quota.
+- Account settings showed invocation logs enabled and persisted; traces and global observability were disabled. Query-string redaction is now enabled. Review whether logs can contain request content and apply minimisation/retention controls.
+- The account API did not expose an explicit per-Worker user limit or custom CPU/subrequest overrides in the inspected settings. Confirm actual plan quotas, CPU/request limits and billing/usage in the Cloudflare dashboard before changing traffic assumptions.
+- The production `workers.dev` endpoint remains enabled because the website's `ease-ai-config.js` uses it. Worker preview URLs have been disabled.
+- The Worker now enforces JSON content type and a streaming 18,000-byte request-body cap, including requests without `Content-Length`; oversized bodies return HTTP 413. It also applies method/origin checks and message/history/knowledge truncation.
+- The in-memory 12-requests-per-minute throttle remains per-isolate and is not a global quota. Stronger account/zone-level edge rate limiting remains a pending hardening item; the connected Cloudflare account did not return a matching active zone for `easeconsultancy.in` during this inspection.
 - Rotate the Gemini key if exposure is suspected; update it through Cloudflare secret management, never a source file.
 
 ## AI knowledge and search-index maintenance
