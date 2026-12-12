@@ -7,7 +7,7 @@
   if (window.__EASE_DOCUMENT_INTAKE__) return;
   window.__EASE_DOCUMENT_INTAKE__ = true;
 
-  const ENDPOINT = "https://formspree.io/f/mdenravb";
+  const ENDPOINT = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/documents/upload";
   const MAX_FILES = 8;
   const MAX_FILE_BYTES = 8 * 1024 * 1024;
   const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
