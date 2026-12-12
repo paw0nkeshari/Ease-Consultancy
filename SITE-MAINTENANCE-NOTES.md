@@ -1,40 +1,58 @@
-# Ease Consultancy website – maintenance notes
+# Ease Consultancy — maintenance and release notes
 
-Last project maintenance pass: 09 November 2026
+Last reviewed: 12 December 2026
 
-## Included in this package
-- 100 HTML pages in the supplied ZIP, including the new `career.html` and `consultation-availability.html` pages.
-- `heading-search-index.js` contains H1, H2 and H3 heading records only. The homepage search matches the `heading` field, not paragraph text.
-- The feedback survey is scheduled approximately five minutes after the first page visit in a browser tab/session. It can be dismissed and is shown once per session.
-- Feedback, career-interest and consultation-request forms use the same Formspree endpoint already used by the site's existing contact form: `https://formspree.io/f/mdenravb`.
-- Consultation requests capture a preferred date/time window in IST. A request is not a confirmed appointment; the team must confirm availability manually.
-- Shared vintage-inspired colour/typography treatment, common navigation links, FAQs and contact shortcuts are applied across the pages.
+## Current architecture
+- Static HTML, CSS and JavaScript website deployed at the site root.
+- Shared navigation, three-theme controller, heading search, contact shortcuts, and enquiry/feedback flows.
+- AI assistant uses Cloudflare Worker `ease-consultancy-ai`; the browser receives the Worker URL, not the Gemini key.
+- AI knowledge assets include `ease-ai-knowledge.js`, `ease-ai-knowledge.json`, and `ease-ai-question-library.csv`. Do not delete or replace these until runtime references and fallback behaviour have been mapped and regression-tested.
+- Homepage search loads `heading-search-index.js` beside the root HTML files.
 
-## Important content notes
-- The Income-tax Act, 2025 came into force on 1 April 2026. Income for FY 2025-26 is still handled for AY 2026-27 under the Income-tax Act, 1961; income from 1 April 2026 onward is under the new Act and Tax Year terminology. Check the official transition FAQs for each case.
-- GSTN advisories dated 1 November 2026 cover registration and related portal workflows. Confirm applicability from the official GST portal before filing.
-- Homepage regulatory headlines are linked to official government/regulator sources. Always read the full notification or circular and verify its current applicability.
-- The project contains 100 HTML pages after adding the two new pages. The uploaded ZIP itself contained 98 HTML pages, not 200. Pages not included in the supplied archive cannot be indexed or updated by this build.
+## Protected behaviour and change controls
+- Preserve the three existing themes and the user's existing Services-page comments.
+- Preserve the agreed 8-second Gemini-to-local-knowledge fallback.
+- Preserve existing Formspree endpoint configuration unless a deliberate migration is approved.
+- Preserve original page filenames, root-level URL paths, internal links, and the existing static-host deployment model.
+- Do not introduce paid services or paid quotas without explicit approval.
 
-## Before publishing
-1. Keep `heading-search-index.js` in the same folder as `index.html` and the other root-level HTML files.
-2. Keep all original filenames and the root-level folder structure unchanged.
-3. Confirm the Formspree account receives a test contact enquiry, career form, consultation request and survey submission.
-4. Supply the actual office working hours if you want fixed hours displayed. The consultation page currently collects preferred time windows without claiming live availability.
-5. Test the survey in a private browser session; wait five minutes or temporarily shorten the timer in `ease-feedback-survey` during local testing.
-6. For each new HTML page, rebuild `heading-search-index.js` so its headings appear in homepage search.
+## Form handling
+The current public-site code references Formspree endpoint `https://formspree.io/f/mdenravb` for contact-related forms, feedback, career-interest and consultation submissions. This is configuration evidence only; it does not prove that Formspree accepted or delivered a message.
 
+Before release, perform one agreed, clearly labelled test submission using a controlled test identity and non-sensitive content. Confirm the successful HTTP response and receipt in the destination inbox/Formspree submissions. Do not submit a real customer's personal or financial information as a test. Record the date, form type, response status and receipt confirmation without recording secrets or unnecessary personal data.
 
-## Release: 09 November 2026 — layout, themes, feedback and regulatory updates
+## Cloudflare Worker security checklist
+Worker: `ease-consultancy-ai`
 
-- Standardised the desktop navigation sizing and introduced a responsive collapse point at 1400px to prevent horizontal overflow at 100% zoom.
-- Kept navigation labels on one line on desktop; the universal heading search remains in the navigation list and appears inside the mobile menu.
-- Added a third persistent theme, Midnight, to the existing Vintage/Light and Dark themes. The theme control cycles Light → Dark → Midnight → Light using the shared `easeTheme` key.
-- Added complete styling for the five-minute feedback survey overlay, form controls, close/dismiss actions and status text.
-- Hardened the CTA banner link styling and supplied a visible fallback label if its anchor is empty.
-- Added `updates.html` with selected Business & Compliance Updates as of 09 November 2026 and links to official RBI, CBIC, GST and Income Tax portals.
-- Added Business Updates to the common navigation across all 101 HTML pages.
-- Rebuilt `heading-search-index.js` with 1,348 H1/H2/H3 heading records across 101 pages.
-- Static QA: 101/101 pages contain the shared search, contact toggle, feedback modal and three-theme controller; zero broken local links; zero duplicate IDs; all inline JavaScript passed Node v22 syntax validation; ZIP integrity verified.
-- Deployment: upload the complete contents of `Ease-Consultancy-main` to the website root, preserving filenames and folder structure. Ensure `heading-search-index.js` is deployed beside the HTML pages. Hard refresh with Ctrl+F5 after deployment.
-- Browser QA note: external browser automation was restricted in the build environment, so responsive behaviour should also be checked once deployed on the target hosting domain and browsers.
+Last account inspection: 12 December 2026.
+- Worker is deployed and uses the Standard usage model.
+- `GEMINI_API_KEY` is configured as a `secret_text` binding. Its value is not readable through the inspected account metadata and must never be copied into source control.
+- `ALLOWED_ORIGINS` is a plain-text binding containing the apex and www HTTPS site origins.
+- Account settings showed invocation logs enabled and persisted; traces and global observability were disabled. Review whether logs can contain request content and apply minimisation/retention controls.
+- The account API did not expose an explicit per-Worker user limit in the usage-model response. Confirm actual plan quotas, CPU/request limits and billing/usage in the Cloudflare dashboard before changing traffic assumptions.
+- The Worker architecture inspection showed the deployed worker.dev endpoint and preview capability. Disable public preview/worker.dev access if not required, after validating production routing and deployment workflow.
+- Keep CORS allowlisting, but do not treat it as an abuse-control mechanism. Maintain server-side input validation, request-size limits, method/content-type checks and rate limiting. An isolate-local throttle is not a global quota.
+- Rotate the Gemini key if exposure is suspected; update it through Cloudflare secret management, never a source file.
+
+## AI knowledge and search-index maintenance
+- Measure transfer size and parse/initialisation cost of the knowledge JS, JSON and question-library CSV before optimisation.
+- Determine which assets are actually loaded at startup and which are redundant. Preserve answer coverage, Hindi/English behaviour, source attribution and the 8-second fallback.
+- Prefer a generated, versioned compact index and lazy-loaded topic chunks over shipping the entire corpus on every page, if the current runtime can be safely adapted.
+- Add automated checks for duplicate records, empty content, broken source URLs, invalid JSON/CSV, and representative question coverage.
+- Rebuild the heading search index whenever pages or searchable headings change; keep it in the same directory as the HTML pages.
+- Optimise the owner image with a responsive modern format (WebP/AVIF) plus a suitable fallback, explicit dimensions, and lazy loading where it is not the LCP image. Keep the original until visual and responsive checks pass.
+
+## Accessibility release gate
+Run automated checks and manual keyboard/screen-reader checks. Cover landmarks, heading order, accessible names, form labels and errors, focus visibility/order, dialog focus management, escape behaviour, contrast in all three themes, zoom/reflow, reduced motion, touch targets, and dynamic status announcements. Test at minimum keyboard-only navigation plus NVDA with Firefox or Chrome; record browser, screen reader, pages, issues and retest status. Target WCAG 2.2 AA; automated scans alone do not establish conformance.
+
+## Release checklist
+1. Review the diff and retain a clean rollback point.
+2. Run HTML/JS syntax, link, duplicate-ID, search-index and AI knowledge QA.
+3. Test all three themes and responsive layouts.
+4. Test contact, feedback, career and consultation forms; production delivery requires the agreed controlled test and inbox receipt.
+5. Verify Worker health, allowed origins, invalid-origin rejection, oversized-request rejection, rate-limit behaviour and secret binding presence without exposing secret values.
+6. Run keyboard, screen-reader and contrast checks.
+7. Deploy only after the release gate passes; smoke-test the live domain and keep the prior release available for rollback.
+
+## Known verification boundaries
+A repository scan, static code review, or Cloudflare configuration read is not proof of end-to-end email delivery, real-user accessibility, or production runtime limits. Mark these items verified only after the corresponding live test evidence is recorded.
