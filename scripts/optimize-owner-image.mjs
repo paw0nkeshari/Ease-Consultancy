@@ -1,3 +1,4 @@
+// One-time production asset optimisation; original JPEG remains the fallback.
 import fs from "node:fs";
 import sharp from "sharp";
 
