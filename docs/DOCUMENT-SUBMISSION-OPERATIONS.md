@@ -46,14 +46,21 @@ The secure Drive storage module has been added to the existing Cloudflare Worker
 
 Approved storage owner: `contect.easeconsultancy@gmail.com`.
 
+Google Cloud setup progress:
+- Project created: `Ease Consultancy Drive Intake` (project ID: `ease-consultancy-drive-intake`).
+- Google Drive API enabled in that project.
+- Google Auth Platform setup is currently blocked at the required human acceptance of the **Google API Services: User Data Policy**. No legal agreement has been accepted by automation.
+- OAuth branding, privacy URL, scopes, test-user registration, web client, and client credentials remain incomplete until that acceptance is completed.
+
 The Drive integration uses the minimum `drive.file` scope and creates private, owner-owned submission folders. Refresh tokens are AES-256-GCM encrypted before storage in the bound KV namespace. Required Worker secrets are `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and `DRIVE_TOKEN_ENCRYPTION_KEY`. The exact redirect URI and Google Cloud configuration are documented in `ease-ai-worker/README.md`.
 
 Do not remove the existing Formspree route or switch the public form until:
-1. Google Drive API is enabled in the OAuth project.
-2. The web OAuth client has the exact callback URI.
-3. All three Worker secrets are present.
-4. The callback verifies `contect.easeconsultancy@gmail.com`.
-5. A harmless sample PDF is successfully stored and verified in the owner's private Drive.
-6. The website's document form handler is updated and end-to-end tested.
+1. Google Auth Platform branding/audience setup is saved after the owner accepts the required Google API Services: User Data Policy.
+2. The OAuth consent settings include the privacy policy URL and only the required `openid`, `email`, and `drive.file` scopes.
+3. The web OAuth client has the exact callback URI.
+4. All three Worker secrets are present.
+5. The callback verifies `contect.easeconsultancy@gmail.com`.
+6. A harmless sample PDF is successfully stored and verified in the owner's private Drive.
+7. The website's document form handler is updated and end-to-end tested.
 
 The ordinary contact and consultation forms are not part of this migration and remain on Formspree.
