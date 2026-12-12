@@ -754,7 +754,101 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
   ]
 }
 </script>
-<link rel="stylesheet" href="ease-theme-system.css?build=20261212-a11y-v7"></head>
+
+<style>
+  /* ================= CONTACT CTA GROUP ================= */
+
+  #ease-contact-cta {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 99999;
+  }
+
+  #ease-contact-cta .ease-contact-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 21px;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.20);
+    transition: all 0.25s ease;
+    overflow: hidden;
+  }
+
+  #ease-contact-cta .ease-contact-btn span {
+    display: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  #ease-contact-cta .ease-contact-btn:hover {
+    width: 155px;
+    border-radius: 28px;
+    transform: translateX(-3px);
+  }
+
+  #ease-contact-cta .ease-contact-btn:hover span {
+    display: inline;
+  }
+
+  /* Individual button colours */
+
+  #ease-contact-cta .ease-call {
+    background: #2563eb;
+  }
+
+  #ease-contact-cta .ease-whatsapp {
+    background: #25D366;
+  }
+
+  #ease-contact-cta .ease-email {
+    background: #7c3aed;
+  }
+
+  #ease-contact-cta .ease-enquiry {
+    background: #f59e0b;
+  }
+
+  /* Mobile */
+
+  @media (max-width: 600px) {
+
+    #ease-contact-cta {
+      right: 14px;
+      bottom: 14px;
+      gap: 8px;
+    }
+
+    #ease-contact-cta .ease-contact-btn {
+      width: 48px;
+      height: 48px;
+      font-size: 19px;
+    }
+
+    #ease-contact-cta .ease-contact-btn:hover {
+      width: 48px;
+      border-radius: 50%;
+      transform: none;
+    }
+
+    #ease-contact-cta .ease-contact-btn span {
+      display: none !important;
+    }
+
+  }
+</style>
+<link rel="stylesheet" href="ease-theme-system.css?build=20261212-a11y-v8">
+</head>
 <body>
 <div class="topbar">
 <span><i class="fa-solid fa-circle-check"></i> Accounting, taxation &amp; business advisory</span>
@@ -913,98 +1007,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 </div>
 </section>
 <!-- ================= CONTACT CTA GROUP ================= -->
-<style>
-  /* ================= CONTACT CTA GROUP ================= */
 
-  #ease-contact-cta {
-    position: fixed;
-    right: 22px;
-    bottom: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 99999;
-  }
-
-  #ease-contact-cta .ease-contact-btn {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 21px;
-    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.20);
-    transition: all 0.25s ease;
-    overflow: hidden;
-  }
-
-  #ease-contact-cta .ease-contact-btn span {
-    display: none;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  #ease-contact-cta .ease-contact-btn:hover {
-    width: 155px;
-    border-radius: 28px;
-    transform: translateX(-3px);
-  }
-
-  #ease-contact-cta .ease-contact-btn:hover span {
-    display: inline;
-  }
-
-  /* Individual button colours */
-
-  #ease-contact-cta .ease-call {
-    background: #2563eb;
-  }
-
-  #ease-contact-cta .ease-whatsapp {
-    background: #25D366;
-  }
-
-  #ease-contact-cta .ease-email {
-    background: #7c3aed;
-  }
-
-  #ease-contact-cta .ease-enquiry {
-    background: #f59e0b;
-  }
-
-  /* Mobile */
-
-  @media (max-width: 600px) {
-
-    #ease-contact-cta {
-      right: 14px;
-      bottom: 14px;
-      gap: 8px;
-    }
-
-    #ease-contact-cta .ease-contact-btn {
-      width: 48px;
-      height: 48px;
-      font-size: 19px;
-    }
-
-    #ease-contact-cta .ease-contact-btn:hover {
-      width: 48px;
-      border-radius: 50%;
-      transform: none;
-    }
-
-    #ease-contact-cta .ease-contact-btn span {
-      display: none !important;
-    }
-
-  }
-</style>
 <!-- ================= END CONTACT CTA GROUP ================= -->
 <div class="ease-vintage-note"><strong>Service information note:</strong> This page provides general guidance, not a substitute for a case-specific review. Statutory rules, forms, thresholds, fees and deadlines can change; confirm the latest position from the relevant official portal before acting. <span></span></div>
 <section aria-labelledby="ease-faq-title">
