@@ -1383,6 +1383,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
  const clear=document.getElementById("clearHeadingSearch");
  if(!input||!results)return;
  const data=window.EASE_HEADING_INDEX||[];
+ const pageTitles=window.EASE_HEADING_TITLES||{};
  const normalize=s=>String(s||"").toLocaleLowerCase("en-IN").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
  const render=()=>{
    const query=input.value.trim();
@@ -1402,7 +1403,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
      const a=document.createElement("a");a.className="heading-result";a.href=item.href; a.setAttribute("role","listitem");
      const copy=document.createElement("span");
      const strong=document.createElement("strong");strong.textContent=item.heading;
-     const small=document.createElement("small");small.textContent=item.title;
+     const small=document.createElement("small");small.textContent=pageTitles[item.file]||item.title||item.file;
      copy.append(strong,small);
      const level=document.createElement("span");level.className="result-level";level.textContent=item.level;
      a.append(copy,level);results.append(a);
