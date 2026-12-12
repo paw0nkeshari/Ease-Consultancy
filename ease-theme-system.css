@@ -976,3 +976,159 @@ html body.midnight:has(#professional-services-organized-for-easy-decisions) a[hr
 html body.midnight:has(#professional-services-organized-for-easy-decisions) a[href$="#pan-aadhaar-msme"] {
   color: #F3F4F6 !important;
 }
+
+
+/* Accessibility release corrections — keep each theme's foreground and surface paired. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links a {
+  color: #273D31 !important;
+}
+html body.dark .navbar .nav-links a {
+  color: #F3F4F6 !important;
+}
+html body.midnight .navbar .nav-links a,
+html body.theme-midnight .navbar .nav-links a {
+  color: #EDF2E9 !important;
+}
+html body .navbar .nav-links a:focus-visible,
+html body a:focus-visible,
+html body button:focus-visible,
+html body input:focus-visible,
+html body select:focus-visible,
+html body textarea:focus-visible,
+html body [tabindex]:focus-visible {
+  outline: 3px solid var(--theme-focus, #876326) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.82) !important;
+}
+
+/* Testimonials intentionally use the site's dark brand surface in every theme. */
+html body .testimonials {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+}
+html body .testimonials :is(h1,h2,h3,p,strong,.section-kicker,.kicker,.quote) {
+  color: #FFFFFF !important;
+}
+html body .testimonials :is(.section-kicker,.kicker,.quote) {
+  color: #F2D88A !important;
+}
+
+/* Theme-aware surfaces for sections whose legacy styles previously stayed fixed. */
+html body section:has(#solutions-built-around-your-financial-needs),
+html body section:has(#professional-services-organized-for-easy-decisions),
+html body section:has(#tell-us-about-your-experience),
+html body section:has(#choose-your-preferred-consultation-time),
+html body section:has(#make-the-discussion-productive),
+html body section:has(#faq-title),
+html body .ease-faq-section {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+}
+html body section:has(#solutions-built-around-your-financial-needs) :is(h1,h2,h3),
+html body section:has(#professional-services-organized-for-easy-decisions) :is(h1,h2,h3),
+html body section:has(#tell-us-about-your-experience) :is(h1,h2,h3),
+html body section:has(#choose-your-preferred-consultation-time) :is(h1,h2,h3),
+html body section:has(#make-the-discussion-productive) :is(h1,h2,h3),
+html body section:has(#faq-title) :is(h1,h2,h3),
+html body .ease-faq-section :is(h1,h2,h3) {
+  color: var(--theme-heading) !important;
+}
+html body section:has(#solutions-built-around-your-financial-needs) :is(p,.lead,.section-head > p),
+html body section:has(#professional-services-organized-for-easy-decisions) :is(p,.lead,.section-head > p),
+html body section:has(#tell-us-about-your-experience) :is(p,.lead,.section-head > p),
+html body section:has(#choose-your-preferred-consultation-time) :is(p,.lead,.section-head > p),
+html body section:has(#make-the-discussion-productive) :is(p,.lead,.section-head > p),
+html body section:has(#faq-title) :is(p,.lead,.section-head > p),
+html body .ease-faq-section .ease-faq-head > p {
+  color: var(--theme-muted) !important;
+}
+html body section:has(#solutions-built-around-your-financial-needs) :is(.kicker,.section-kicker),
+html body section:has(#professional-services-organized-for-easy-decisions) :is(.kicker,.section-kicker),
+html body section:has(#tell-us-about-your-experience) :is(.kicker,.section-kicker),
+html body section:has(#choose-your-preferred-consultation-time) :is(.kicker,.section-kicker),
+html body section:has(#make-the-discussion-productive) :is(.kicker,.section-kicker),
+html body section:has(#faq-title) :is(.kicker,.section-kicker),
+html body .ease-faq-section .ease-faq-kicker {
+  color: var(--theme-link) !important;
+}
+html body:has(#careerForm) #careerForm > .form-note {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-ink) !important;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* Service-page jump links sit on the same adaptive surface as the cards. */
+html body:has(#professional-services-organized-for-easy-decisions) .service-quick-nav {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+}
+html body:has(#professional-services-organized-for-easy-decisions) .service-quick-nav a {
+  color: var(--theme-link) !important;
+}
+
+/* The 15CB/Form 146 page has legacy fixed-light tags and notices; align them to the theme. */
+html body:has(#15cb-certificate) #main-content :is(.tag,.fact,.notice) {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(#15cb-certificate) #main-content .notice a {
+  color: var(--theme-link) !important;
+}
+html body:has(#15cb-certificate) #main-content .side {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+}
+html body:has(#15cb-certificate) #main-content .side :is(h1,h2,h3,p,small,strong,a,span,li) {
+  color: #FFFFFF !important;
+}
+html body:has(#15cb-certificate) #main-content .side .btn {
+  background: var(--theme-primary-bg-2) !important;
+  border-color: var(--theme-primary-bg-2) !important;
+  color: #FFFFFF !important;
+}
+
+/* Dark legal sections and dark footer note copy need matching foregrounds. */
+html body.dark #ease-ai-terms,
+html body.midnight #ease-ai-terms {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+}
+html body.dark #ease-ai-terms :is(h2,p),
+html body.midnight #ease-ai-terms :is(h2,p) {
+  color: var(--theme-ink) !important;
+}
+html body .legal-contact a {
+  color: #FFFFFF !important;
+}
+html body .foot small,
+html body .foot > div > small {
+  color: #D7DED8 !important;
+}
+html body .primary {
+  color: #FFFFFF !important;
+}
+
+/* Keyboard users can reach the main content immediately on every page. */
+html body .ease-skip-link {
+  position: fixed;
+  z-index: 2147483000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(-180%);
+  padding: 12px 16px;
+  border: 2px solid #FFFFFF;
+  border-radius: 10px;
+  background: #173B2B;
+  color: #FFFFFF !important;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px 18px rgba(0,0,0,.28);
+}
+html body .ease-skip-link:focus,
+html body .ease-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #D8B46A !important;
+  outline-offset: 3px !important;
+}

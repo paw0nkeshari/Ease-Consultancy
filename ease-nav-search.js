@@ -5,6 +5,92 @@
   if (window.__EASE_NAV_SEARCH_INITIALIZED__) return;
   window.__EASE_NAV_SEARCH_INITIALIZED__ = true;
 
+  // Accessible landmarks, skip navigation and consistent heading hierarchy.
+  // This preserves the existing visual heading styles while exposing the correct
+  // semantic level to assistive technology.
+  const enhancePageAccessibility = () => {
+    const main = document.querySelector("main, [role=\"main\"]");
+    if (main) {
+      if (!main.id) {
+        main.id = document.getElementById("main-content") ? "ease-primary-main" : "main-content";
+      }
+      if (!document.querySelector(".ease-skip-link")) {
+        const skip = document.createElement("a");
+        skip.className = "ease-skip-link";
+        skip.href = "#" + main.id;
+        skip.textContent = "Skip to main content";
+        document.body.insertBefore(skip, document.body.firstChild);
+      }
+    }
+
+    document.querySelectorAll(".topbar, div.top").forEach((element, index) => {
+      if (!element.hasAttribute("role")) element.setAttribute("role", "region");
+      if (!element.hasAttribute("aria-label")) {
+        element.setAttribute("aria-label", index === 0 ? "Site information" : "Page information");
+      }
+    });
+
+    document.querySelectorAll("nav.navbar").forEach(element => {
+      if (!element.hasAttribute("aria-label") && !element.hasAttribute("aria-labelledby")) {
+        element.setAttribute("aria-label", "Primary navigation");
+      }
+    });
+    document.querySelectorAll("nav.calculator-category-nav, .calculator-category-nav").forEach(element => {
+      if (!element.hasAttribute("role")) element.setAttribute("role", "navigation");
+      if (!element.hasAttribute("aria-label") && !element.hasAttribute("aria-labelledby")) {
+        element.setAttribute("aria-label", "Calculator tools navigation");
+      }
+    });
+    document.querySelectorAll(".breadcrumb").forEach(element => {
+      if (!element.hasAttribute("role")) element.setAttribute("role", "navigation");
+      if (!element.hasAttribute("aria-label") && !element.hasAttribute("aria-labelledby")) {
+        element.setAttribute("aria-label", "Breadcrumb");
+      }
+    });
+    document.querySelectorAll("footer nav").forEach(element => {
+      if (!element.hasAttribute("aria-label") && !element.hasAttribute("aria-labelledby")) {
+        element.setAttribute("aria-label", "Footer navigation");
+      }
+    });
+
+    const quickContact = document.getElementById("ease-contact-cta");
+    if (quickContact) {
+      if (!quickContact.hasAttribute("role")) quickContact.setAttribute("role", "region");
+      if (!quickContact.hasAttribute("aria-label")) quickContact.setAttribute("aria-label", "Quick contact options");
+    }
+
+    const calculatorIntro = document.getElementById("suite");
+    if (calculatorIntro) {
+      const heading = calculatorIntro.querySelector("h1, h2");
+      if (heading) {
+        if (!heading.id) heading.id = "calculator-overview-heading";
+        if (!calculatorIntro.hasAttribute("aria-labelledby")) calculatorIntro.setAttribute("aria-labelledby", heading.id);
+      } else if (!calculatorIntro.hasAttribute("aria-label")) {
+        calculatorIntro.setAttribute("aria-label", "Finance calculator overview");
+      }
+    }
+
+    const assistant = document.getElementById("ease-ai-assistant");
+    if (assistant) {
+      if (!assistant.hasAttribute("role")) assistant.setAttribute("role", "region");
+      if (!assistant.hasAttribute("aria-label")) assistant.setAttribute("aria-label", "Ease AI assistant");
+    }
+
+    let previousLevel = 0;
+    document.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach(heading => {
+      const nativeLevel = Number(heading.tagName.slice(1));
+      let effectiveLevel = nativeLevel;
+      if (previousLevel > 0 && nativeLevel > previousLevel + 1) {
+        effectiveLevel = previousLevel + 1;
+        heading.setAttribute("role", "heading");
+        heading.setAttribute("aria-level", String(effectiveLevel));
+      }
+      previousLevel = effectiveLevel;
+    });
+  };
+
+  enhancePageAccessibility();
+
   const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
