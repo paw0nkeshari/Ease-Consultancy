@@ -20,10 +20,9 @@ try {
 if (runFormspreeDeliveryTest) {
   try {
     const form = new FormData();
-    form.set("_subject", "[TEST] Ease Consultancy Formspree delivery verification");
+    form.set("_subject", "[TEST] Website enquiry – Ease Consultancy");
     form.set("_next", "https://easeconsultancy.in/thank-you.html?type=contact");
     form.set("source_page", "automated-formspree-delivery-test");
-    form.set("form_type", "Authorised production delivery test");
     form.set("name", "Ease Consultancy QA Test");
     form.set("email", "test@example.com");
     form.set("phone", "");
