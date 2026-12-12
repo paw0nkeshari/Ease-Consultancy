@@ -28,3 +28,15 @@ This log tracks public website improvements separately from the deferred AI work
 
 ### Verification
 - GitHub Actions website QA, responsive browser QA, CodeQL, GitHub Pages deployment, and live smoke checks are run after the changes. Results should be recorded from the latest workflow runs before calling the batch fully verified.
+
+
+## 12 December 2026 — Security, AI/search performance and accessibility
+
+- Replaced the generic security policy and refreshed the production maintenance guide.
+- Version-controlled the deployed Cloudflare Worker source in `ease-ai-worker/index.js`.
+- Hardened Worker request parsing with a streaming 18 KB cap and JSON content-type validation; deployed native regional rate limiting at 12 requests per minute per client IP.
+- Preserved the Gemini secret binding, exact allowed origins, Standard usage model and production workers.dev endpoint; disabled preview URLs and enabled query-string redaction.
+- Reduced the AI knowledge JavaScript payload by 25.1% and the heading search index by 22.4%, retaining all records and question mappings.
+- Added keyboard focus management, focus trapping, Escape handling and focus restoration for the AI and visitor-feedback dialogs.
+- Added a sitemap-wide axe-core WCAG 2.2 AA audit and retained the manual NVDA checks as a separate release gate.
+- Owner image compression and Formspree inbox-receipt confirmation remain subject to their respective binary asset and mailbox verification steps.
