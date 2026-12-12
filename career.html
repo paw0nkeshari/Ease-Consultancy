@@ -669,8 +669,8 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 })();
 </script>
 <script id="ease-page-controls">(()=>{const b=document.body,t=document.getElementById("modeToggle"),m=document.getElementById("menuBtn"),n=document.getElementById("navLinks");const apply=x=>{b.classList.toggle("dark",x==="dark");t.innerHTML=b.classList.contains("dark")?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'};apply(localStorage.getItem("easeTheme")||"light");t.addEventListener("click",()=>{const x=b.classList.contains("dark")?"light":"dark";localStorage.setItem("easeTheme",x);apply(x)});window.addEventListener("storage",e=>{if(e.key==="easeTheme")apply(e.newValue||"light")});m.addEventListener("click",()=>{const o=n.classList.toggle("open");m.setAttribute("aria-expanded",String(o));m.innerHTML=o?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>'});})();</script>
-<script src="heading-search-index.js?build=nav-search-20261212-v1"></script>
-<script src="ease-nav-search.js?build=nav-search-20261212-v1"></script>
+<script src="heading-search-index.js?build=nav-search-20261212-v2"></script>
+<script src="ease-nav-search.js?build=nav-search-20261212-v2"></script>
 <script id="ease-global-contact-toggle">
 (()=>{
  const root=document.getElementById("ease-contact-cta");
@@ -744,4 +744,4 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
   }
  });
 })();
-</script><script defer src="ease-form-handler.js"></script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js?build=20261212-v1"></script></body></html>
+</script><script defer src="ease-form-handler.js"></script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js?build=20261212-v2"></script></body></html>
