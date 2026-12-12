@@ -285,20 +285,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !service || !consent) {
       return driveJson({ error: "Please complete your name, valid email, mobile number, service and document-sharing consent." }, 400, cors);
     }
-    const rawDocuments = form.getAll("documents");
-    const fileDiagnostics = rawDocuments.map(value => ({
-      valueType: typeof value,
-      constructor: value && value.constructor ? String(value.constructor.name || "") : "",
-      name: value && typeof value.name === "string" ? safeDriveText(value.name, 120) : "",
-      sizeType: value && typeof value.size,
-      size: value && typeof value.size === "number" ? value.size : null,
-      hasSlice: !!value && typeof value.slice === "function",
-      hasArrayBuffer: !!value && typeof value.arrayBuffer === "function",
-      hasStream: !!value && typeof value.stream === "function"
-    }));
-    // Cloudflare's multipart parser exposes uploaded attachments as File/Blob values.
-    // Do not require arrayBuffer() specifically; validateDocumentFile only needs slice().
-    const files = rawDocuments.filter(value =>
+    const files = form.getAll("documents").filter(value =>
       value && typeof value.size === "number" && value.size > 0 &&
       typeof value.slice === "function"
     );
@@ -356,14 +343,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         ok: true,
         reference,
         uploadedFiles: uploadedFiles.length,
-        message: "Your document submission has been saved securely. Keep this reference: " + reference + ". Our team will review your enquiry and contact you.",
-        ...(email === "qa-drive-test@easeconsultancy.in" ? {
-          qaDiagnostics: {
-            rawDocumentParts: rawDocuments.length,
-            acceptedDocumentParts: files.length,
-            fileParts: fileDiagnostics
-          }
-        } : {})
+        message: "Your document submission has been saved securely. Keep this reference: " + reference + ". Our team will review your enquiry and contact you."
       }, 200, cors);
     } catch (error) {
       for (const id of uploadedIds) await deleteDriveFile(accessToken, id);
