@@ -60,3 +60,13 @@ PRODUCTION VERIFICATION UPDATE — 12 December 2026
 - The authorised Formspree dummy enquiry was accepted with HTTP 200; destination inbox receipt is not yet confirmed.
 - Shared asset cache-busting was committed across 102 HTML pages. A fresh WCAG 2.2 AA re-audit is running against the cache-busted deployment.
 - Manual NVDA/screen-reader verification remains a separate release check.
+
+
+THEME / CACHE-BUST FOLLOW-UP — 12 December 2026
+- Corrected theme-system selector specificity so the graphite dark and forest midnight variables can override the light-theme defaults.
+- Updated the shared theme stylesheet import to ease-theme-system.css?build=20261212-v3.
+- Refreshed the shared CSS, AI assistant, navigation search and heading-index cache keys to their 12 December v2 versions across the HTML pages using the repository cache-bump workflow.
+- Static Website QA passed after the search matcher and cache-version checks were corrected.
+- CodeQL Advanced and live production smoke tests passed on the v2 cache-busted deployment. Live checks confirmed the homepage, updates, owner profile and services routes, WebP assets, compact search index, Worker health, origin/method/content-type/body-size rejection and Gemini factual guardrails.
+- The expanded responsive / WCAG 2.2 AA retest is still running. The previous full axe-core scan reported 259 findings (31 serious contrast, 228 moderate landmark/heading-order); do not treat the retest as passed until its new report is available.
+- Formspree accepted the authorised synthetic test with HTTP 200. Inbox receipt remains unconfirmed. Manual NVDA keyboard/screen-reader verification remains outstanding.
