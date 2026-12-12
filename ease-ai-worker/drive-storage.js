@@ -257,14 +257,9 @@ async function handleDriveCallback(request, env) {
       if (existing) refreshToken = (await decryptDriveToken(env, existing)).refreshToken;
     }
     if (!refreshToken) return htmlResponse("Google authorisation needs one more step", "Google did not issue an offline refresh token. Remove this app from the Google Account third-party connections page and restart the connection.");
-    const folder = await driveApi(tokens.access_token, "/files?fields=id,name,mimeType", {
-      method: "POST",
-      body: { name: "Ease Consultancy - Customer Documents", mimeType: "application/vnd.google-apps.folder" }
-    });
-    if (!folder.id) throw new Error("The Drive folder could not be created.");
     const encrypted = await encryptDriveToken(env, { refreshToken, email: EXPECTED_DRIVE_OWNER, connectedAt: new Date().toISOString() });
     await env.DRIVE_TOKEN_STORE.put("google-token", encrypted);
-    await env.DRIVE_TOKEN_STORE.put("drive-root-folder-id", folder.id);
+    await ensureDriveRoot(env, tokens.access_token);
     return htmlResponse("Google Drive connected", "The private Ease Consultancy customer-document folder has been created in " + EXPECTED_DRIVE_OWNER + ". New customer uploads will be stored there.", true);
   } catch (_) {
     return htmlResponse("Google Drive connection failed", "The server could not complete the Drive setup. Check the OAuth client, Drive API and Worker secrets, then retry.");
