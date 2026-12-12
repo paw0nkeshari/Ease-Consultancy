@@ -1,23 +1,32 @@
-EASE CONSULTANCY WEBSITE UPDATE NOTES
+EASE CONSULTANCY — HEADING SEARCH INDEX NOTES
+Last reviewed: 12 December 2026
 
-1. Universal heading search
-- The home page (index.html) loads heading-search-index.js.
-- Search matches only H1, H2 and H3 heading text. Paragraph/body text is not searched.
-- This ZIP currently contains 98 HTML pages and 1,213 searchable headings.
-- Keep heading-search-index.js in the same folder as index.html when uploading.
+1. Current index
+- `heading-search-index.js` contains 1,335 searchable H1/H2/H3 heading records across 101 pages.
+- Repeated page titles are stored once in `window.EASE_HEADING_TITLES`; heading records are stored in `window.EASE_HEADING_INDEX`.
+- Current file size: 209,456 bytes, down from 269,902 bytes after title deduplication.
+- The index is intentionally heading-only. Paragraph/body text is not searched.
+- Keep the index in the website root beside `index.html`.
 
-2. Adding new pages later
-- The search index is a static file for static hosting. If you add, rename or remove HTML pages, regenerate heading-search-index.js so the new page headings are included.
+2. Runtime files
+- `ease-nav-search.js` uses the heading records and title dictionary for shared navigation search.
+- `privacy-policy.html` and `terms-and-conditions.html` also use the shared title dictionary for their universal heading search.
 - Search results link to the exact root-level HTML filename and heading anchor.
+- Do not restore per-record `title` duplication without a measured reason; it increases the index payload.
 
-3. Shared navigation and contact options
-- All pages use the common navigation, shared easeTheme dark-mode key, and animated Call / WhatsApp / Email / Enquiry shortcuts.
-- Email used: contect.easeconsultancy@gmail.com
+3. Updating the index
+- When adding, renaming or removing pages, regenerate the index from the published HTML headings.
+- Preserve each heading's exact `href`, `file` and `level` fields.
+- Add/update the corresponding entry in `window.EASE_HEADING_TITLES`.
+- Run the Chromium search checks and website QA before publishing.
+
+4. Shared site behaviour
+- All three themes (light, dark and midnight) must remain supported.
+- Public contact shortcuts and service links must remain functional.
+- Email: contect.easeconsultancy@gmail.com
 - Phone / WhatsApp: +91 99354 79764
-- The enquiry shortcut opens contact.html#contactForm.
+- Enquiry shortcut opens `contact.html#contactForm`.
 
-4. FAQs
-- Each HTML page has a Frequently Asked Questions section. Answers are general guidance; confirm case-specific requirements, fees and statutory deadlines before relying on them.
-
-5. Official updates
-- The home page includes a small set of recently checked official updates with direct source links. Always open the official notification for full applicability and details.
+5. Related AI knowledge
+- The separate AI knowledge index contains 102 service/page records and 5,304 question-to-page mappings in English, Hinglish and Hindi.
+- AI knowledge and heading search are separate indexes; do not merge or remove either without updating its runtime and QA checks.
