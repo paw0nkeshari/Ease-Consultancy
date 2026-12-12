@@ -32,14 +32,19 @@ for (const width of widths) {
 
 let html = fs.readFileSync(htmlPath, "utf8");
 const originalImg = '<img alt="Ease Consultancy services and business dashboard overview graphic" src="owner.jpeg"/>';
+const legacyOriginalImg = '<img alt="Pawan Keshari, Founder and Financial Consultant" src="owner.jpeg"/>';
 const srcset = variants.map(item => `${item.filename} ${item.width}w`).join(", ");
-const picture = `<picture><source type="image/webp" srcset="${srcset}" sizes="(max-width: 768px) 80vw, 320px"/><img alt="Pawan Keshari, Founder and Financial Consultant" src="owner.jpeg" width="${displayWidth}" height="${displayHeight}" decoding="async" fetchpriority="high"/></picture>`;
+const picture = `<picture><source type="image/webp" srcset="${srcset}" sizes="(max-width: 768px) 80vw, 320px"/><img alt="Ease Consultancy services and business dashboard overview graphic" src="owner.jpeg" width="${displayWidth}" height="${displayHeight}" decoding="async" fetchpriority="high"/></picture>`;
 if (html.includes(originalImg)) {
   html = html.replace(originalImg, picture);
+} else if (html.includes(legacyOriginalImg)) {
+  html = html.replace(legacyOriginalImg, picture);
 } else if (!html.includes("owner-") || !html.includes("<picture>")) {
   throw new Error("Expected owner portrait markup was not found; refusing to rewrite the page.");
 }
-html = html.replace("</style>", " .portrait-card picture{display:block;width:100%}\n</style>");
+const pictureCss = ".portrait-card picture{display:block;width:100%}";
+if (!html.includes(pictureCss)) html = html.replace("</style>", " " + pictureCss + "\n</style>");
+html = html.replace('alt="Pawan Keshari, Founder and Financial Consultant"', 'alt="Ease Consultancy services and business dashboard overview graphic"');
 fs.writeFileSync(htmlPath, html);
 
 const best = variants.reduce((min, item) => item.bytes < min.bytes ? item : min, variants[0]);
