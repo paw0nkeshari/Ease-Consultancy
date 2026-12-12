@@ -200,8 +200,6 @@
 
   if (homeInput && homeResults && homeMeta && homeClear && homeInput.dataset.easeSearchBound !== "1") {
     homeInput.dataset.easeSearchBound = "1";
-    homeInput.setAttribute("aria-controls", homeResults.id);
-    homeInput.setAttribute("aria-expanded", "false");
 
     const renderHome = () => {
       const query = homeInput.value.trim();
@@ -210,14 +208,14 @@
 
       if (!query) {
         homeMeta.textContent = "Search by heading across all available pages.";
-        homeInput.setAttribute("aria-expanded", "false");
+
         return;
       }
 
       const result = findMatches(query);
       if (result.reason) {
         homeMeta.textContent = statusText(result);
-        homeInput.setAttribute("aria-expanded", "false");
+
         return;
       }
 
@@ -248,7 +246,7 @@
           " heading matches. Add another keyword to narrow your search.";
         homeResults.appendChild(more);
       }
-      homeInput.setAttribute("aria-expanded", String(result.matches.length > 0));
+
     };
 
     homeInput.addEventListener("input", renderHome);
