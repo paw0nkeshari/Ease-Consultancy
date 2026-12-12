@@ -92,3 +92,16 @@ A repository scan, static code review, or Cloudflare configuration read is not p
 - Test subject: `[TEST] Website enquiry – Ease Consultancy`.
 - The test used a synthetic QA identity and contained no customer or financial data.
 - Inbox receipt remains unverified until the destination mailbox is checked; HTTP 200 confirms endpoint acceptance only.
+
+
+## Service document intake and multi-file uploads — 12 December 2026
+
+- Added the shared browser module `ease-document-intake.js` to the homepage and the service pages. It renders a service-specific preparation checklist, official portal links where an official checklist exists, and a multi-file document enquiry form.
+- The homepage hero and Quick Service Finder include a **Quick Submit Documents** link to the intake form.
+- Current front-end limits: maximum 8 files, 8 MB per file and 20 MB combined. Accepted extensions: PDF, JPG/JPEG, PNG, DOC/DOCX, XLS/XLSX and CSV.
+- Submissions use the existing Formspree endpoint. `ease-form-handler.js` submits multipart FormData and waits up to 28 seconds; document-intake success messages are distinct from ordinary contact enquiries.
+- **Account verification still required before claiming live file delivery:** Formspree's documentation says file uploads are available on Personal, Professional and Business plans, and each submission supports up to 10 files (25 MB each; 100 MB request total). Verify the connected account plan, enable file-upload support and submission storage, and configure server-side Workflow file validation to allow only the intended document formats.
+- Run one authorised test with a harmless, non-sensitive sample PDF after the Formspree settings are confirmed. Check the submission and file itself in the Formspree dashboard. Do not use real customer documents for the test.
+- The website's client-side file extension and size checks improve usability but are not a server-side security boundary. Formspree Workflow validation and provider controls must remain enabled.
+- Never put customer uploads, sample identity records or client financial papers in GitHub, the website asset folders or AI knowledge files. The document-intake form does not send files to the AI assistant.
+- Checklist content distinguishes official portal requirements from engagement-specific supporting records. Official sources are linked in the interface; recheck portal instructions before each filing because requirements can change.

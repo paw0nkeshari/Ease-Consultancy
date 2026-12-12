@@ -43,3 +43,12 @@ This log tracks public website improvements separately from the deferred AI work
 - Corrected the Formspree test record: HTTP 200 confirms endpoint acceptance only. The connected Gmail account did not match the published contact address, so destination inbox receipt remains unverified pending access to the actual notification mailbox.
 - Documented the Cloudflare native rate-limiter's region-scoped approximate behaviour to avoid treating 12 requests per minute as a strict global quota.
 - Owner image compression and Formspree inbox-receipt confirmation remain subject to their respective binary asset and mailbox verification steps.
+
+
+## 12 December 2026 — Service document submission feature
+
+- Added a document-preparation and multi-file intake module across the homepage and 91 service pages, plus the Services directory.
+- The feature displays service-specific checklist items and links to official government / regulator portals where a formal published checklist exists. Advisory and professional services without one universal official checklist are labelled accordingly.
+- Added a homepage Quick Submit Documents entry point and the document upload panel on service pages.
+- The interface currently allows up to 8 files, 8 MB per file and 20 MB combined, with PDF, image, Office document and CSV formats.
+- The source code is deployed through the existing Formspree endpoint; real attachment delivery is not yet verified. Confirm the Formspree plan supports file uploads, enable submission storage and server-side file validation, then run one harmless sample-file test.

@@ -8,10 +8,12 @@ const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261212-a11y-v3",
   "ease-theme-system.css": "20261212-a11y-v10",
-  "ease-nav-search.js": "nav-search-20261212-a11y-v3",
+  "ease-nav-search.js": "nav-search-20261212-doc-intake-v1",
+  "ease-document-intake.js": "20261212-doc-intake-v1",
+  "ease-form-handler.js": "20261212-doc-intake-v1",
   "heading-search-index.js": "nav-search-20261212-a11y-v3"
 };
-const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-nav-search[.]js|heading-search-index[.]js)(?:[?][^"']*)?\2`, "g");
+const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-nav-search[.]js|heading-search-index[.]js|ease-document-intake[.]js|ease-form-handler[.]js)(?:[?][^"']*)?\2`, "g");
 let scanned = 0;
 let changed = 0;
 let replacements = 0;

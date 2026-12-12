@@ -126,7 +126,7 @@
       setStatus(status, "Submitting your request securely…", "info");
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 28000);
 
       try {
         const response = await fetch(endpoint, {
@@ -146,7 +146,9 @@
 
         form.reset();
         const formId = form.id;
-        const successMessage = formId === "bookingForm"
+        const successMessage = form.dataset.easeFormType === "document-intake"
+          ? "Your document submission has been received. Our team will review the enquiry and contact you about the next steps."
+          : formId === "bookingForm"
           ? "Your consultation request has been sent. This is not a confirmed appointment; our team will contact you to confirm availability."
           : formId === "careerForm"
             ? "Your expression of interest has been sent. We will contact you if a relevant opportunity is identified."

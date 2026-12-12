@@ -38,3 +38,8 @@ Research conducted in good faith, within this policy, and without causing harm i
 
 ## Maintenance
 Review this policy whenever the hosting architecture, data flows, or vulnerability-reporting contact changes. Review Worker secrets and access permissions at each release and immediately after suspected exposure.
+
+
+## Website document-intake controls
+
+The website document-intake form transmits user-selected files through the configured Formspree endpoint. The interface currently limits submissions to 8 files, 8 MB per file and 20 MB combined, with a document-format allowlist. These browser-side checks are usability controls only and can be bypassed by a custom client. Keep Formspree file-upload support and submission storage enabled only on an eligible account, configure Workflow file validation for accepted formats, monitor storage quota, and review/de-register files under the provider's retention controls. Do not store uploaded customer documents in this repository, public website assets, logs or AI knowledge files. The form is for initial enquiry review, not a customer portal or government filing workflow. Verify the connected Formspree plan and one non-sensitive sample-file submission before treating attachment delivery as production-verified.

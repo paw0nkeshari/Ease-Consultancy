@@ -356,3 +356,31 @@
     });
   }
 })();
+
+
+/* Load the document-intake feature on the homepage and service pages.
+ * The document module creates its form before the shared Formspree handler loads.
+ */
+(() => {
+  "use strict";
+  const raw = location.pathname.split("/").pop() || "index.html";
+  let page = raw;
+  try { page = decodeURIComponent(raw); } catch (_) {}
+  page = page.trim().toLowerCase();
+  const excluded = new Set([
+    "contact.html", "about.html", "career.html", "consultation-availability.html",
+    "privacy-policy.html", "terms-and-conditions.html", "terms-disclaimer.html",
+    "thank-you.html", "updates.html", "404.html", "owner profile page.html"
+  ]);
+  if (excluded.has(page) || window.__EASE_DOCUMENT_INTAKE_LOADER__) return;
+  window.__EASE_DOCUMENT_INTAKE_LOADER__ = true;
+
+  const intake = document.createElement("script");
+  intake.src = "/ease-document-intake.js?build=20261212-doc-intake-v1";
+  intake.onload = () => {
+    const handler = document.createElement("script");
+    handler.src = "/ease-form-handler.js?build=20261212-doc-intake-v1";
+    document.head.appendChild(handler);
+  };
+  document.head.appendChild(intake);
+})();
