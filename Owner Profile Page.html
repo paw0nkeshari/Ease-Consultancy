@@ -547,7 +547,8 @@
       .stat strong { font-size: 24px; }
       .panel { padding: 23px; }
     }
-  </style>
+   .portrait-card picture{display:block;width:100%}
+</style>
 <style>
 /* Ease Consultancy shared navigation, theme, FAQs and contact actions */
 .navbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line,#e5eaf0)}
@@ -1155,7 +1156,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 </div>
 <div class="portrait-wrap">
 <div class="portrait-card">
-<img alt="Pawan Keshari, Founder and Financial Consultant" src="owner.jpeg"/>
+<picture><source type="image/webp" srcset="owner-480.webp 480w, owner-960.webp 960w" sizes="(max-width: 768px) 80vw, 320px"/><img alt="Pawan Keshari, Founder and Financial Consultant" src="owner.jpeg" width="1024" height="1536" decoding="async" fetchpriority="high"/></picture>
 </div>
 <div class="portrait-badge">
 <i class="fa-solid fa-shield-halved"></i>
