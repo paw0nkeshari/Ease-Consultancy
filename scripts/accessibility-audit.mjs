@@ -46,6 +46,30 @@ page.setDefaultNavigationTimeout(30000);
 page.setDefaultTimeout(10000);
 
 async function scan(route, theme, viewport) {
+  if (route === "/about.html") {
+    const themeDebug = await page.evaluate(() => {
+      const nav = document.querySelector('.nav-links a[href$="about.html"]') || document.querySelector('a[href$="about.html"]');
+      const faq = document.querySelector('.ease-faq-head > p');
+      const sheets = Array.from(document.styleSheets).map(sheet => sheet.href).filter(Boolean);
+      const themeSheet = Array.from(document.styleSheets).find(sheet => sheet.href && sheet.href.includes("ease-theme-system.css"));
+      let hasTargetedNavRule = false;
+      try {
+        hasTargetedNavRule = themeSheet ? Array.from(themeSheet.cssRules).some(rule => rule.cssText.includes('a[href$="about.html"]')) : false;
+      } catch {}
+      return {
+        bodyClass: document.body.className,
+        themeSheetLoaded: Boolean(themeSheet),
+        themeSheetUrl: themeSheet?.href || null,
+        hasTargetedNavRule,
+        navColor: nav ? getComputedStyle(nav).color : null,
+        navBackground: nav ? getComputedStyle(nav).backgroundColor : null,
+        faqColor: faq ? getComputedStyle(faq).color : null,
+        faqBackground: faq ? getComputedStyle(faq).backgroundColor : null,
+        styleSheets: sheets.filter(url => /ease-ai-assistant|ease-theme-system/.test(url))
+      };
+    });
+    console.log("THEME DEBUG", theme, JSON.stringify(themeDebug));
+  }
   const result = await page.evaluate(async tags => {
     return await window.axe.run(document, {
       runOnly: { type: "tag", values: tags }
