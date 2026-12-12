@@ -111,7 +111,12 @@
       }
 
       const endpoint = form.getAttribute("action");
-      if (!endpoint || !/^https:\/\/formspree\.io\/f\//i.test(endpoint)) {
+      const isDocumentIntake = form.dataset.easeFormType === "document-intake";
+      const expectedDriveEndpoint = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/documents/upload";
+      const validEndpoint = isDocumentIntake
+        ? endpoint === expectedDriveEndpoint
+        : !!endpoint && /^https:\/\/formspree\.io\/f\//i.test(endpoint);
+      if (!validEndpoint) {
         setStatus(status, "The form is not configured correctly. Please contact us by phone or WhatsApp.", "error");
         return;
       }
@@ -126,7 +131,7 @@
       setStatus(status, "Submitting your request securely…", "info");
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 28000);
+      const timeoutId = window.setTimeout(() => controller.abort(), isDocumentIntake ? 90000 : 28000);
 
       try {
         const response = await fetch(endpoint, {
@@ -140,14 +145,18 @@
         if (!response.ok) {
           const serverMessage = Array.isArray(result.errors) && result.errors.length
             ? result.errors.map(item => item.message).filter(Boolean).slice(0, 2).join(" ")
-            : "";
+            : String(result.error || "");
           throw new Error(serverMessage || "The form provider did not confirm receipt.");
+        }
+        if (isDocumentIntake && result.ok !== true) {
+          throw new Error(String(result.error || "The private document store did not confirm that your submission was saved."));
         }
 
         form.reset();
         const formId = form.id;
-        const successMessage = form.dataset.easeFormType === "document-intake"
-          ? "Your document submission has been received. Our team will review the enquiry and contact you about the next steps."
+        const uploadedCount = Number(result.uploadedFiles || 0);
+        const successMessage = isDocumentIntake
+          ? "Your document submission has been saved to our private document storage. Reference: " + String(result.reference || "confirmed") + ". " + (uploadedCount ? uploadedCount + " file(s) uploaded. " : "No files were attached. ") + "Our team will review your enquiry and contact you."
           : formId === "bookingForm"
           ? "Your consultation request has been sent. This is not a confirmed appointment; our team will contact you to confirm availability."
           : formId === "careerForm"
@@ -156,8 +165,8 @@
         setStatus(status, successMessage, "success");
       } catch (error) {
         const message = error && error.name === "AbortError"
-          ? "We could not confirm the submission within 20 seconds. Your details are still in the form; please try again or contact us by phone or WhatsApp."
-          : "We could not confirm receipt of your request. Your details are still in the form; please try again or use another contact method.";
+          ? "We could not confirm the submission before the upload time limit. Your details and selected files are still in the form; please try again or contact us by phone or WhatsApp."
+          : "We could not confirm receipt of your request. Your details and selected files are still in the form; please try again or use another contact method.";
         setStatus(status, message, "error");
       } finally {
         window.clearTimeout(timeoutId);
