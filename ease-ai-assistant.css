@@ -88,3 +88,16 @@ body.theme-midnight #ease-ai-quicklinks,body.midnight #ease-ai-quicklinks{backgr
 .ease-ai-message-text .ease-ai-answer-list li { padding-left: 3px; margin: 0 0 6px; }
 .ease-ai-message-text .ease-ai-answer-note { margin: 9px 0; padding: 9px 11px; border-left: 3px solid var(--gold,#a8792d); background: rgba(168,121,45,.08); border-radius: 0 7px 7px 0; line-height: 1.6; }
 .ease-ai-message-text a { overflow-wrap: anywhere; }
+
+
+/* Avoid overlap between the floating AI launcher and legacy four-button contact stacks. */
+@media (min-width: 601px) {
+  html body:has(#ease-contact-cta > .ease-contact-btn) #ease-ai-root {
+    bottom: 280px !important;
+  }
+}
+@media (max-width: 600px) {
+  html body:has(#ease-contact-cta > .ease-contact-btn) #ease-ai-root {
+    bottom: 242px !important;
+  }
+}
