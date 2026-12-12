@@ -22,6 +22,7 @@ jobs:
         run: |
           node --check ease-form-handler.js
           node --check ease-ai-config.js
+          node --check ease-ai-worker/index.js
           node --check ease-ai-assistant.js
           node --check ease-ai-knowledge.js
           node --check heading-search-index.js
