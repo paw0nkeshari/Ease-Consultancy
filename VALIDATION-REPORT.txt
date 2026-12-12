@@ -52,3 +52,11 @@ FORM DELIVERY TEST — AUTHORISED ONE-TIME PRODUCTION CHECK
 - Message explicitly states that this is an automated delivery test and requires no follow-up.
 - No customer or financial information is included.
 - A successful Formspree HTTP response confirms endpoint acceptance only; inbox receipt must be independently confirmed.
+
+
+PRODUCTION VERIFICATION UPDATE — 12 December 2026
+- Live production smoke checks passed for website routes, Worker health, CORS rejection, unsupported methods, non-JSON rejection, chunked oversized-body rejection, AI factual guardrails, optimized WebP assets, and the compact search index.
+- Owner WebP variants and the 101-title / 1,335-heading search index were fetched successfully in production.
+- The authorised Formspree dummy enquiry was accepted with HTTP 200; destination inbox receipt is not yet confirmed.
+- Shared asset cache-busting was committed across 102 HTML pages. A fresh WCAG 2.2 AA re-audit is running against the cache-busted deployment.
+- Manual NVDA/screen-reader verification remains a separate release check.
