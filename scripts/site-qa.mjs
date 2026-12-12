@@ -445,7 +445,7 @@ function main() {
   ]) {
     if (!themeCss.includes(token)) FAILURES.push("Global theme stylesheet is missing token: " + token);
   }
-  if (!/html body\.dark\s*\{/.test(themeCss)) FAILURES.push("Graphite dark theme tokens are missing.");
+  if (!/html body\.dark:not\(\.theme-midnight\):not\(\.midnight\)\s*\{/.test(themeCss)) FAILURES.push("Graphite dark theme tokens are missing.");
   if (!/html body\.theme-midnight[\s\S]*?html body\.midnight/.test(themeCss)) FAILURES.push("Forest midnight theme tokens are missing.");
   if (!/\.topbar[\s\S]*?--theme-topbar-bg/.test(themeCss)) FAILURES.push("Theme-aware topbar contrast rules are missing.");
   if (!/button\[type="submit"\][\s\S]*?--theme-primary-fg/.test(themeCss)) FAILURES.push("Theme-aware submit button foreground rules are missing.");
