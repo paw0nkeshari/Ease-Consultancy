@@ -7,6 +7,7 @@ const failures = [];
 const degradedChecks = [];
 
 let runFormspreeDeliveryTest = false;
+// Authorized one-time synthetic Formspree delivery verification requested on 2026-12-12.
 try {
   const eventPath = process.env.GITHUB_EVENT_PATH;
   if (eventPath) {
