@@ -1,4 +1,4 @@
-// Idempotently cache-bust the shared website assets across every HTML page.
+// Idempotently cache-bust shared assets and keep the theme stylesheet after legacy inline page styles.
 import fs from "node:fs";
 import path from "node:path";
 
