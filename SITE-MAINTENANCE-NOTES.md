@@ -32,7 +32,7 @@ Last account inspection: 12 December 2026.
 - The account API did not expose an explicit per-Worker user limit or custom CPU/subrequest overrides in the inspected settings. Confirm actual plan quotas, CPU/request limits and billing/usage in the Cloudflare dashboard before changing traffic assumptions.
 - The production `workers.dev` endpoint remains enabled because the website's `ease-ai-config.js` uses it. Worker preview URLs have been disabled.
 - The Worker now enforces JSON content type and a streaming 18,000-byte request-body cap, including requests without `Content-Length`; oversized bodies return HTTP 413. It also applies method/origin checks and message/history/knowledge truncation.
-- The in-memory 12-requests-per-minute throttle remains per-isolate and is not a global quota. Stronger account/zone-level edge rate limiting remains a pending hardening item; the connected Cloudflare account did not return a matching active zone for `easeconsultancy.in` during this inspection.
+- The Worker now uses a native Cloudflare Rate Limiting binding at 12 requests per 60 seconds per client IP. Its counters are region-scoped, not a global quota. The in-memory Map is retained only as a local-development fallback. No active DNS zone for `easeconsultancy.in` was returned by the connected Cloudflare account, so zone-level WAF/rate-limit rules were not changed.
 - Rotate the Gemini key if exposure is suspected; update it through Cloudflare secret management, never a source file.
 
 ## AI knowledge and search-index maintenance
