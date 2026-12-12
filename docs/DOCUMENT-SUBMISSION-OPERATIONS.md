@@ -42,25 +42,38 @@ Do not use real customer identity or financial records for test uploads. Never s
 
 ## Google Drive migration status (2026-12-12)
 
-The secure Drive storage module has been added to the existing Cloudflare Worker and deployed with a dedicated KV token store. The public website has **not** yet been switched: it continues using the existing Formspree document endpoint until owner OAuth is configured and a real sample upload is verified.
+The secure Google Drive storage module is deployed in the existing Cloudflare Worker. The public website's document-upload form still uses Formspree; the customer-facing route is intentionally unchanged until the end-to-end Drive upload smoke test passes and the website handler/privacy policy are migrated.
 
 Approved storage owner: `contect.easeconsultancy@gmail.com`.
 
-Google Cloud setup progress:
-- Project created: `Ease Consultancy Drive Intake` (project ID: `ease-consultancy-drive-intake`).
-- Google Drive API enabled in that project.
-- Google Auth Platform setup is currently blocked at the required human acceptance of the **Google API Services: User Data Policy**. No legal agreement has been accepted by automation.
-- OAuth branding, privacy URL, scopes, test-user registration, web client, and client credentials remain incomplete until that acceptance is completed.
+Google Cloud configuration:
+- Project: `ease-consultancy-drive-intake` (Ease Consultancy Drive Intake).
+- Google Drive API enabled.
+- OAuth audience: External; publishing status: In production.
+- Branding: app name `Ease Consultancy Document Intake`, support/developer email `contect.easeconsultancy@gmail.com`, homepage `https://easeconsultancy.in`, privacy policy `https://easeconsultancy.in/privacy-policy.html`.
+- OAuth scopes: `openid`, `email` / `userinfo.email`, and the limited `drive.file` scope only.
+- Web OAuth client callback: `https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/drive/oauth/callback`.
+- Google consent was completed by the storage owner, and the Worker callback saved the encrypted refresh token for the verified owner account.
+- The root folder `Ease Consultancy - Customer Documents` exists in the owner's My Drive and Google Drive reports it as **Private to you**.
+- Google currently shows the Worker domain in the consent window while the friendly branding awaits Google's verification display status. The storage owner reviewed and approved the exact account and limited scopes; no broad Drive permission was requested.
 
-The Drive integration uses the minimum `drive.file` scope and creates private, owner-owned submission folders. Refresh tokens are AES-256-GCM encrypted before storage in the bound KV namespace. Required Worker secrets are `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and `DRIVE_TOKEN_ENCRYPTION_KEY`. The exact redirect URI and Google Cloud configuration are documented in `ease-ai-worker/README.md`.
+Cloudflare production configuration:
+- Secrets: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `DRIVE_TOKEN_ENCRYPTION_KEY` are configured alongside the existing `GEMINI_API_KEY`.
+- KV binding: `DRIVE_TOKEN_STORE` uses the dedicated `EASE_DRIVE_OAUTH_TOKENS` namespace.
+- The refresh token is encrypted with AES-256-GCM before being stored in KV.
+- Submission folders and files are created privately under the approved owner's Drive.
 
-Do not remove the existing Formspree route or switch the public form until:
-1. Google Auth Platform branding/audience setup is saved after the owner accepts the required Google API Services: User Data Policy.
-2. The OAuth consent settings include the privacy policy URL and only the required `openid`, `email`, and `drive.file` scopes.
-3. The web OAuth client has the exact callback URI.
-4. All three Worker secrets are present.
-5. The callback verifies `contect.easeconsultancy@gmail.com`.
-6. A harmless sample PDF is successfully stored and verified in the owner's private Drive.
-7. The website's document form handler is updated and end-to-end tested.
+One-time upload verification:
+- `scripts/live-smoke.mjs` supports a controlled synthetic PDF upload test only when a push commit message contains `[run-drive-upload-test]`.
+- The test uses dummy QA contact details and a generated PDF labelled as synthetic; it does not submit through the public customer form.
+- After a successful test, verify the returned reference and private Drive folder/file in the owner's Drive. The test creates a QA submission folder and manifest; remove them after review if desired.
+- Never test with real customer identity or financial records. File-signature checks are basic type validation and are not malware scanning.
+
+Do not switch the public document form from Formspree until:
+1. The one-time synthetic PDF test returns HTTP 200 with `ok: true` and one uploaded file.
+2. The corresponding submission folder and PDF are visible in the owner's private Drive.
+3. `ease-document-intake.js` and `ease-form-handler.js` are updated so document-intake submissions use the Drive endpoint while ordinary contact, consultation and feedback forms remain on Formspree.
+4. `privacy-policy.html` accurately explains private Drive storage, ownership, handling and retention before public activation.
+5. End-to-end browser validation confirms customer document submissions no longer reach Formspree and ordinary forms still do.
 
 The ordinary contact and consultation forms are not part of this migration and remain on Formspree.
