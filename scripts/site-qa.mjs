@@ -393,7 +393,7 @@ function main() {
   for (const calculatorFile of ["finance.html", "Finance and Loan.html.html"]) {
     const calculatorHtml = htmlMap.get(calculatorFile) || "";
     if (!calculatorHtml.includes('id="calculator-three-theme-20261211"')) FAILURES.push(calculatorFile + " is missing the calculator three-theme visual system.");
-    if (!calculatorHtml.includes("ease-theme-system.css?build=20261211-calculator-v1")) FAILURES.push(calculatorFile + " is missing the shared theme token stylesheet.");
+    if (!/href=["'][./]*ease-theme-system\.css\?build=[^"']+["']/i.test(calculatorHtml)) FAILURES.push(calculatorFile + " is missing the versioned shared theme token stylesheet.");
     if (!calculatorHtml.includes('id="ease-final-theme-controller"')) FAILURES.push(calculatorFile + " is missing the three-theme controller.");
     for (const selector of [".panel", ".sidebar", ".card", ".result", ".btn", "table th", ".schedule"]) {
       if (!calculatorHtml.includes(selector)) FAILURES.push(calculatorFile + " is missing expected calculator surface selector: " + selector);
@@ -447,6 +447,8 @@ function main() {
   }
   if (!/html body\.dark:not\(\.theme-midnight\):not\(\.midnight\)\s*\{/.test(themeCss)) FAILURES.push("Graphite dark theme tokens are missing.");
   if (!/html body\.theme-midnight[\s\S]*?html body\.midnight/.test(themeCss)) FAILURES.push("Forest midnight theme tokens are missing.");
+  if (/html body\\.theme-midnight:not\\(\\.dark\\):not\\(\\.midnight\\)/.test(themeCss) || !/html body\\.theme-midnight:not\\(\\.dark\\)/.test(themeCss)) FAILURES.push("Midnight theme selectors must support both midnight classes applied together.");
+  if (!themeCss.includes("Final WCAG contrast corrections")) FAILURES.push("Final theme contrast corrections are missing.");
   if (!/\.topbar[\s\S]*?--theme-topbar-bg/.test(themeCss)) FAILURES.push("Theme-aware topbar contrast rules are missing.");
   if (!/button\[type="submit"\][\s\S]*?--theme-primary-fg/.test(themeCss)) FAILURES.push("Theme-aware submit button foreground rules are missing.");
   for (const file of htmlPages.filter(name => !["404.html", "thank-you.html"].includes(name))) {

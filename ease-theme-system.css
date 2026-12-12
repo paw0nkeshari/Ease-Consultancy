@@ -94,8 +94,8 @@ html body.dark:not(.theme-midnight):not(.midnight) {
   color: var(--theme-ink) !important;
 }
 
-html body.theme-midnight:not(.dark):not(.midnight),
-html body.midnight:not(.dark):not(.theme-midnight) {
+html body.theme-midnight:not(.dark),
+html body.midnight:not(.dark) {
   color-scheme: dark;
   --theme-page: #101916;
   --theme-surface: #18251F;
@@ -1131,4 +1131,160 @@ html body .ease-skip-link:focus-visible {
   transform: translateY(0);
   outline: 3px solid #D8B46A !important;
   outline-offset: 3px !important;
+}
+
+/* Final WCAG contrast corrections — shared, theme-aware overrides for legacy pages. */
+
+/* Navigation labels use the active theme's readable muted tone. */
+html body:has(.navbar) .navbar .nav-links > li > a {
+  color: var(--theme-muted) !important;
+  background: transparent !important;
+}
+html body:has(.navbar) .navbar .nav-links > li > a:is(:hover, .active) {
+  color: var(--theme-heading) !important;
+  background: var(--theme-surface-soft) !important;
+}
+
+/* FAQ sections and headings must share one consistent theme surface. */
+html body:has(.ease-faq-section) .ease-faq-section {
+  background: var(--theme-page) !important;
+  color: var(--theme-ink) !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head {
+  background: transparent !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head .ease-faq-kicker {
+  color: var(--theme-link) !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head h2 {
+  color: var(--theme-heading) !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-head > p {
+  color: var(--theme-muted) !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-item {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-item :is(h3, h4, strong) {
+  color: var(--theme-heading) !important;
+}
+html body:has(.ease-faq-section) .ease-faq-section .ease-faq-item :is(p, li) {
+  color: var(--theme-muted) !important;
+}
+
+/* Owner profile section headings follow the same theme tokens as the page. */
+html body:has(#experience-backed-by-a-practical-approach) main #profile {
+  background: var(--theme-page) !important;
+  color: var(--theme-ink) !important;
+}
+html body:has(#experience-backed-by-a-practical-approach) main #profile .section-head .section-kicker {
+  color: var(--theme-link) !important;
+}
+html body:has(#experience-backed-by-a-practical-approach) main #profile .section-head h2 {
+  color: var(--theme-heading) !important;
+}
+html body:has(#experience-backed-by-a-practical-approach) main #profile .section-head > p {
+  color: var(--theme-muted) !important;
+}
+
+/* Service jump links remain readable against their own theme-aware surface. */
+html body:has(.service-quick-nav) .service-quick-nav {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(.service-quick-nav) .service-quick-nav a {
+  background: var(--theme-page) !important;
+  color: var(--theme-link) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(.service-quick-nav) .service-quick-nav a.active {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* Legacy service-page tags, facts and notices use paired theme colours. */
+html body:has(#15cb-certificate) #main-content :is(.tag, .fact, .facts, .notice),
+html body:has(.service-quick-nav) main :is(.tag, .fact, .facts, .notice) {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-muted) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(#15cb-certificate) #main-content :is(.tag, .fact, .facts, .notice) strong,
+html body:has(.service-quick-nav) main :is(.tag, .fact, .facts, .notice) strong {
+  color: var(--theme-heading) !important;
+}
+html body:has(#15cb-certificate) #main-content .notice a,
+html body:has(.service-quick-nav) main .notice a {
+  color: var(--theme-link) !important;
+}
+html body:has(#15cb-certificate) #main-content .side .btn,
+html body:has(#15cb-certificate) #main-content a.btn,
+html body:has(.service-quick-nav) main .side .btn,
+html body:has(.service-quick-nav) main a.btn {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+  border-color: var(--theme-primary-bg) !important;
+}
+html body:has(.pager) main .pager > a {
+  background: var(--theme-surface) !important;
+  color: var(--theme-link) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(.pager) main .pager > a:hover {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
+
+/* The About testimonials heading is on a dark banner; cards are light/dark surfaces. */
+html body:has(.testimonial-inner) .testimonial-inner > .section-head > .kicker,
+html body:has(.testimonial-inner) .testimonial-inner > .section-head > p {
+  color: #FFFFFF !important;
+}
+html body:has(.testimonial-inner) .testimonial-inner .testimonial {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(.testimonial-inner) .testimonial-inner .testimonial > p {
+  color: var(--theme-muted) !important;
+}
+html body:has(.testimonial-inner) .testimonial-inner .testimonial > strong {
+  color: var(--theme-heading) !important;
+}
+
+/* Footer copy is displayed on a dark footer background. */
+html body footer .form-note,
+html body footer .footer-copy,
+html body footer small {
+  color: #D7DED8 !important;
+}
+
+/* Contact, legal and call-to-action buttons have contrast-safe foregrounds. */
+html body:has(.cta-box) .cta-box > a {
+  background: #FFFFFF !important;
+  color: #24372C !important;
+}
+html body:has(.contact-direct-whatsapp) .contact-direct-whatsapp {
+  background: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+  border-color: var(--theme-border) !important;
+}
+html body:has(.contact-direct-whatsapp) .contact-direct-whatsapp > * {
+  color: var(--theme-heading) !important;
+}
+html body:has(#contactForm) #contactForm button.submit {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+  border-color: var(--theme-primary-bg) !important;
+}
+html body:has(.legal-contact) .legal-contact > a {
+  background: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+  border-color: var(--theme-primary-bg) !important;
+}
+html body:has(.primary) .primary {
+  color: #FFFFFF !important;
 }
