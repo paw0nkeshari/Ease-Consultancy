@@ -835,8 +835,8 @@ function freqDays(f){return f==='weekly'?7:f==='biweekly'?14:30.4375}
 function freqName(f){return f==='weekly'?'Weekly':f==='biweekly'?'Bi-weekly':'Monthly'}
 function ratePerPeriod(rate,f){return rate/100/freqPeriods(f)}
 function emi(principal,rate,periods,f){const r=ratePerPeriod(rate,f); if(periods<=0)return 0; return r===0?principal/periods:principal*r*Math.pow(1+r,periods)/(Math.pow(1+r,periods)-1)}
-function field(id,label,type='number',value='',extra=''){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${value}" ${extra}></div>`}
-function select(id,label,options){return `<div class="field"><label>${label}</label><select id="${id}">${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`}
+function field(id,label,type='number',value='',extra=''){return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${value}" ${extra}></div>`}
+function select(id,label,options){return `<div class="field"><label for="${id}">${label}</label><select id="${id}">${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`}
 function result(label,value,cls=''){return `<div class="result ${cls}"><span>${label}</span><strong>${value}</strong></div>`}
 function renderPreEMIForm(){
  state.freq='weekly'; state.interest='reducing';
