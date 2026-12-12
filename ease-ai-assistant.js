@@ -234,7 +234,7 @@
       headings: normalize((page.headings || []).join(" ")),
       summary: normalize((page.summary || []).join(" ")),
       sections: normalize((page.sections || []).map(section => [section.heading, section.text].join(" ")).join(" ")),
-      bodyText: normalize(page.bodyText || ""),
+      bodyText: normalize(page.bodyText || (page.sections || []).map(section => [section.heading, section.text].join(" ")).join(" ")),
       questionText: normalize(questionPatterns.join(" ")),
       normalizedQuestionPatterns,
       questionPatternTerms
