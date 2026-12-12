@@ -60,6 +60,25 @@ async function fetchText(url, label) {
   return { response, body: await response.text() };
 }
 
+async function checkAsset(path, expectedType) {
+  try {
+    const response = await fetch(BASE + path, {
+      redirect: "follow",
+      headers: { "cache-control": "no-cache, no-store, max-age=0", pragma: "no-cache" },
+      signal: AbortSignal.timeout(20000)
+    });
+    const contentType = response.headers.get("content-type") || "";
+    const bytes = await response.arrayBuffer();
+    if (!response.ok || !contentType.includes(expectedType) || bytes.byteLength < 1000) {
+      failures.push(path + ": expected " + expectedType + " asset, received HTTP " + response.status + " " + contentType + " (" + bytes.byteLength + " bytes)");
+    } else {
+      console.log("PASS optimised image asset", path, response.status, contentType, bytes.byteLength + " bytes");
+    }
+  } catch (error) {
+    failures.push(path + ": " + (error?.message || String(error)));
+  }
+}
+
 async function checkPage(path, checks) {
   try {
     const { response, body } = await fetchText(BASE + path, path);
@@ -97,6 +116,27 @@ await checkPage("/services.html", [
   ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
+
+await checkAsset("/owner-480.webp", "image/webp");
+await checkAsset("/owner-960.webp", "image/webp");
+
+try {
+  const { body: headingIndexScript } = await fetchText(BASE + "/heading-search-index.js", "heading search index");
+  const indexMatch = headingIndexScript.match(/window\.EASE_HEADING_TITLES\s*=\s*(\{[\s\S]*?\});\s*window\.EASE_HEADING_INDEX\s*=\s*(\[[\s\S]*?\]);/);
+  if (!indexMatch) {
+    failures.push("Published heading search index is missing the compact title dictionary or record array.");
+  } else {
+    const titleMap = JSON.parse(indexMatch[1]);
+    const headingRecords = JSON.parse(indexMatch[2]);
+    if (Object.keys(titleMap).length !== 101 || headingRecords.length !== 1335) {
+      failures.push("Published heading index counts changed unexpectedly: " + Object.keys(titleMap).length + " titles / " + headingRecords.length + " headings.");
+    } else {
+      console.log("PASS compact heading search index", Object.keys(titleMap).length + " page titles / " + headingRecords.length + " headings");
+    }
+  }
+} catch (error) {
+  failures.push("Published heading search index check failed: " + (error?.message || String(error)));
+}
 
 // Load the same service knowledge index that the live website assistant uses.
 const liveAiKnowledgeByUrl = new Map();
