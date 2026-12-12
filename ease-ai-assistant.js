@@ -11,8 +11,8 @@
   const root = document.createElement("div");
   root.id = "ease-ai-root";
   root.innerHTML = `
-    <button id="ease-ai-launcher" type="button" aria-label="Open Ease AI Assistant" title="Ask Ease AI"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
-    <section id="ease-ai-panel" role="dialog" aria-label="Ease AI Assistant" aria-modal="false">
+    <button id="ease-ai-launcher" type="button" aria-label="Open Ease AI Assistant" aria-controls="ease-ai-panel" aria-expanded="false" aria-haspopup="dialog" title="Ask Ease AI"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
+    <section id="ease-ai-panel" role="dialog" aria-label="Ease AI Assistant" aria-modal="false" aria-hidden="true" inert>
       <header id="ease-ai-header"><span aria-hidden="true">✦</span><div class="ease-ai-brand"><strong>Ease AI Assistant</strong><small>Accounting • Tax • Advisory | Hindi & English</small></div><button id="ease-ai-close" aria-label="Close assistant" type="button">×</button></header>
       <div id="ease-ai-toolbar"><select id="ease-ai-language" aria-label="Chat language"><option value="both">Auto language</option><option value="en">English</option><option value="hi">हिन्दी</option></select><button id="ease-ai-updates" type="button">Latest updates</button></div>
       <div id="ease-ai-messages" aria-live="polite"></div>
@@ -148,11 +148,11 @@
     bubble.appendChild(badge);
   };
   const open = () => {
-    panel.classList.add("is-open"); $("ease-ai-launcher").setAttribute("aria-expanded", "true"); input.focus();
+    panel.classList.add("is-open"); panel.inert = false; panel.setAttribute("aria-hidden", "false"); $("ease-ai-launcher").setAttribute("aria-expanded", "true"); input.focus();
     if (!messages.childElementCount) say("Namaste! Welcome to Ease Consultancy. I can help you explore services, website information, document preparation and the consultation process. How may I help?");
   };
   $("ease-ai-launcher").addEventListener("click", open);
-  $("ease-ai-close").addEventListener("click", () => { panel.classList.remove("is-open"); $("ease-ai-launcher").setAttribute("aria-expanded", "false"); });
+  $("ease-ai-close").addEventListener("click", () => { panel.classList.remove("is-open"); panel.inert = true; panel.setAttribute("aria-hidden", "true"); const launcher = $("ease-ai-launcher"); launcher.setAttribute("aria-expanded", "false"); launcher.focus(); });
   $("ease-ai-language").addEventListener("change", e => { language = e.target.value; });
 
   const STOP = new Set(["what","which","where","when","how","does","do","is","are","the","a","an","and","or","for","to","of","in","on","my","me","please","tell","about","can","you","i","need","want","with","from","your","our","ease","consultancy","service","services","मुझे","क्या","कैसे","कहाँ","कब","है","हैं","का","की","के","को","में","पर","और","बताओ","बताइए","करना","चाहिए","मेरे","लिए","कृपया","aap","apka","apki","apko","aapko","hai","hain","hoga","hogi","honge","karna","karo","kaise","kyun","kab","kaha","kya","mera","mere","meri","ko","se","ka","ki","ke","mein","me","par","aur","batao","bataiye","chahiye","mujhe","hum","hamari","theek","achha","kindly","could","would","should","know","get","give","make","doing","done","use","used","using"]);
@@ -669,4 +669,68 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && panel.classList.contains("is-open")) $("ease-ai-close").click();
   });
+
+  // Keep the delayed visitor-feedback dialog usable without a mouse.
+  const feedbackModal = document.getElementById("ease-feedback-modal");
+  if (feedbackModal) {
+    let feedbackWasOpen = false;
+    let feedbackReturnFocus = null;
+    feedbackModal.setAttribute("tabindex", "-1");
+    feedbackModal.setAttribute("aria-hidden", "true");
+    feedbackModal.setAttribute("aria-modal", "false");
+    feedbackModal.inert = true;
+
+    const feedbackFocusables = () => [...feedbackModal.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(element => element.getClientRects().length && !element.closest("[inert]"));
+
+    const syncFeedbackDialog = () => {
+      const isOpen = feedbackModal.classList.contains("is-open");
+      feedbackModal.inert = !isOpen;
+      feedbackModal.setAttribute("aria-hidden", String(!isOpen));
+      feedbackModal.setAttribute("aria-modal", String(isOpen));
+
+      if (isOpen && !feedbackWasOpen) {
+        feedbackReturnFocus = document.activeElement;
+        const closeButton = document.getElementById("ease-feedback-close");
+        const first = closeButton || feedbackFocusables()[0] || feedbackModal;
+        window.requestAnimationFrame(() => first.focus());
+      } else if (!isOpen && feedbackWasOpen) {
+        if (feedbackReturnFocus && feedbackReturnFocus.isConnected && typeof feedbackReturnFocus.focus === "function") {
+          feedbackReturnFocus.focus();
+        }
+        feedbackReturnFocus = null;
+      }
+      feedbackWasOpen = isOpen;
+    };
+
+    feedbackModal.addEventListener("keydown", event => {
+      if (!feedbackModal.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        document.getElementById("ease-feedback-close")?.click();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = feedbackFocusables();
+      if (!items.length) {
+        event.preventDefault();
+        feedbackModal.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !feedbackModal.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !feedbackModal.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    const feedbackObserver = new MutationObserver(syncFeedbackDialog);
+    feedbackObserver.observe(feedbackModal, { attributes: true, attributeFilter: ["class"] });
+    syncFeedbackDialog();
+  }
 })();
