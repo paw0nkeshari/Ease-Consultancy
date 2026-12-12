@@ -162,6 +162,61 @@ try {
   if (health.ok !== true) throw new Error("health endpoint did not return ok=true");
   console.log("PASS AI Worker health", response.status, JSON.stringify(health));
 
+  const deniedOrigin = await fetch(WORKER + "/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "https://untrusted.example" },
+    body: JSON.stringify({ message: "blocked origin test" }),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (deniedOrigin.status !== 403) {
+    failures.push("AI Worker origin guard expected HTTP 403, received " + deniedOrigin.status);
+  } else {
+    console.log("PASS AI Worker rejects an unapproved Origin with HTTP 403");
+  }
+
+  const wrongMethod = await fetch(WORKER + "/api/chat", {
+    method: "GET",
+    headers: { origin: BASE },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (wrongMethod.status !== 405) {
+    failures.push("AI Worker method guard expected HTTP 405, received " + wrongMethod.status);
+  } else {
+    console.log("PASS AI Worker rejects an unsupported API method with HTTP 405");
+  }
+
+  const wrongContentType = await fetch(WORKER + "/api/chat", {
+    method: "POST",
+    headers: { "content-type": "text/plain", origin: BASE },
+    body: "{}",
+    signal: AbortSignal.timeout(10000)
+  });
+  if (wrongContentType.status !== 415) {
+    failures.push("AI Worker content-type guard expected HTTP 415, received " + wrongContentType.status);
+  } else {
+    console.log("PASS AI Worker rejects non-JSON requests with HTTP 415");
+  }
+
+  const oversizedPayload = JSON.stringify({ message: "x".repeat(19000) });
+  const chunkedBody = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(oversizedPayload));
+      controller.close();
+    }
+  });
+  const oversizedResponse = await fetch(WORKER + "/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: BASE },
+    body: chunkedBody,
+    duplex: "half",
+    signal: AbortSignal.timeout(10000)
+  });
+  if (oversizedResponse.status !== 413) {
+    failures.push("AI Worker streaming size guard expected HTTP 413 for a chunked request without Content-Length, received " + oversizedResponse.status);
+  } else {
+    console.log("PASS AI Worker blocks an oversized chunked request without Content-Length with HTTP 413");
+  }
+
   const chatResponse = await fetch(WORKER + "/api/chat", {
     method: "POST",
     headers: {
