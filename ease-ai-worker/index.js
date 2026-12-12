@@ -1,3 +1,4 @@
+import { handleDriveOAuthRoute, handleDriveDocumentUpload } from "./drive-storage.js";
 const MODEL = "gemini-3.5-flash-lite";
 const buckets = new Map();
 
@@ -283,10 +284,18 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "Ease AI Assistant", model: MODEL }, 200, cors);
     }
+    if (url.pathname.startsWith("/api/drive/") && request.method === "GET") {
+      if (!(await rateLimit(request, env))) return json({ error: "Too many requests. Please wait a minute and try again." }, 429, cors);
+      const response = await handleDriveOAuthRoute(request, env);
+      if (response) return response;
+    }
     if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed." }, 403);
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
     if (!(await rateLimit(request, env))) return json({ error: "Too many requests. Please wait a minute and try again." }, 429, cors);
     try {
+      if (url.pathname === "/api/documents/upload") {
+        return await handleDriveDocumentUpload(request, env, cors);
+      }
       const body = await readBody(request);
       const language = ["hi", "en", "both"].includes(body.language) ? body.language : "both";
       if (url.pathname === "/api/chat") {
