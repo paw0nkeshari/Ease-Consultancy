@@ -1,0 +1,372 @@
+const EXPECTED_DRIVE_OWNER = "contect.easeconsultancy@gmail.com";
+const DRIVE_REDIRECT_URI = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/drive/oauth/callback";
+const DRIVE_SCOPE = "openid email https://www.googleapis.com/auth/drive.file";
+const MAX_FILES = 8;
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+
+function driveJson(data, status = 200, cors = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors }
+  });
+}
+
+function base64UrlEncode(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlDecode(value) {
+  const normalized = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+async function tokenEncryptionKey(env) {
+  const raw = base64UrlDecode(env.DRIVE_TOKEN_ENCRYPTION_KEY || "");
+  if (raw.byteLength !== 32) throw new Error("Drive token encryption is not configured.");
+  return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+async function encryptDriveToken(env, value) {
+  const key = await tokenEncryptionKey(env);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = new TextEncoder().encode(JSON.stringify(value));
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+  const combined = new Uint8Array(iv.byteLength + encrypted.byteLength);
+  combined.set(iv, 0);
+  combined.set(new Uint8Array(encrypted), iv.byteLength);
+  return base64UrlEncode(combined);
+}
+
+async function decryptDriveToken(env, value) {
+  const key = await tokenEncryptionKey(env);
+  const combined = base64UrlDecode(value);
+  if (combined.byteLength < 29) throw new Error("Stored Drive authorisation is invalid.");
+  const iv = combined.slice(0, 12);
+  const ciphertext = combined.slice(12);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function safeDriveText(value, maxLength) {
+  return String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength);
+}
+
+function htmlResponse(title, message, success = false) {
+  const safeTitle = title.replace(/[&<>"]/g, "");
+  const safeMessage = message.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
+  const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><body style="font:16px/1.6 system-ui,sans-serif;max-width:620px;margin:12vh auto;padding:24px;color:#18251e"><h1>${safeTitle}</h1><p>${safeMessage}</p><p><a href="https://drive.google.com/drive/u/0/my-drive">Open Google Drive</a></p></body></html>`;
+  return new Response(body, {
+    status: success ? 200 : 400,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    }
+  });
+}
+
+async function googleTokenRequest(fields) {
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+    body: new URLSearchParams(fields)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    throw new Error("Google authorisation failed. Check the OAuth client configuration and try again.");
+  }
+  return data;
+}
+
+async function driveAccessToken(env) {
+  if (!env.DRIVE_TOKEN_STORE || !env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
+    throw new Error("Google Drive connection is not configured yet.");
+  }
+  const encrypted = await env.DRIVE_TOKEN_STORE.get("google-token");
+  if (!encrypted) throw new Error("Google Drive has not been connected by the document-storage owner.");
+  const stored = await decryptDriveToken(env, encrypted);
+  if (stored.email !== EXPECTED_DRIVE_OWNER || !stored.refreshToken) {
+    throw new Error("The configured Google Drive owner does not match the approved storage account.");
+  }
+  const token = await googleTokenRequest({
+    client_id: env.GOOGLE_OAUTH_CLIENT_ID,
+    client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+    refresh_token: stored.refreshToken,
+    grant_type: "refresh_token"
+  });
+  return token.access_token;
+}
+
+async function driveApi(accessToken, path, options = {}) {
+  const response = await fetch("https://www.googleapis.com/drive/v3" + path, {
+    method: options.method || "GET",
+    headers: {
+      "Authorization": "Bearer " + accessToken,
+      ...(options.body ? { "Content-Type": "application/json" } : {})
+    },
+    ...(options.body ? { body: JSON.stringify(options.body) } : {})
+  });
+  const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error("Google Drive could not complete the document operation.");
+    error.status = 502;
+    throw error;
+  }
+  return data;
+}
+
+async function ensureDriveRoot(env, accessToken) {
+  let id = await env.DRIVE_TOKEN_STORE.get("drive-root-folder-id");
+  if (id) return id;
+  const folder = await driveApi(accessToken, "/files?fields=id,name,mimeType", {
+    method: "POST",
+    body: { name: "Ease Consultancy - Customer Documents", mimeType: "application/vnd.google-apps.folder" }
+  });
+  if (!folder.id) throw new Error("Google Drive did not create the private storage folder.");
+  await env.DRIVE_TOKEN_STORE.put("drive-root-folder-id", folder.id);
+  return folder.id;
+}
+
+function safeExtension(name) {
+  return (String(name || "").split(".").pop() || "").toLowerCase();
+}
+
+async function validateDocumentFile(file) {
+  const ext = safeExtension(file.name);
+  const allowed = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv"]);
+  if (!allowed.has(ext)) throw new Error("Unsupported document type: " + safeDriveText(file.name, 80));
+  if (file.size <= 0 || file.size > MAX_FILE_BYTES) throw new Error("Each document must be between 1 byte and 8 MB.");
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const starts = (...bytes) => bytes.every((byte, index) => head[index] === byte);
+  const isZip = starts(0x50, 0x4b, 0x03, 0x04) || starts(0x50, 0x4b, 0x05, 0x06) || starts(0x50, 0x4b, 0x07, 0x08);
+  const isOle = starts(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
+  const isPdf = new TextDecoder().decode(head.slice(0, 5)) === "%PDF-";
+  const isJpeg = starts(0xff, 0xd8, 0xff);
+  const isPng = starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  let mime = "";
+  if (ext === "pdf" && isPdf) mime = "application/pdf";
+  else if ((ext === "jpg" || ext === "jpeg") && isJpeg) mime = "image/jpeg";
+  else if (ext === "png" && isPng) mime = "image/png";
+  else if (ext === "doc" && isOle) mime = "application/msword";
+  else if (ext === "xls" && isOle) mime = "application/vnd.ms-excel";
+  else if (ext === "docx" && isZip) mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  else if (ext === "xlsx" && isZip) mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  else if (ext === "csv") {
+    const sample = new Uint8Array(await file.slice(0, Math.min(file.size, 4096)).arrayBuffer());
+    if (sample.some(byte => byte === 0)) throw new Error("The selected CSV file does not appear to be a text file.");
+    mime = "text/csv";
+  } else {
+    throw new Error("The file content does not match its extension: " + safeDriveText(file.name, 80));
+  }
+  return mime;
+}
+
+async function uploadDriveBlob(accessToken, folderId, fileName, blob, mimeType) {
+  const metadata = { name: fileName, mimeType, parents: [folderId] };
+  const session = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + accessToken,
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Type": mimeType,
+      "X-Upload-Content-Length": String(blob.size)
+    },
+    body: JSON.stringify(metadata)
+  });
+  if (!session.ok) throw new Error("Google Drive could not start a secure file upload.");
+  const location = session.headers.get("Location");
+  if (!location) throw new Error("Google Drive did not return a resumable upload address.");
+  const parsedLocation = new URL(location);
+  if (parsedLocation.protocol !== "https:" || !parsedLocation.hostname.endsWith("googleapis.com")) {
+    throw new Error("Google Drive returned an unexpected upload address.");
+  }
+  const uploaded = await fetch(parsedLocation.href, {
+    method: "PUT",
+    headers: { "Authorization": "Bearer " + accessToken, "Content-Type": mimeType },
+    body: blob.stream()
+  });
+  const data = await uploaded.json().catch(() => ({}));
+  if (!uploaded.ok || !data.id) throw new Error("Google Drive could not store one of the selected documents.");
+  return data;
+}
+
+async function deleteDriveFile(accessToken, fileId) {
+  try {
+    await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId), {
+      method: "DELETE",
+      headers: { "Authorization": "Bearer " + accessToken }
+    });
+  } catch (_) {}
+}
+
+async function handleDriveConnect(request, env) {
+  if (!env.DRIVE_TOKEN_STORE || !env.GOOGLE_OAUTH_CLIENT_ID) {
+    return htmlResponse("Google Drive setup is not ready", "The site administrator must finish the Google OAuth client setup before connecting the document-storage account.");
+  }
+  const stateBytes = crypto.getRandomValues(new Uint8Array(32));
+  const state = base64UrlEncode(stateBytes);
+  await env.DRIVE_TOKEN_STORE.put("oauth-state:" + state, JSON.stringify({ createdAt: Date.now() }), { expirationTtl: 600 });
+  const params = new URLSearchParams({
+    client_id: env.GOOGLE_OAUTH_CLIENT_ID,
+    redirect_uri: DRIVE_REDIRECT_URI,
+    response_type: "code",
+    scope: DRIVE_SCOPE,
+    access_type: "offline",
+    prompt: "consent",
+    include_granted_scopes: "true",
+    login_hint: EXPECTED_DRIVE_OWNER,
+    state
+  });
+  return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + params.toString(), 302);
+}
+
+async function handleDriveCallback(request, env) {
+  const url = new URL(request.url);
+  if (url.searchParams.has("error")) return htmlResponse("Google Drive connection not completed", "The Google authorisation was cancelled or denied. No documents were uploaded.");
+  const state = url.searchParams.get("state") || "";
+  const stateKey = "oauth-state:" + state;
+  const stateRecord = state ? await env.DRIVE_TOKEN_STORE?.get(stateKey) : null;
+  if (!stateRecord) return htmlResponse("Google Drive connection expired", "The authorisation link is missing, expired or has already been used. Start the connection again.");
+  await env.DRIVE_TOKEN_STORE.delete(stateKey);
+  const code = url.searchParams.get("code") || "";
+  if (!code || !env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
+    return htmlResponse("Google Drive connection failed", "The Google OAuth client is not configured correctly.");
+  }
+  try {
+    const tokens = await googleTokenRequest({
+      code,
+      client_id: env.GOOGLE_OAUTH_CLIENT_ID,
+      client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+      redirect_uri: DRIVE_REDIRECT_URI,
+      grant_type: "authorization_code"
+    });
+    const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { "Authorization": "Bearer " + tokens.access_token, "Accept": "application/json" }
+    });
+    const profile = await profileResponse.json().catch(() => ({}));
+    if (!profileResponse.ok || String(profile.email || "").toLowerCase() !== EXPECTED_DRIVE_OWNER || profile.email_verified !== true) {
+      return htmlResponse("Wrong Google account", "Please connect using the approved document-storage account: " + EXPECTED_DRIVE_OWNER + ". No documents were stored.");
+    }
+    let refreshToken = tokens.refresh_token;
+    if (!refreshToken) {
+      const existing = await env.DRIVE_TOKEN_STORE.get("google-token");
+      if (existing) refreshToken = (await decryptDriveToken(env, existing)).refreshToken;
+    }
+    if (!refreshToken) return htmlResponse("Google authorisation needs one more step", "Google did not issue an offline refresh token. Remove this app from the Google Account third-party connections page and restart the connection.");
+    const folder = await driveApi(tokens.access_token, "/files?fields=id,name,mimeType", {
+      method: "POST",
+      body: { name: "Ease Consultancy - Customer Documents", mimeType: "application/vnd.google-apps.folder" }
+    });
+    if (!folder.id) throw new Error("The Drive folder could not be created.");
+    const encrypted = await encryptDriveToken(env, { refreshToken, email: EXPECTED_DRIVE_OWNER, connectedAt: new Date().toISOString() });
+    await env.DRIVE_TOKEN_STORE.put("google-token", encrypted);
+    await env.DRIVE_TOKEN_STORE.put("drive-root-folder-id", folder.id);
+    return htmlResponse("Google Drive connected", "The private Ease Consultancy customer-document folder has been created in " + EXPECTED_DRIVE_OWNER + ". New customer uploads will be stored there.", true);
+  } catch (_) {
+    return htmlResponse("Google Drive connection failed", "The server could not complete the Drive setup. Check the OAuth client, Drive API and Worker secrets, then retry.");
+  }
+}
+
+export async function handleDriveDocumentUpload(request, env, cors) {
+  try {
+    if (!env.DRIVE_TOKEN_STORE || !env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET || !env.DRIVE_TOKEN_ENCRYPTION_KEY) {
+      return driveJson({ error: "Secure document storage is being configured. Please contact Ease Consultancy directly for now." }, 503, cors);
+    }
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > MAX_TOTAL_BYTES + 256_000) {
+      return driveJson({ error: "The submission is larger than the 20 MB total limit." }, 413, cors);
+    }
+    const form = await request.formData();
+    const name = safeDriveText(form.get("full_name"), 140);
+    const email = safeDriveText(form.get("email"), 180).toLowerCase();
+    const phone = safeDriveText(form.get("phone"), 40);
+    const service = safeDriveText(form.get("service_interest"), 160);
+    const message = safeDriveText(form.get("message"), 1600);
+    const consent = form.get("document_sharing_consent");
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !service || !consent) {
+      return driveJson({ error: "Please complete your name, valid email, mobile number, service and document-sharing consent." }, 400, cors);
+    }
+    const files = form.getAll("documents").filter(value => value && typeof value.arrayBuffer === "function" && typeof value.size === "number" && value.size > 0);
+    if (files.length > MAX_FILES) return driveJson({ error: "Please select no more than 8 files." }, 400, cors);
+    const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+    if (files.some(file => file.size > MAX_FILE_BYTES) || totalBytes > MAX_TOTAL_BYTES) {
+      return driveJson({ error: "Each file must be 8 MB or smaller and all files together must be 20 MB or smaller." }, 413, cors);
+    }
+    const validated = [];
+    for (const file of files) {
+      const mime = await validateDocumentFile(file);
+      const original = safeDriveText(file.name, 160).replace(/[\\/]/g, "_") || "document";
+      validated.push({ file, mime, original });
+    }
+
+    const accessToken = await driveAccessToken(env);
+    const rootId = await ensureDriveRoot(env, accessToken);
+    const now = new Date();
+    const datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
+    const randomPart = base64UrlEncode(crypto.getRandomValues(new Uint8Array(6))).slice(0, 8).toUpperCase();
+    const reference = "EC-" + datePart + "-" + randomPart;
+    const serviceSlug = service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "general-enquiry";
+    const folder = await driveApi(accessToken, "/files?fields=id,name,mimeType", {
+      method: "POST",
+      body: { name: reference + " - " + serviceSlug, mimeType: "application/vnd.google-apps.folder", parents: [rootId] }
+    });
+    if (!folder.id) throw new Error("Google Drive could not create a submission folder.");
+
+    const uploadedIds = [];
+    try {
+      const uploadedFiles = [];
+      const nameCounts = new Map();
+      for (const item of validated) {
+        const count = (nameCounts.get(item.original.toLowerCase()) || 0) + 1;
+        nameCounts.set(item.original.toLowerCase(), count);
+        const dot = item.original.lastIndexOf(".");
+        const namePart = count > 1 && dot > 0 ? item.original.slice(0, dot) + " (" + count + ")" + item.original.slice(dot) : count > 1 ? item.original + " (" + count + ")" : item.original;
+        const result = await uploadDriveBlob(accessToken, folder.id, namePart, item.file, item.mime);
+        uploadedIds.push(result.id);
+        uploadedFiles.push({ name: namePart, size: item.file.size, mimeType: item.mime, driveFileId: result.id });
+      }
+      const manifest = {
+        reference,
+        submittedAt: now.toISOString(),
+        service,
+        customer: { name, email, phone },
+        message,
+        files: uploadedFiles,
+        storage: "Private Google Drive folder owned by " + EXPECTED_DRIVE_OWNER
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
+      const manifestResult = await uploadDriveBlob(accessToken, folder.id, "submission-details.json", manifestBlob, "application/json");
+      uploadedIds.push(manifestResult.id);
+      return driveJson({
+        ok: true,
+        reference,
+        uploadedFiles: uploadedFiles.length,
+        message: "Your document submission has been saved securely. Keep this reference: " + reference + ". Our team will review your enquiry and contact you."
+      }, 200, cors);
+    } catch (error) {
+      for (const id of uploadedIds) await deleteDriveFile(accessToken, id);
+      await deleteDriveFile(accessToken, folder.id);
+      throw error;
+    }
+  } catch (error) {
+    const status = error.status === 413 ? 413 : error.status === 400 ? 400 : 502;
+    return driveJson({
+      error: status === 413 ? "The selected documents exceed the allowed upload size." :
+        status === 400 ? safeDriveText(error.message, 220) :
+        error.message === "Google Drive has not been connected by the document-storage owner." ? error.message :
+        error.message === "Google Drive connection is not configured yet." ? "Google Drive connection is being configured. Please try again after setup." :
+        "We could not complete the Google Drive upload. Your documents were not confirmed as saved; please retry or contact us."
+    }, status, cors);
+  }
+}
+
+export async function handleDriveOAuthRoute(request, env) {
+  const url = new URL(request.url);
+  if (url.pathname === "/api/drive/connect" && request.method === "GET") return handleDriveConnect(request, env);
+  if (url.pathname === "/api/drive/oauth/callback" && request.method === "GET") return handleDriveCallback(request, env);
+  return null;
+}
