@@ -707,3 +707,93 @@ html body .section {
     padding-right:16px !important;
   }
 }
+
+
+/* WCAG remediation: keep common labels and accents readable on each theme surface. */
+html body:not(.dark):not(.theme-midnight):not(.midnight) :is(
+  .eyebrow, .tag, .badge, .research-kicker, .kicker, .section-kicker,
+  .ease-faq-kicker, .lead
+) {
+  color: #4B5563 !important;
+}
+html body.dark :is(
+  .eyebrow, .tag, .badge, .research-kicker, .kicker, .section-kicker,
+  .ease-faq-kicker, .lead
+),
+html body.theme-midnight :is(
+  .eyebrow, .tag, .badge, .research-kicker, .kicker, .section-kicker,
+  .ease-faq-kicker, .lead
+),
+html body.midnight :is(
+  .eyebrow, .tag, .badge, .research-kicker, .kicker, .section-kicker,
+  .ease-faq-kicker, .lead
+) {
+  color: #D7DEE6 !important;
+}
+
+/* Navigation links must not inherit low-contrast legacy green text on dark nav surfaces. */
+html body.dark .navbar .nav-links a,
+html body.dark .nav-links a,
+html body.dark .nav .links a {
+  color: #D7DEE6 !important;
+}
+html body.theme-midnight .navbar .nav-links a,
+html body.theme-midnight .nav-links a,
+html body.theme-midnight .nav .links a,
+html body.midnight .navbar .nav-links a,
+html body.midnight .nav-links a,
+html body.midnight .nav .links a {
+  color: #D7DEE6 !important;
+}
+
+/* Theme-aware headings and content links on dark surfaces. */
+html body.dark main :is(h1, h2, h3, h4, h5, h6),
+html body.theme-midnight main :is(h1, h2, h3, h4, h5, h6),
+html body.midnight main :is(h1, h2, h3, h4, h5, h6) {
+  color: #F3F4F6 !important;
+}
+html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn),
+html body.dark footer .ease-bottom-quicklinks a {
+  color: #8DB7A0 !important;
+}
+html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn),
+html body.midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn),
+html body.theme-midnight footer .ease-bottom-quicklinks a,
+html body.midnight footer .ease-bottom-quicklinks a {
+  color: #92B09A !important;
+}
+html body.dark .notice,
+html body.theme-midnight .notice,
+html body.midnight .notice {
+  color: #D7DEE6 !important;
+}
+html body.dark .notice strong,
+html body.theme-midnight .notice strong,
+html body.midnight .notice strong {
+  color: #F3F4F6 !important;
+}
+html body .foot small {
+  color: #AAB6B8 !important;
+}
+
+/* Light theme: prevent white/very pale text from appearing on ivory surfaces. */
+html body:not(.dark):not(.theme-midnight):not(.midnight) :is(
+  .trust-item strong, .map-head > strong, .portrait-badge, .detail strong,
+  .ease-clock-label, #ease-clock-time, #ease-clock-date, #ease-faq-title,
+  #solutions-built-around-your-financial-needs,
+  #experience-backed-by-a-practical-approach,
+  #professional-services-organized-for-easy-decisions,
+  #tell-us-about-your-experience, #choose-your-preferred-consultation-time,
+  #make-the-discussion-productive, #ease-ai-terms > p
+) {
+  color: #202A23 !important;
+}
+html body:not(.dark):not(.theme-midnight):not(.midnight) #ease-bottom-quicklinks > a {
+  color: #294737 !important;
+}
+html body:not(.dark):not(.theme-midnight):not(.midnight) .testimonial-heading .section-kicker,
+html body:not(.dark):not(.theme-midnight):not(.midnight) .cta .section-kicker,
+html body:not(.dark):not(.theme-midnight):not(.midnight) .cta-box .section-kicker,
+html body:not(.dark):not(.theme-midnight):not(.midnight) .contact-strip .section-kicker {
+  color: #FFFFFF !important;
+}
