@@ -9,24 +9,22 @@
 
 ## Upload implementation
 - Shared script: `ease-document-intake.js`, loaded by `ease-nav-search.js`.
-- Submission endpoint: existing Formspree form `mdenravb`.
-- Shared handler: `ease-form-handler.js` using `multipart/form-data`.
+- Document endpoint: `https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/documents/upload`.
+- Shared handler: `ease-form-handler.js` using browser `multipart/form-data`.
 - Accepted formats: PDF, JPG/JPEG, PNG, DOC/DOCX, XLS/XLSX and CSV.
-- Interface limits: 8 files maximum, 8 MB per file, 20 MB combined.
+- Limits: 8 files maximum, 8 MB per file, 20 MB combined.
 - Uploads are optional. The user provides name, email, phone, service and optional context, then confirms authority to share the documents.
+- Each accepted submission creates a private Drive folder and a `submission-details.json` manifest in the approved owner's Drive.
 - Files are not processed by the website AI assistant.
+- Ordinary contact, consultation, career and feedback forms continue to use Formspree; only the dedicated document-intake form uses Drive.
 
-## Required account-side activation / verification
-Formspree documentation (updated 8 January 2026) says uploads are available on Personal, Professional and Business plans. Provider limits are 10 files per submission, 25 MB per file and 100 MB total. Before announcing the feature as fully operational:
-1. Confirm the Formspree account plan for form `mdenravb`.
-2. Enable file uploads and submission storage.
-3. Configure Workflow file validation for allowed document types.
-4. Review account storage quota and deletion / retention settings.
-5. Submit one harmless, non-sensitive sample PDF and confirm it appears in the Formspree submission dashboard.
-6. Confirm the correct notification recipient separately; email notification is not proof that an attachment is stored or retrievable.
-
-Do not use real customer identity or financial records for test uploads. Never store uploaded documents in GitHub or the public site. Browser-side file checks are not a substitute for provider-side validation.
-
+## Storage and validation
+- Owner: `contect.easeconsultancy@gmail.com`.
+- Root folder: `Ease Consultancy - Customer Documents` in the owner's My Drive.
+- Folders and files are not shared publicly or with other recipients by default.
+- The Worker validates permitted file extensions and basic signatures for PDF/JPEG/PNG/Office formats. CSV validation is a basic text/NUL-byte check. This is not antivirus or malware scanning.
+- Refresh tokens are encrypted using AES-256-GCM before they are stored in the dedicated Cloudflare KV namespace.
+- Do not use real customer identity or financial records for test uploads. Never store uploaded documents in GitHub or the public site. File checks do not replace malware scanning or the owner's review.
 ## Official reference pages
 - GST portal registration checklist: https://tutorial.gst.gov.in/cbt/registration/gstregistration/course/story_content/external_files/GST_Registration_Document_Checklist.pdf
 - Income Tax ITR-1 guide: https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/file-itr-1-sahaj-online
@@ -42,7 +40,7 @@ Do not use real customer identity or financial records for test uploads. Never s
 
 ## Google Drive migration status (2026-12-12)
 
-The secure Google Drive storage module is deployed in the existing Cloudflare Worker. The public website's document-upload form still uses Formspree; the customer-facing route is intentionally unchanged until the end-to-end Drive upload smoke test passes and the website handler/privacy policy are migrated.
+The Google Drive migration has passed a real synthetic PDF upload and private-Drive verification. The dedicated document-intake form now posts to the Cloudflare Worker upload endpoint. Ordinary contact, consultation, career and feedback forms remain on Formspree.
 
 Approved storage owner: `contect.easeconsultancy@gmail.com`.
 
@@ -53,27 +51,31 @@ Google Cloud configuration:
 - Branding: app name `Ease Consultancy Document Intake`, support/developer email `contect.easeconsultancy@gmail.com`, homepage `https://easeconsultancy.in`, privacy policy `https://easeconsultancy.in/privacy-policy.html`.
 - OAuth scopes: `openid`, `email` / `userinfo.email`, and the limited `drive.file` scope only.
 - Web OAuth client callback: `https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/drive/oauth/callback`.
-- Google consent was completed by the storage owner, and the Worker callback saved the encrypted refresh token for the verified owner account.
+- The owner completed Google consent and the Worker callback saved the encrypted refresh token for the verified owner account.
 - The root folder `Ease Consultancy - Customer Documents` exists in the owner's My Drive and Google Drive reports it as **Private to you**.
-- Google currently shows the Worker domain in the consent window while the friendly branding awaits Google's verification display status. The storage owner reviewed and approved the exact account and limited scopes; no broad Drive permission was requested.
+- Google currently shows the Worker domain in its consent window while the friendly branding awaits Google's verification display status. The owner reviewed and approved the exact account and limited scopes; no broad Drive permission was requested.
 
 Cloudflare production configuration:
 - Secrets: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `DRIVE_TOKEN_ENCRYPTION_KEY` are configured alongside the existing `GEMINI_API_KEY`.
 - KV binding: `DRIVE_TOKEN_STORE` uses the dedicated `EASE_DRIVE_OAUTH_TOKENS` namespace.
 - The refresh token is encrypted with AES-256-GCM before being stored in KV.
-- Submission folders and files are created privately under the approved owner's Drive.
+- Worker compatibility date: `2026-12-12`; compatibility flag `formdata_parser_supports_files` is enabled so multipart attachments are parsed as File objects.
+- Submission folders, submitted files and metadata manifests are created privately under the approved owner's Drive.
 
-One-time upload verification:
-- `scripts/live-smoke.mjs` supports a controlled synthetic PDF upload test only when a push commit message contains `[run-drive-upload-test]`.
-- The test uses dummy QA contact details and a generated PDF labelled as synthetic; it does not submit through the public customer form.
-- After a successful test, verify the returned reference and private Drive folder/file in the owner's Drive. The test creates a QA submission folder and manifest; remove them after review if desired.
-- Never test with real customer identity or financial records. File-signature checks are basic type validation and are not malware scanning.
+Verified synthetic upload:
+- Reference: `EC-20261212-PTZ-K8I_`.
+- Worker response: HTTP 200, `ok: true`, `uploadedFiles: 1`.
+- Verified object: `ease-consultancy-drive-qa.pdf`, PDF, 670 bytes.
+- Drive location: `Ease Consultancy - Customer Documents/EC-20261212-PTZ-K8I_ - drive-storage-qa`.
+- Google Drive showed the file and folder as **Private to you**, owned by `contect.easeconsultancy@gmail.com`.
+- This was dummy QA data only; no customer information was used.
 
-Do not switch the public document form from Formspree until:
-1. The one-time synthetic PDF test returns HTTP 200 with `ok: true` and one uploaded file.
-2. The corresponding submission folder and PDF are visible in the owner's private Drive.
-3. `ease-document-intake.js` and `ease-form-handler.js` are updated so document-intake submissions use the Drive endpoint while ordinary contact, consultation and feedback forms remain on Formspree.
-4. `privacy-policy.html` accurately explains private Drive storage, ownership, handling and retention before public activation.
-5. End-to-end browser validation confirms customer document submissions no longer reach Formspree and ordinary forms still do.
+Temporary QA page and diagnostic response fields are removed after verification. Do not use real customer identity or financial records for testing. A successful upload response alone is not sufficient; verify both the stored file and its private sharing state in the owner Drive.
 
-The ordinary contact and consultation forms are not part of this migration and remain on Formspree.
+Operational safeguards:
+1. Keep the customer-facing upload form on the Drive endpoint only while the Worker upload path and Google owner token remain healthy.
+2. If Drive is unavailable, show an error and preserve the customer's form fields/files for retry; do not silently send document attachments to Formspree.
+3. Ordinary contact, consultation, career and feedback forms must continue using Formspree.
+4. Keep the privacy policy aligned with the actual storage owner, private folder behavior, file validation limits and retention process.
+5. Review submission folders, retention and deletion requests through the storage owner account.
+
