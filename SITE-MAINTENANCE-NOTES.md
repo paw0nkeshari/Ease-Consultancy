@@ -52,7 +52,7 @@ Run automated checks and manual keyboard/screen-reader checks. Cover landmarks, 
 - AI knowledge JavaScript payload reduced from 838,967 to 628,202 bytes (210,765 bytes / 25.1% smaller). The JSON mirror was reduced from 575,858 to 365,094 bytes. All 102 page records remain; the assistant derives duplicate search text from section content.
 - Heading search index reduced from 269,902 to 209,456 bytes (60,446 bytes / 22.4% smaller) by moving repeated page titles into a 101-entry lookup map. All 1,335 heading records remain.
 - The navigation search helper and the privacy/terms universal search pages now resolve titles through the shared title map.
-- The owner portrait `owner.jpeg` remains approximately 2 MB and has not yet been recompressed. Keep the original in place until the binary asset can be processed, visually compared, and committed with a responsive modern-format version and fallback.
+- The owner-page graphic `owner.jpeg` (2,001,966 bytes; 1024 × 1536) now has responsive WebP variants: `owner-480.webp` (62,094 bytes) and `owner-960.webp` (174,320 bytes). The smaller variant is 96.9% smaller than the original. The original JPEG remains as the fallback. The image is a brand/services graphic, not a photograph of the owner; its alternative text now describes the visible graphic accurately.
 - The Worker now has a repository source file at `ease-ai-worker/index.js`; the production version uses streaming request-size enforcement and JSON content-type validation. A live smoke suite checks origin rejection, unsupported methods, non-JSON rejection and chunked oversized requests.
 
 ## Release checklist
