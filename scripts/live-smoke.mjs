@@ -117,6 +117,26 @@ await checkPage("/services.html", [
   ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
+ 
+try {
+  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261212-a11y-v11", "shared theme stylesheet");
+  const requiredThemeSelectors = [
+    "html body.dark .navbar .nav-links > li > a:visited",
+    "html body.dark .service-quick-nav > a:visited",
+    "html body.dark a.primary:visited",
+    "html body .legal-contact > a:visited",
+    "html body section.testimonials .testimonial-inner .section-head > p"
+  ];
+  const missingSelectors = requiredThemeSelectors.filter(selector => !themeCss.includes(selector));
+  if (missingSelectors.length) {
+    failures.push("Published shared theme stylesheet is missing contrast overrides: " + missingSelectors.join(" | "));
+  } else {
+    console.log("PASS published theme CSS contains all required contrast overrides", themeCss.length + " characters");
+  }
+} catch (error) {
+  failures.push("Published shared theme stylesheet check failed: " + (error?.message || String(error)));
+}
+
 
 await checkAsset("/owner-480.webp", "image/webp");
 await checkAsset("/owner-960.webp", "image/webp");
