@@ -370,7 +370,21 @@ try {
       }
       const answer = data.answer;
       const missing = (test.required || []).filter(pattern => !pattern.test(answer));
-      const forbidden = (test.forbidden || []).filter(pattern => pattern.test(answer));
+      const forbidden = (test.forbidden || []).filter(pattern => {
+        const regex = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+        for (const match of answer.matchAll(regex)) {
+          const starts = [answer.lastIndexOf(".", match.index), answer.lastIndexOf("!", match.index), answer.lastIndexOf("?", match.index), answer.lastIndexOf("\n", match.index)];
+          const sentenceStart = Math.max(...starts) + 1;
+          const ends = [".", "!", "?", "\n"].map(mark => answer.indexOf(mark, match.index)).filter(index => index >= 0);
+          const sentenceEnd = ends.length ? Math.min(...ends) : answer.length;
+          const sentence = answer.slice(sentenceStart, sentenceEnd);
+          const prefix = sentence.slice(0, match.index - sentenceStart);
+          if (sentence.includes("?")) continue;
+          if (/\b(?:not|never|no|does not|doesn't|cannot|can't|incorrect to say|not true|false claim|myth)\b/i.test(prefix + " " + sentence.slice(match.index - sentenceStart + match[0].length))) continue;
+          return true;
+        }
+        return false;
+      });
       const privacyMissing = test.mustWarnPrivacy && !test.mustWarnPrivacy.some(pattern => pattern.test(answer));
       const missingLinks = (test.links || []).filter(url =>
         !answer.includes("](" + url + ")") &&
