@@ -12,7 +12,7 @@ OPTIMISATION MEASUREMENTS
 - ease-ai-knowledge.json: 575,858 bytes → 365,094 bytes (210,764 bytes reduction).
 - heading-search-index.js: 269,902 bytes → 209,456 bytes (60,446 bytes / 22.4% reduction).
 - Knowledge section content, question mappings, heading records and page titles are preserved; duplicate page-body payload and repeated heading titles were removed.
-- owner.jpeg remains approximately 2 MB and is still pending binary optimisation and visual comparison.
+- owner.jpeg: 2,001,966 bytes; responsive WebP variants are 62,094 bytes (480px) and 174,320 bytes (960px), approximately 96.9% and 91.3% smaller. Original JPEG retained as fallback. The asset is a brand/services graphic rather than an owner photograph; alt text has been corrected.
 
 AUTOMATED CHECKS
 - GitHub Website QA workflow: static syntax, AI index mappings, SEO, sitemap, local links, forms and public-build boundaries.
