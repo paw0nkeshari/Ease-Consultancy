@@ -12,7 +12,7 @@ jobs:
   chromium-smoke:
     name: Test desktop, tablet and mobile layouts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -23,7 +23,7 @@ jobs:
           node-version: 22
 
       - name: Install Playwright
-        run: npm install --no-save playwright
+        run: npm install --no-save playwright axe-core
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -51,3 +51,14 @@ jobs:
 
       - name: Audit spacing and responsive layout across every sitemap page
         run: node scripts/layout-audit.mjs
+
+      - name: Run WCAG 2.2 AA accessibility audit across sitemap pages and themes
+        run: node scripts/accessibility-audit.mjs
+
+      - name: Upload accessibility findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-${{ github.sha }}
+          path: artifacts/accessibility-report.json
+          if-no-files-found: ignore
