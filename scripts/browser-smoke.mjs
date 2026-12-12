@@ -164,6 +164,40 @@ try {
           await page.evaluate(()=>document.body.classList.remove("dark","midnight","theme-midnight"));
         }
         if (route === "/") {
+          // Verify the injected customer document form is configured for private Drive intake.
+          // This inspects the live DOM only; it does not submit names, documents or other data.
+          const intakeForm = page.locator("#easeDocumentIntakeForm[data-ease-form-type='document-intake']");
+          await intakeForm.waitFor({ state: "attached", timeout: 12000 });
+          await page.waitForFunction(() => {
+            const form = document.getElementById("easeDocumentIntakeForm");
+            return form && form.dataset.easeAsyncReady === "true";
+          }, null, { timeout: 12000 });
+          const intakeState = await intakeForm.evaluate(form => ({
+            action: form.action,
+            method: form.method,
+            enctype: form.enctype,
+            handlerReady: form.dataset.easeAsyncReady === "true",
+            fileInput: (() => {
+              const input = form.querySelector("#ease-doc-files");
+              return input ? { accept: input.accept, multiple: input.multiple } : null;
+            })()
+          }));
+          const expectedIntakeEndpoint = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/documents/upload";
+          if (intakeState.action !== expectedIntakeEndpoint) {
+            failures.push(viewport.name + " homepage: document intake action is not the private Drive Worker endpoint (" + intakeState.action + ")");
+          }
+          if (intakeState.method.toUpperCase() !== "POST" || intakeState.enctype !== "multipart/form-data" || !intakeState.handlerReady) {
+            failures.push(viewport.name + " homepage: document intake form method, encoding or async handler is misconfigured");
+          }
+          if (!intakeState.fileInput || !intakeState.fileInput.multiple || !intakeState.fileInput.accept.includes(".pdf")) {
+            failures.push(viewport.name + " homepage: multiple-file document upload control is missing or has the wrong accepted file types");
+          }
+          if (intakeState.action === expectedIntakeEndpoint && intakeState.method.toUpperCase() === "POST" &&
+              intakeState.enctype === "multipart/form-data" && intakeState.handlerReady && intakeState.fileInput?.multiple &&
+              intakeState.fileInput.accept.includes(".pdf")) {
+            console.log("PASS " + viewport.name + " homepage document intake uses private Drive Worker endpoint; no customer data submitted");
+          }
+
           const menuButton = page.locator("#menuBtn");
           if (await menuButton.isVisible()) {
             const nav = page.locator("#navLinks");
