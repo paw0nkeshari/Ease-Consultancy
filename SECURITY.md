@@ -1,21 +1,40 @@
 # Security Policy
 
-## Supported Versions
+## Scope
+This policy applies to the public Ease Consultancy website, its static assets, client-side JavaScript, enquiry forms, and the Cloudflare Worker used by the AI assistant.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Supported deployment
+The supported deployment is the currently maintained production version on the official Ease Consultancy domain. This repository is continuously maintained; version numbers in this policy do not represent separate supported releases.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
+Please report suspected security issues privately to the website owner through the contact details published at https://easeconsultancy.in/contact.html. Do not publish exploit details, customer information, credentials, or proof-of-concept data in public issues.
 
-## Reporting a Vulnerability
+Include:
+- A concise description and affected URL/component.
+- Reproduction steps and impact.
+- A safe proof of concept that does not access, alter, or disclose another person's data.
+- Your preferred contact method.
 
-Use this section to tell people how to report a vulnerability.
+Please allow up to five business days for an initial acknowledgement. We will investigate, provide updates where practical, and coordinate a fix and disclosure timeline. We may decline reports that are duplicates, out of scope, or not reproducible; we will explain the decision where possible.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Scope and safe-harbour expectations
+In-scope examples include cross-site scripting, access-control failures, exposed secrets, unsafe form handling, security misconfiguration, and vulnerabilities in the AI Worker that affect this site.
+
+Do not:
+- Test against real visitors or submit unsolicited messages to production forms.
+- Access, download, modify, or retain personal or confidential data.
+- Perform denial-of-service, high-volume scanning, social engineering, or physical testing.
+- Publish a vulnerability before coordinating a reasonable remediation window.
+
+Research conducted in good faith, within this policy, and without causing harm is welcome. This policy does not grant permission to violate applicable law or third-party terms.
+
+## Security baseline
+- Never commit API keys, tokens, passwords, private customer data, or production secrets.
+- Keep the Gemini API key in Cloudflare Worker secret storage; browser code may contain only the public Worker endpoint.
+- Validate request origin, method, content type, size, and input on the Worker. CORS is not authentication.
+- Keep production dependencies and GitHub Actions permissions minimal and reviewed.
+- Do not use production personal data for test submissions.
+- Treat AI responses and user-provided content as untrusted; do not present generated regulatory guidance as authoritative professional advice.
+
+## Maintenance
+Review this policy whenever the hosting architecture, data flows, or vulnerability-reporting contact changes. Review Worker secrets and access permissions at each release and immediately after suspected exposure.
