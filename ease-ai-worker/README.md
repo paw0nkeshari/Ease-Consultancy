@@ -17,7 +17,7 @@ This is the version-controlled source for the Cloudflare Worker `ease-consultanc
 - JSON content-type validation.
 - Streaming request-body cap of 18,000 bytes, including requests without a Content-Length header.
 - Message, history and knowledge truncation before sending to Gemini.
-- Best-effort per-isolate IP throttle (12 requests/minute). This is not a globally consistent quota; use an account/zone-level Cloudflare rate-limit rule for stronger edge enforcement.
+- Native Cloudflare Worker Rate Limiting binding: 12 requests per 60 seconds per client IP, with a 60-second mitigation timeout. Cloudflare's rate-limit counters are region-scoped, not a global quota; retain usage monitoring and review higher-level edge controls if traffic grows.
 - API key is accessed only through the `GEMINI_API_KEY` secret binding.
 
 ## Deploying
