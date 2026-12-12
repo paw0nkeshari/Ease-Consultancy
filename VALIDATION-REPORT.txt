@@ -43,3 +43,12 @@ MANUAL VERIFICATION STILL REQUIRED
 
 INTERPRETATION
 5,304 refers to question-to-page response mappings, not 5,304 independently authored expert answers. Final local answers are composed from approved website page content and should be verified against official sources where regulatory accuracy matters.
+
+
+FORM DELIVERY TEST — AUTHORISED ONE-TIME PRODUCTION CHECK
+- Trigger: one clearly labelled test submission through the existing Formspree contact endpoint.
+- Subject: [TEST] Website enquiry – Ease Consultancy.
+- Test identity: Ease Consultancy QA Test / test@example.com.
+- Message explicitly states that this is an automated delivery test and requires no follow-up.
+- No customer or financial information is included.
+- A successful Formspree HTTP response confirms endpoint acceptance only; inbox receipt must be independently confirmed.
