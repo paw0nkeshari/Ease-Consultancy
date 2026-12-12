@@ -1408,3 +1408,104 @@ html body footer .footer-inner > div:first-child > .form-note,
 html body footer .footer-inner > div:first-child > p.form-note {
   color: #E6EEE8 !important;
 }
+
+
+/* WCAG 2.2 AA contrast fixes from the 12 December 2026 axe report.
+   Explicit link-state selectors prevent legacy :visited rules from
+   replacing the accessible foregrounds with low-contrast theme accents. */
+
+/* Main navigation: readable on the dark navigation surface in both dark themes. */
+html body.dark .navbar .nav-links > li > a:link,
+html body.dark .navbar .nav-links > li > a:visited,
+html body.dark .nav-links > li > a:link,
+html body.dark .nav-links > li > a:visited {
+  color: #F3F4F6 !important;
+}
+html body.midnight .navbar .nav-links > li > a:link,
+html body.midnight .navbar .nav-links > li > a:visited,
+html body.theme-midnight .navbar .nav-links > li > a:link,
+html body.theme-midnight .navbar .nav-links > li > a:visited {
+  color: #EDF2E9 !important;
+}
+
+/* Primary actions: white text on the green action background, including visited state. */
+html body.dark a.primary:link,
+html body.dark a.primary:visited,
+html body.midnight a.primary:link,
+html body.midnight a.primary:visited,
+html body.theme-midnight a.primary:link,
+html body.theme-midnight a.primary:visited,
+html body.dark .primary,
+html body.midnight .primary,
+html body.theme-midnight .primary {
+  color: #FFFFFF !important;
+}
+
+/* The About-page heading paragraph is on the dark testimonial banner. */
+html body section.testimonials .testimonial-inner .section-head > p {
+  color: #FFFFFF !important;
+}
+
+/* These two pages use a dark footer in light mode too. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) footer .footer-inner > div:first-child > p.form-note,
+html body:not(.dark):not(.midnight):not(.theme-midnight) footer .footer-inner > div:first-child > .form-note {
+  color: #E6EEE8 !important;
+}
+
+/* Contact call-to-action uses a white button; visited links need the same dark ink. */
+html body .cta-box > a[href^="tel:"]:link,
+html body .cta-box > a[href^="tel:"]:visited,
+html body .cta-box > a[href^="https:"]:link,
+html body .cta-box > a[href^="https:"]:visited {
+  background: #FFFFFF !important;
+  color: #24372C !important;
+}
+
+/* Legal contact buttons use a dark green surface with white text for every link state. */
+html body .legal-contact > a:link,
+html body .legal-contact > a:visited {
+  background: #244B39 !important;
+  color: #FFFFFF !important;
+}
+html body .legal-contact > a:link *,
+html body .legal-contact > a:visited * {
+  color: #FFFFFF !important;
+}
+
+/* Services quick links get a contrast-safe foreground/surface pair by theme. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a:link,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a:visited {
+  background: #FFFCF5 !important;
+  color: #244A34 !important;
+}
+html body.dark .service-quick-nav > a:link,
+html body.dark .service-quick-nav > a:visited {
+  background: #191F27 !important;
+  color: #F3F4F6 !important;
+}
+html body.midnight .service-quick-nav > a:link,
+html body.midnight .service-quick-nav > a:visited,
+html body.theme-midnight .service-quick-nav > a:link,
+html body.theme-midnight .service-quick-nav > a:visited {
+  background: #18251F !important;
+  color: #EDF2E9 !important;
+}
+
+/* Legacy fixed-light notice and pager surfaces retain dark readable links. */
+html body.dark #main-content .notice a:link,
+html body.dark #main-content .notice a:visited,
+html body.dark main .notice a:link,
+html body.dark main .notice a:visited,
+html body.midnight #main-content .notice a:link,
+html body.midnight #main-content .notice a:visited,
+html body.midnight main .notice a:link,
+html body.midnight main .notice a:visited {
+  color: #244A34 !important;
+}
+html body.dark main .pager > a:link,
+html body.dark main .pager > a:visited,
+html body.midnight main .pager > a:link,
+html body.midnight main .pager > a:visited {
+  background: #FFFCF5 !important;
+  color: #244A34 !important;
+}

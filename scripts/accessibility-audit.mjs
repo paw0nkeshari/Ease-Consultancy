@@ -26,6 +26,7 @@ const report = {
   target: "WCAG 2.2 AA plus axe-core best-practice rules",
   routes: [],
   scans: 0,
+  keyboardChecks: [],
   violations: []
 };
 
@@ -44,6 +45,105 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 const page = await context.newPage();
 page.setDefaultNavigationTimeout(30000);
 page.setDefaultTimeout(10000);
+
+const KEYBOARD_PRIORITY = new Set([
+  "/", "/services.html", "/contact.html", "/career.html",
+  "/consultation-availability.html", "/privacy-policy.html"
+]);
+
+async function checkKeyboardNavigation(route) {
+  if (!KEYBOARD_PRIORITY.has(route)) return;
+
+  await page.evaluate(() => {
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    window.scrollTo(0, 0);
+  });
+
+  const skipLinkPresent = await page.locator(".ease-skip-link").count();
+  if (!skipLinkPresent) {
+    failures.push(route + " is missing the injected Skip to main content link.");
+    report.keyboardChecks.push({ route, passed: false, reason: "skip-link-missing", focused: [] });
+    return;
+  }
+
+  await page.keyboard.press("Tab");
+  const firstFocus = await page.evaluate(() => {
+    const el = document.activeElement;
+    return {
+      className: typeof el?.className === "string" ? el.className : "",
+      href: el?.getAttribute?.("href") || "",
+      text: (el?.innerText || el?.textContent || "").trim().replace(/\s+/g, " ").slice(0, 100),
+      visible: Boolean(el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"),
+      transform: el ? getComputedStyle(el).transform : ""
+    };
+  });
+
+  let passed = firstFocus.className.split(/\s+/).includes("ease-skip-link") &&
+    firstFocus.href.startsWith("#") && firstFocus.visible;
+  const focused = [];
+  if (!passed) {
+    failures.push(route + " does not place a visible Skip to main content link first in keyboard order.");
+  }
+
+  for (let index = 0; index < 10; index += 1) {
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body || el === document.documentElement) return null;
+      const style = getComputedStyle(el);
+      const tag = el.tagName.toLowerCase();
+      const interactive = el.matches("a,button,input,select,textarea,summary,[role=button],[role=link],[role=checkbox],[role=radio],[role=menuitem],[tabindex]");
+      const labelledBy = (el.getAttribute("aria-labelledby") || "")
+        .split(/\s+/).filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent || "")
+        .join(" ");
+      const name = (
+        el.getAttribute("aria-label") ||
+        labelledBy ||
+        el.getAttribute("title") ||
+        el.getAttribute("alt") ||
+        (tag === "input" ? (el.value || el.getAttribute("placeholder") || "") : "") ||
+        el.innerText ||
+        el.textContent ||
+        ""
+      ).trim().replace(/\s+/g, " ").slice(0, 120);
+      const hiddenAncestor = Boolean(el.closest('[aria-hidden="true"],[inert]'));
+      const rect = el.getBoundingClientRect();
+      return {
+        tag,
+        role: el.getAttribute("role") || "",
+        name,
+        visible: style.display !== "none" && style.visibility !== "hidden" &&
+          rect.width > 0 && rect.height > 0,
+        hiddenAncestor,
+        tabIndex: el.tabIndex,
+        href: el.getAttribute("href") || ""
+      };
+    });
+
+    if (!state) break;
+    focused.push(state);
+    if (!state.visible || state.hiddenAncestor || state.tabIndex < 0) {
+      passed = false;
+      failures.push(route + " has an invisible or hidden element in keyboard tab order: " + JSON.stringify(state));
+    }
+    if (!state.name) {
+      passed = false;
+      failures.push(route + " has an unnamed keyboard-focusable control: " + JSON.stringify(state));
+    }
+    await page.keyboard.press("Tab");
+  }
+
+  report.keyboardChecks.push({
+    route,
+    passed,
+    firstFocus: firstFocus.className,
+    focusedCount: focused.length,
+    focused
+  });
+  console.log("KEYBOARD", route, "passed=" + passed, "focused=" + focused.length, "skipLinkFirst=" + firstFocus.className.split(/\s+/).includes("ease-skip-link"));
+}
 
 async function scan(route, theme, viewport) {
   if (route === "/about.html") {
@@ -123,9 +223,11 @@ try {
           sheet.href && sheet.href.includes("ease-theme-system.css")
         ), null, { timeout: 15000 }
       );
+      await page.waitForFunction(() => document.querySelector(".ease-skip-link"), null, { timeout: 15000 });
       await page.addScriptTag({ path: axePath });
       await page.waitForTimeout(100);
       report.routes.push(route);
+      await checkKeyboardNavigation(route);
       await page.evaluate(() => {
         document.body.classList.remove("dark", "midnight", "theme-midnight");
       });
@@ -171,6 +273,8 @@ fs.writeFileSync(path.join(process.cwd(), "artifacts", "accessibility-report.jso
 console.log("ACCESSIBILITY SUMMARY", JSON.stringify({
   routes: report.routes.length,
   scans: report.scans,
+  keyboardChecks: report.keyboardChecks.length,
+  failedKeyboardChecks: report.keyboardChecks.filter(item => !item.passed).length,
   violations: report.violations.length,
   byImpact: report.summary,
   pageFailures: failures.length
