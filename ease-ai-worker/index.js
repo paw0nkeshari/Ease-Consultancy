@@ -22,8 +22,14 @@ function corsHeaders(origin, env) {
     "Access-Control-Max-Age": "86400"
   };
 }
-function rateLimit(request) {
+async function rateLimit(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === "function") {
+    const result = await env.RATE_LIMITER.limit({ key: ip });
+    return result?.success === true;
+  }
+
+  // Safe fallback if the native binding is absent in a local development environment.
   const now = Date.now();
   const current = buckets.get(ip) || { start: now, count: 0 };
   if (now - current.start > 60_000) { current.start = now; current.count = 0; }
@@ -270,7 +276,7 @@ export default {
     }
     if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed." }, 403);
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
-    if (!rateLimit(request)) return json({ error: "Too many requests. Please wait a minute and try again." }, 429, cors);
+    if (!(await rateLimit(request, env))) return json({ error: "Too many requests. Please wait a minute and try again." }, 429, cors);
     try {
       const body = await readBody(request);
       const language = ["hi", "en", "both"].includes(body.language) ? body.language : "both";
