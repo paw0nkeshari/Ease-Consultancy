@@ -414,11 +414,16 @@ function main() {
   if (!searchPages.length) FAILURES.push("No pages expose the shared navigation search input.");
   for (const file of searchPages) {
     const html = htmlMap.get(file) || "";
-    if (!html.includes("heading-search-index.js?build=nav-search-20261211-v1")) {
-      FAILURES.push(file + " does not use the versioned heading search index.");
+    const headingIndexBuild = html.match(/heading-search-index\\.js\\?build=([^"'\\s]+)/)?.[1];
+    const navigationSearchBuild = html.match(/ease-nav-search\\.js\\?build=([^"'\\s]+)/)?.[1];
+    if (!headingIndexBuild) {
+      FAILURES.push(file + " does not use a versioned heading search index.");
     }
-    if (!html.includes("ease-nav-search.js?build=nav-search-20261211-v1")) {
-      FAILURES.push(file + " does not load the shared navigation search controller.");
+    if (!navigationSearchBuild) {
+      FAILURES.push(file + " does not load the versioned shared navigation search controller.");
+    }
+    if (headingIndexBuild && navigationSearchBuild && headingIndexBuild !== navigationSearchBuild) {
+      FAILURES.push(file + " has mismatched heading-index and navigation-controller cache versions.");
     }
     if (html.includes('id="ease-global-nav-search"')) {
       FAILURES.push(file + " still contains the duplicated inline navigation search controller.");
