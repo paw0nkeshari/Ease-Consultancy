@@ -4,6 +4,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const excluded = new Set([".git", "node_modules", "dist", "firebase-release", ".firebase"]);
+// Bump this map when a shared asset changes to invalidate page/CDN caches.
 const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261212-a11y-v3",
