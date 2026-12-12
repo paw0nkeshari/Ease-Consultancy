@@ -7,14 +7,17 @@ const failures = [];
 const degradedChecks = [];
 
 let runFormspreeDeliveryTest = false;
+let runDriveUploadTest = false;
 try {
   const eventPath = process.env.GITHUB_EVENT_PATH;
   if (eventPath) {
     const event = JSON.parse(fs.readFileSync(eventPath, "utf8"));
     runFormspreeDeliveryTest = String(event.head_commit?.message || "").includes("[run-formspree-test]");
+    runDriveUploadTest = String(event.head_commit?.message || "").includes("[run-drive-upload-test]");
   }
 } catch (_) {
   runFormspreeDeliveryTest = false;
+  runDriveUploadTest = false;
 }
 
 if (runFormspreeDeliveryTest) {
@@ -43,6 +46,58 @@ if (runFormspreeDeliveryTest) {
     }
   } catch (error) {
     failures.push("Formspree production test failed: " + (error?.message || String(error)));
+  }
+}
+
+
+if (runDriveUploadTest) {
+  try {
+    const stream = "BT /F1 18 Tf 32 120 Td (Ease Consultancy Drive QA) Tj 0 -28 Td /F1 11 Tf (Synthetic test only - no customer information) Tj ET";
+    const objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 460 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      "<< /Length " + Buffer.byteLength(stream, "ascii") + " >>\\nstream\\n" + stream + "\\nendstream"
+    ];
+    let pdf = "%PDF-1.4\\n";
+    const offsets = [0];
+    objects.forEach((object, index) => {
+      offsets.push(Buffer.byteLength(pdf, "ascii"));
+      pdf += (index + 1) + " 0 obj\\n" + object + "\\nendobj\\n";
+    });
+    const xrefOffset = Buffer.byteLength(pdf, "ascii");
+    pdf += "xref\\n0 " + (objects.length + 1) + "\\n0000000000 65535 f \\n";
+    offsets.slice(1).forEach(offset => {
+      pdf += String(offset).padStart(10, "0") + " 00000 n \\n";
+    });
+    pdf += "trailer\\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\\nstartxref\\n" + xrefOffset + "\\n%%EOF";
+
+    const form = new FormData();
+    form.set("full_name", "Ease Consultancy QA Test");
+    form.set("email", "qa-drive-test@easeconsultancy.in");
+    form.set("phone", "0000000000");
+    form.set("service_interest", "Drive Storage QA");
+    form.set("message", "Automated Drive storage verification only. No customer enquiry or personal data.");
+    form.set("document_sharing_consent", "yes");
+    form.set("documents", new Blob([Buffer.from(pdf, "ascii")], { type: "application/pdf" }), "ease-consultancy-drive-qa.pdf");
+
+    const response = await fetch(WORKER + "/api/documents/upload", {
+      method: "POST",
+      headers: { origin: BASE, accept: "application/json" },
+      body: form,
+      signal: AbortSignal.timeout(45000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.ok !== true || Number(payload.uploadedFiles) !== 1 || !payload.reference) {
+      failures.push("Google Drive QA upload failed: HTTP " + response.status + " — " + String(payload.error || "Invalid upload response").slice(0, 200));
+      console.error("FAIL Google Drive QA upload: HTTP", response.status, JSON.stringify({ error: payload.error || null }));
+    } else {
+      console.log("PASS Google Drive QA upload: HTTP " + response.status + ", reference " + payload.reference + ", files " + payload.uploadedFiles);
+    }
+  } catch (error) {
+    failures.push("Google Drive QA upload failed: " + (error?.message || String(error)));
+    console.error("FAIL Google Drive QA upload", error?.message || String(error));
   }
 }
 
