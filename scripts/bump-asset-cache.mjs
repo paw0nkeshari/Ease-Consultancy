@@ -10,8 +10,7 @@ const versions = {
   "ease-nav-search.js": "nav-search-20261212-v1",
   "heading-search-index.js": "nav-search-20261212-v1"
 };
-const assetNames = Object.keys(versions).map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-const assetPattern = new RegExp('(href|src)=(["\\'])(\\./|/)?(' + assetNames + ')(?:\\?[^"\\']*)?\\2', "g");
+const assetPattern = /(href|src)=(["'])(\.\/|\/)?(ease-ai-assistant\.css|ease-ai-assistant\.js|ease-nav-search\.js|heading-search-index\.js)(?:\?[^"']*)?\2/g;
 let scanned = 0;
 let changed = 0;
 let replacements = 0;
