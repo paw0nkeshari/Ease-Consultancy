@@ -31,7 +31,7 @@ for (const width of widths) {
 }
 
 let html = fs.readFileSync(htmlPath, "utf8");
-const originalImg = '<img alt="Pawan Keshari, Founder and Financial Consultant" src="owner.jpeg"/>';
+const originalImg = '<img alt="Ease Consultancy services and business dashboard overview graphic" src="owner.jpeg"/>';
 const srcset = variants.map(item => `${item.filename} ${item.width}w`).join(", ");
 const picture = `<picture><source type="image/webp" srcset="${srcset}" sizes="(max-width: 768px) 80vw, 320px"/><img alt="Pawan Keshari, Founder and Financial Consultant" src="owner.jpeg" width="${displayWidth}" height="${displayHeight}" decoding="async" fetchpriority="high"/></picture>`;
 if (html.includes(originalImg)) {
@@ -45,9 +45,9 @@ fs.writeFileSync(htmlPath, html);
 const best = variants.reduce((min, item) => item.bytes < min.bytes ? item : min, variants[0]);
 const reduction = ((1 - best.bytes / sourceStats.size) * 100).toFixed(1);
 const report = [
-  "# Owner portrait optimisation",
+  "# Owner page image optimisation",
   "",
-  "Generated from the original `owner.jpeg`; the original JPEG is retained as the fallback.",
+  "Generated from the original `owner.jpeg` brand graphic; the original JPEG is retained as the fallback.",
   "",
   `- Original: ${sourceStats.size.toLocaleString("en-IN")} bytes (${displayWidth} × ${displayHeight} display pixels).`,
   ...variants.map(item => `- ${item.filename}: ${item.bytes.toLocaleString("en-IN")} bytes (${item.width}px wide).`),
