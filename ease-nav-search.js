@@ -376,10 +376,10 @@
   window.__EASE_DOCUMENT_INTAKE_LOADER__ = true;
 
   const intake = document.createElement("script");
-  intake.src = "/ease-document-intake.js?build=20261212-doc-intake-v1";
+  intake.src = "/ease-document-intake.js?build=20261212-doc-intake-v2";
   intake.onload = () => {
     const handler = document.createElement("script");
-    handler.src = "/ease-form-handler.js?build=20261212-doc-intake-v1";
+    handler.src = "/ease-form-handler.js?build=20261212-doc-intake-v2";
     document.head.appendChild(handler);
   };
   document.head.appendChild(intake);
