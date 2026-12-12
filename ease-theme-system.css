@@ -1509,3 +1509,129 @@ html body.midnight main .pager > a:visited {
   background: #FFFCF5 !important;
   color: #244A34 !important;
 }
+
+
+/* Final contrast rules on the actual audited component states.
+   Backgrounds are applied to the base element; foregrounds are repeated for
+   link states so both visited and unvisited links stay readable. */
+html body.dark .navbar .nav-links > li > a {
+  color: #F3F4F6 !important;
+}
+html body.midnight .navbar .nav-links > li > a,
+html body.theme-midnight .navbar .nav-links > li > a {
+  color: #EDF2E9 !important;
+}
+html body.dark .primary,
+html body.dark a.primary,
+html body.midnight .primary,
+html body.midnight a.primary,
+html body.theme-midnight .primary,
+html body.theme-midnight a.primary {
+  color: #FFFFFF !important;
+}
+html body.dark .primary:link,
+html body.dark .primary:visited,
+html body.dark a.primary:link,
+html body.dark a.primary:visited,
+html body.midnight .primary:link,
+html body.midnight .primary:visited,
+html body.midnight a.primary:link,
+html body.midnight a.primary:visited,
+html body.theme-midnight .primary:link,
+html body.theme-midnight .primary:visited,
+html body.theme-midnight a.primary:link,
+html body.theme-midnight a.primary:visited {
+  color: #FFFFFF !important;
+}
+
+/* About testimonial title copy is placed on the fixed green banner. */
+html body section.testimonials .testimonial-inner .section-head p,
+html body .testimonials .testimonial-inner .section-head p {
+  color: #FFFFFF !important;
+}
+
+/* Contact CTA link and legal contact links use explicit foreground/surface pairs. */
+html body .cta-box > a {
+  background-color: #FFFFFF !important;
+  color: #24372C !important;
+}
+html body .cta-box > a:link,
+html body .cta-box > a:visited {
+  background-color: #FFFFFF !important;
+  color: #24372C !important;
+}
+html body .legal-contact > a {
+  background-color: #244B39 !important;
+  color: #FFFFFF !important;
+}
+html body .legal-contact > a:link,
+html body .legal-contact > a:visited {
+  background-color: #244B39 !important;
+  color: #FFFFFF !important;
+}
+
+/* Service jump links: set base surface separately from link-state colours. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a {
+  background-color: #FFFCF5 !important;
+  color: #244A34 !important;
+}
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a:link,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .service-quick-nav > a:visited {
+  color: #244A34 !important;
+}
+html body.dark .service-quick-nav > a {
+  background-color: #191F27 !important;
+  color: #F3F4F6 !important;
+}
+html body.dark .service-quick-nav > a:link,
+html body.dark .service-quick-nav > a:visited {
+  color: #F3F4F6 !important;
+}
+html body.midnight .service-quick-nav > a,
+html body.theme-midnight .service-quick-nav > a {
+  background-color: #18251F !important;
+  color: #EDF2E9 !important;
+}
+html body.midnight .service-quick-nav > a:link,
+html body.midnight .service-quick-nav > a:visited,
+html body.theme-midnight .service-quick-nav > a:link,
+html body.theme-midnight .service-quick-nav > a:visited {
+  color: #EDF2E9 !important;
+}
+
+/* The 15CB/Form 146 notice contains both dark panels and light cards.
+   Keep notice links white on the dark-gold notice background in dark themes. */
+html body.dark #main-content .notice a,
+html body.midnight #main-content .notice a,
+html body.theme-midnight #main-content .notice a {
+  color: #FFFFFF !important;
+}
+html body.dark #main-content .notice a:link,
+html body.dark #main-content .notice a:visited,
+html body.midnight #main-content .notice a:link,
+html body.midnight #main-content .notice a:visited,
+html body.theme-midnight #main-content .notice a:link,
+html body.theme-midnight #main-content .notice a:visited {
+  color: #FFFFFF !important;
+}
+
+/* Pager and related-service links sit on pale surfaces on legacy pages. */
+html body.dark main .pager > a,
+html body.midnight main .pager > a,
+html body.theme-midnight main .pager > a {
+  background-color: #FFFCF5 !important;
+  color: #244A34 !important;
+}
+html body.dark main .pager > a:link,
+html body.dark main .pager > a:visited,
+html body.midnight main .pager > a:link,
+html body.midnight main .pager > a:visited,
+html body.theme-midnight main .pager > a:link,
+html body.theme-midnight main .pager > a:visited {
+  color: #244A34 !important;
+}
+html body.dark #main-content .notice a[href$="capital-gain-certificate.html"],
+html body.midnight #main-content .notice a[href$="capital-gain-certificate.html"],
+html body.theme-midnight #main-content .notice a[href$="capital-gain-certificate.html"] {
+  color: #244A34 !important;
+}

@@ -101,6 +101,7 @@ async function checkKeyboardNavigation(route) {
       const name = (
         el.getAttribute("aria-label") ||
         labelledBy ||
+        (el.labels && el.labels.length ? Array.from(el.labels).map(label => label.innerText || label.textContent || "").join(" ") : "") ||
         el.getAttribute("title") ||
         el.getAttribute("alt") ||
         (tag === "input" ? (el.value || el.getAttribute("placeholder") || "") : "") ||
@@ -146,32 +147,45 @@ async function checkKeyboardNavigation(route) {
 }
 
 async function scan(route, theme, viewport) {
-  if (route === "/about.html") {
+  if (route === "/services.html") {
     const themeDebug = await page.evaluate(() => {
-      const nav = document.querySelector('.nav-links a[href$="about.html"]') || document.querySelector('a[href$="about.html"]');
-      const faq = document.querySelector('.ease-faq-head > p');
-      const sheets = Array.from(document.styleSheets).map(sheet => sheet.href).filter(Boolean);
+      const nav = document.querySelector('.navbar .nav-links a[href$="services.html"]') ||
+        document.querySelector('.nav-links a[href$="about.html"]');
+      const jump = document.querySelector('.service-quick-nav a');
+      const primary = document.querySelector('a.primary, .primary');
       const themeSheet = Array.from(document.styleSheets).find(sheet => sheet.href && sheet.href.includes("ease-theme-system.css"));
-      let hasTargetedNavRule = false;
-      try {
-        hasTargetedNavRule = themeSheet ? Array.from(themeSheet.cssRules).some(rule => rule.cssText.includes('a[href$="about.html"]')) : false;
-      } catch {}
-      const primary = document.querySelector(".primary");
-      const formNote = document.querySelector("footer .form-note");
-      const testimonialText = document.querySelector(".testimonial-inner > .section-head > p");
+      const ruleTexts = [];
+      const collect = rules => {
+        for (const rule of Array.from(rules || [])) {
+          if (rule.cssRules) collect(rule.cssRules);
+          else if (rule.selectorText && (/service-quick-nav|nav-links > li > a:visited|a\.primary:visited/.test(rule.selectorText))) {
+            ruleTexts.push(rule.cssText);
+          }
+        }
+      };
+      try { if (themeSheet) collect(themeSheet.cssRules); } catch {}
+      const bodyStyle = getComputedStyle(document.body);
+      const navStyle = nav ? getComputedStyle(nav) : null;
+      const jumpStyle = jump ? getComputedStyle(jump) : null;
+      const primaryStyle = primary ? getComputedStyle(primary) : null;
       return {
         bodyClass: document.body.className,
-        themeSheetLoaded: Boolean(themeSheet),
+        bodyThemeMuted: bodyStyle.getPropertyValue("--theme-muted").trim(),
+        bodyThemeLink: bodyStyle.getPropertyValue("--theme-link").trim(),
         themeSheetUrl: themeSheet?.href || null,
-        themeMuted: getComputedStyle(document.body).getPropertyValue("--theme-muted").trim(),
-        hasTargetedNavRule,
-        navColor: nav ? getComputedStyle(nav).color : null,
-        navBackground: nav ? getComputedStyle(nav).backgroundColor : null,
-        primaryColor: primary ? getComputedStyle(primary).color : null,
-        primaryBackground: primary ? getComputedStyle(primary).backgroundColor : null,
-        formNoteColor: formNote ? getComputedStyle(formNote).color : null,
-        testimonialColor: testimonialText ? getComputedStyle(testimonialText).color : null,
-        styleSheets: sheets.filter(url => /ease-ai-assistant|ease-theme-system/.test(url))
+        navHref: nav?.getAttribute("href") || null,
+        navMatchesDarkSelector: Boolean(nav && nav.matches("html body.dark .navbar .nav-links > li > a")),
+        navIsVisited: Boolean(nav && nav.matches(":visited")),
+        navColor: navStyle?.color || null,
+        navBackground: navStyle?.backgroundColor || null,
+        jumpHref: jump?.getAttribute("href") || null,
+        jumpMatchesDarkSelector: Boolean(jump && jump.matches("html body.dark .service-quick-nav > a")),
+        jumpIsVisited: Boolean(jump && jump.matches(":visited")),
+        jumpColor: jumpStyle?.color || null,
+        jumpBackground: jumpStyle?.backgroundColor || null,
+        primaryColor: primaryStyle?.color || null,
+        primaryBackground: primaryStyle?.backgroundColor || null,
+        themeRules: ruleTexts.slice(-18)
       };
     });
     console.log("THEME DEBUG", theme, JSON.stringify(themeDebug));
