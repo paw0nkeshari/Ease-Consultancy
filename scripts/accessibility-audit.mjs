@@ -232,16 +232,18 @@ try {
       // Wait for the shared theme stylesheet's CSSOM to be populated before
       // measuring colour contrast. A CSSStyleSheet object can appear in
       // document.styleSheets while its network response is still loading.
-      await page.waitForFunction(() =>
-        Array.from(document.styleSheets).some(sheet => {
-          if (!sheet.href || !sheet.href.includes("ease-theme-system.css") || sheet.disabled) return false;
+      await page.waitForFunction(() => {
+        const link = document.querySelector('link[rel="stylesheet"][href*="ease-theme-system.css"]');
+        if (!link) return false;
+        return Array.from(document.styleSheets).some(sheet => {
+          if (sheet.href !== link.href || sheet.disabled) return false;
           try {
             return Boolean(sheet.cssRules && sheet.cssRules.length > 0);
           } catch {
             return false;
           }
-        }), null, { timeout: 20000 }
-      );
+        });
+      }, null, { timeout: 20000 });
       await page.waitForTimeout(150);
       await page.waitForFunction(() => document.querySelector(".ease-skip-link"), null, { timeout: 15000 });
       await page.addScriptTag({ path: axePath });
