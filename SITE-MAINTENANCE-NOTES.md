@@ -46,6 +46,15 @@ Last account inspection: 12 December 2026.
 ## Accessibility release gate
 Run automated checks and manual keyboard/screen-reader checks. Cover landmarks, heading order, accessible names, form labels and errors, focus visibility/order, dialog focus management, escape behaviour, contrast in all three themes, zoom/reflow, reduced motion, touch targets, and dynamic status announcements. Test at minimum keyboard-only navigation plus NVDA with Firefox or Chrome; record browser, screen reader, pages, issues and retest status. Target WCAG 2.2 AA; automated scans alone do not establish conformance.
 
+
+## Verified optimisation changes — 12 December 2026
+
+- AI knowledge JavaScript payload reduced from 838,967 to 628,202 bytes (210,765 bytes / 25.1% smaller). The JSON mirror was reduced from 575,858 to 365,094 bytes. All 102 page records remain; the assistant derives duplicate search text from section content.
+- Heading search index reduced from 269,902 to 209,456 bytes (60,446 bytes / 22.4% smaller) by moving repeated page titles into a 101-entry lookup map. All 1,335 heading records remain.
+- The navigation search helper and the privacy/terms universal search pages now resolve titles through the shared title map.
+- The owner portrait `owner.jpeg` remains approximately 2 MB and has not yet been recompressed. Keep the original in place until the binary asset can be processed, visually compared, and committed with a responsive modern-format version and fallback.
+- The Worker now has a repository source file at `ease-ai-worker/index.js`; the production version uses streaming request-size enforcement and JSON content-type validation. A live smoke suite checks origin rejection, unsupported methods, non-JSON rejection and chunked oversized requests.
+
 ## Release checklist
 1. Review the diff and retain a clean rollback point.
 2. Run HTML/JS syntax, link, duplicate-ID, search-index and AI knowledge QA.
