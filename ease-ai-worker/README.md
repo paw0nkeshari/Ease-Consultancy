@@ -67,7 +67,7 @@ The document-storage module is `drive-storage.js`, imported by `index.js`.
 - No antivirus / malware scanning is currently performed. Do not describe the upload as malware-scanned or recommend uploading executable files.
 
 ### Release gate
-The Worker module and KV binding are deployed, but the public website form must not be switched to Drive until the Google OAuth Client ID and secret have been configured, owner authorisation is completed, and a harmless sample PDF is successfully uploaded and verified in the owner account. Keep the currently working intake destination until this gate passes.
+The public document-intake form is already wired to this Worker endpoint by `ease-form-handler.js`. Cloudflare metadata confirms that the KV and secret bindings exist, but it does not prove the Drive OAuth grant is connected or that a real upload works. Do not report successful file delivery until the approved owner OAuth connection is verified and a harmless sample PDF is uploaded and confirmed in the owner account. If verification is incomplete, retain the existing phone/WhatsApp contact paths and do not silently reroute ordinary enquiry forms.
 
 
 ## Current account verification — 13 December 2026
