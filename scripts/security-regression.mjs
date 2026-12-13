@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { handleDriveDocumentUpload } from "../ease-ai-worker/drive-storage.js";
+import worker from "../ease-ai-worker/index.js";
 
 const workerSource = await readFile(new URL("../ease-ai-worker/index.js", import.meta.url), "utf8");
 const driveSource = await readFile(new URL("../ease-ai-worker/drive-storage.js", import.meta.url), "utf8");
 const securityTxt = await readFile(new URL("../.well-known/security.txt", import.meta.url), "utf8");
 const jekyllConfig = await readFile(new URL("../_config.yml", import.meta.url), "utf8");
+const assistantSource = await readFile(new URL("../ease-ai-assistant.js", import.meta.url), "utf8");
+const publicConfig = await readFile(new URL("../ease-ai-config.js", import.meta.url), "utf8");
+const formHandlerSource = await readFile(new URL("../ease-form-handler.js", import.meta.url), "utf8");
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
   assert.match(workerSource, /const limit = 18_000/);
@@ -89,4 +93,109 @@ test("normal multipart submission still parses and reaches the existing Drive au
   assert.equal(response.status, 502);
   const payload = await response.json();
   assert.match(payload.error, /Google Drive has not been connected by the document-storage owner/i);
+});
+
+
+const SECURITY_HEADER_EXPECTATIONS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer"
+};
+
+function assertSecurityHeaders(response) {
+  for (const [name, value] of Object.entries(SECURITY_HEADER_EXPECTATIONS)) {
+    assert.equal(response.headers.get(name), value, `missing or incorrect ${name}`);
+  }
+}
+
+test("Worker API responses and CORS preflight carry defensive response headers", async () => {
+  const env = {
+    ALLOWED_ORIGINS: "https://easeconsultancy.in,https://www.easeconsultancy.in",
+    RATE_LIMITER: { limit: async () => ({ success: true }) }
+  };
+  const health = await worker.fetch(new Request("https://worker.test/health"), env);
+  assert.equal(health.status, 200);
+  assertSecurityHeaders(health);
+  assert.equal(health.headers.get("Cache-Control"), "no-store");
+
+  const preflight = await worker.fetch(new Request("https://worker.test/api/chat", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://easeconsultancy.in",
+      "Access-Control-Request-Method": "POST"
+    }
+  }), env);
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "https://easeconsultancy.in");
+  assertSecurityHeaders(preflight);
+});
+
+test("Worker strictly rejects unapproved origins and preserves method restrictions", async () => {
+  const env = {
+    ALLOWED_ORIGINS: "https://easeconsultancy.in",
+    RATE_LIMITER: { limit: async () => ({ success: true }) }
+  };
+  const denied = await worker.fetch(new Request("https://worker.test/api/chat", {
+    method: "POST",
+    headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "test" })
+  }), env);
+  assert.equal(denied.status, 403);
+  assertSecurityHeaders(denied);
+  assert.equal(denied.headers.get("Access-Control-Allow-Origin"), null);
+
+  const methodDenied = await worker.fetch(new Request("https://worker.test/api/chat", {
+    method: "GET",
+    headers: { Origin: "https://easeconsultancy.in" }
+  }), env);
+  assert.equal(methodDenied.status, 405);
+  assertSecurityHeaders(methodDenied);
+});
+
+test("Worker native rate-limit binding blocks requests before provider calls", async () => {
+  let calls = 0;
+  const env = {
+    ALLOWED_ORIGINS: "https://easeconsultancy.in",
+    RATE_LIMITER: { limit: async () => { calls += 1; return { success: false }; } }
+  };
+  const response = await worker.fetch(new Request("https://worker.test/api/chat", {
+    method: "POST",
+    headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "security regression" })
+  }), env);
+  assert.equal(calls, 1);
+  assert.equal(response.status, 429);
+  assertSecurityHeaders(response);
+  assert.match((await response.json()).error, /too many requests/i);
+});
+
+test("provider and Drive credentials remain server-side; browser renderer treats AI output as text", () => {
+  assert.match(workerSource, /env\.GEMINI_API_KEY/);
+  assert.match(driveSource, /env\.GOOGLE_OAUTH_CLIENT_SECRET/);
+  assert.match(driveSource, /crypto\.subtle\.encrypt/);
+  assert.match(driveSource, /crypto\.subtle\.decrypt/);
+  assert.match(driveSource, /AES-GCM/);
+
+  const browserCode = publicConfig + "\n" + assistantSource + "\n" + formHandlerSource;
+  assert.doesNotMatch(browserCode, /AIza[0-9A-Za-z_-]{30,}/);
+  assert.doesNotMatch(browserCode, /(?:GEMINI_API_KEY|GOOGLE_OAUTH_CLIENT_SECRET|DRIVE_TOKEN_ENCRYPTION_KEY)\s*[:=]\s*["'`][^"'`]+/);
+
+  const start = assistantSource.indexOf("const renderAssistantText");
+  const end = assistantSource.indexOf("const say =", start);
+  assert.ok(start >= 0 && end > start, "the safe assistant renderer must remain present");
+  const renderer = assistantSource.slice(start, end);
+  assert.match(renderer, /document\.createTextNode/);
+  assert.match(renderer, /textContent/);
+  assert.doesNotMatch(renderer, /innerHTML\s*=/);
+});
+
+test("document upload responses retain no-store and defensive headers when storage is unavailable", async () => {
+  const response = await handleDriveDocumentUpload(
+    new Request("https://worker.test/api/documents/upload", { method: "POST", body: new FormData() }),
+    {},
+    {}
+  );
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assertSecurityHeaders(response);
 });
