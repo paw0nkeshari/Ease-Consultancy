@@ -1803,3 +1803,135 @@ html body .universal-search-box input:focus-visible {
   box-shadow: none !important;
   background: transparent !important;
 }
+
+
+/* WCAG 2.2 AA remediation pass 2 — audited component states.
+   Keep the existing layout and interactions; only pair foreground/background
+   colours on the controls identified by the 13 Dec axe-core report. */
+
+/* Active navigation links: explicit readable colours for all link states. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links > li > a.active,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links > li > a.active:link,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links > li > a.active:visited {
+  color: #202A23 !important;
+  background: #E8EFE8 !important;
+}
+html body.dark .navbar .nav-links > li > a.active,
+html body.dark .navbar .nav-links > li > a.active:link,
+html body.dark .navbar .nav-links > li > a.active:visited {
+  color: #FFFFFF !important;
+  background: #263A31 !important;
+}
+html body.midnight .navbar .nav-links > li > a.active,
+html body.midnight .navbar .nav-links > li > a.active:link,
+html body.midnight .navbar .nav-links > li > a.active:visited,
+html body.theme-midnight .navbar .nav-links > li > a.active,
+html body.theme-midnight .navbar .nav-links > li > a.active:link,
+html body.theme-midnight .navbar .nav-links > li > a.active:visited {
+  color: #FFFFFF !important;
+  background: #315B45 !important;
+}
+
+/* Homepage update-category filter controls. */
+html body button[data-filter] {
+  background: #E8EFE8 !important;
+  color: #202A23 !important;
+  border: 1px solid #7B877A !important;
+}
+html body button[data-filter="all"],
+html body button[data-filter][aria-pressed="true"],
+html body button[data-filter].active {
+  background: #294737 !important;
+  color: #FFFFFF !important;
+  border-color: #294737 !important;
+}
+html body.dark button[data-filter] {
+  background: #263A31 !important;
+  color: #F3F4F6 !important;
+  border-color: #65717D !important;
+}
+html body.dark button[data-filter="all"],
+html body.dark button[data-filter][aria-pressed="true"],
+html body.dark button[data-filter].active {
+  background: #356B54 !important;
+  color: #FFFFFF !important;
+  border-color: #356B54 !important;
+}
+html body.midnight button[data-filter],
+html body.theme-midnight button[data-filter] {
+  background: #293B31 !important;
+  color: #EDF2E9 !important;
+  border-color: #66796A !important;
+}
+html body.midnight button[data-filter="all"],
+html body.midnight button[data-filter][aria-pressed="true"],
+html body.midnight button[data-filter].active,
+html body.theme-midnight button[data-filter="all"],
+html body.theme-midnight button[data-filter][aria-pressed="true"],
+html body.theme-midnight button[data-filter].active {
+  background: #315B45 !important;
+  color: #FFFFFF !important;
+  border-color: #315B45 !important;
+}
+
+/* Service selector on the contact form. */
+html body #serviceInterest,
+html body select#serviceInterest {
+  background: var(--theme-input) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body #serviceInterest option {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+}
+
+/* Secondary actions and jump links must retain contrast in dark themes. */
+html body.dark .btn-secondary,
+html body.dark a.btn-secondary,
+html body.dark .service-quick-nav > a,
+html body.dark .service-quick-nav > a:link,
+html body.dark .service-quick-nav > a:visited {
+  background: #202833 !important;
+  color: #F3F4F6 !important;
+  border-color: #65717D !important;
+}
+html body.midnight .btn-secondary,
+html body.midnight a.btn-secondary,
+html body.theme-midnight .btn-secondary,
+html body.theme-midnight a.btn-secondary,
+html body.midnight .service-quick-nav > a,
+html body.midnight .service-quick-nav > a:link,
+html body.midnight .service-quick-nav > a:visited,
+html body.theme-midnight .service-quick-nav > a,
+html body.theme-midnight .service-quick-nav > a:link,
+html body.theme-midnight .service-quick-nav > a:visited {
+  background: #202D25 !important;
+  color: #EDF2E9 !important;
+  border-color: #66796A !important;
+}
+
+/* Floating quick links and contact-strip primary action. */
+html body #ease-bottom-quicklinks > a,
+html body #ease-bottom-quicklinks > a:link,
+html body #ease-bottom-quicklinks > a:visited,
+html body.dark #ease-bottom-quicklinks > a,
+html body.dark #ease-bottom-quicklinks > a:link,
+html body.dark #ease-bottom-quicklinks > a:visited,
+html body.midnight #ease-bottom-quicklinks > a,
+html body.midnight #ease-bottom-quicklinks > a:link,
+html body.midnight #ease-bottom-quicklinks > a:visited,
+html body.theme-midnight #ease-bottom-quicklinks > a,
+html body.theme-midnight #ease-bottom-quicklinks > a:link,
+html body.theme-midnight #ease-bottom-quicklinks > a:visited {
+  background: #294737 !important;
+  color: #FFFFFF !important;
+  border-color: #294737 !important;
+}
+html body .contact-strip > .btn-primary.btn,
+html body .contact-strip > .btn-primary.btn:link,
+html body .contact-strip > .btn-primary.btn:visited {
+  background: #294737 !important;
+  color: #FFFFFF !important;
+  border-color: #294737 !important;
+}
