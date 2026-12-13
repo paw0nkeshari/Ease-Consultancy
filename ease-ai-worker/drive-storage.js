@@ -413,7 +413,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
   } catch (error) {
     const status = error.status === 413 ? 413 : error.status === 400 ? 400 : 502;
     return driveJson({
-      error: status === 413 ? "The selected documents exceed the allowed upload size." :
+      error: status === 413 ? "The submission is larger than the 20 MB total limit." :
         status === 400 ? safeDriveText(error.message, 220) :
         error.message === "Google Drive has not been connected by the document-storage owner." ? error.message :
         error.message === "Google Drive connection is not configured yet." ? "Google Drive connection is being configured. Please try again after setup." :
