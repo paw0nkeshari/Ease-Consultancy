@@ -131,7 +131,7 @@ async function ensureDriveRoot(env, accessToken) {
   return folder.id;
 }
 
-function limitedRequestBody(request, maxBytes) {
+function limitedBodyResponse(request, maxBytes) {
   const rawLength = request.headers.get("Content-Length");
   if (rawLength !== null) {
     const declaredLength = Number(rawLength);
@@ -183,14 +183,7 @@ function limitedRequestBody(request, maxBytes) {
 
   const headers = new Headers(request.headers);
   headers.delete("Content-Length");
-  return new Request(request.url, {
-    method: request.method,
-    headers,
-    body: limitedBody,
-    signal: request.signal,
-    redirect: "manual",
-    duplex: "half"
-  });
+  return new Response(limitedBody, { headers });
 }
 
 function safeExtension(name) {
@@ -333,10 +326,10 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     if (!env.DRIVE_TOKEN_STORE || !env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET || !env.DRIVE_TOKEN_ENCRYPTION_KEY) {
       return driveJson({ error: "Secure document storage is being configured. Please contact Ease Consultancy directly for now." }, 503, cors);
     }
-    const boundedRequest = limitedRequestBody(request, MAX_TOTAL_BYTES + 256_000);
+    const boundedBody = limitedBodyResponse(request, MAX_TOTAL_BYTES + 256_000);
     let form;
     try {
-      form = await boundedRequest.formData();
+      form = await boundedBody.formData();
     } catch (error) {
       if (error?.status) throw error;
       const invalid = new Error("The document submission could not be parsed.");
