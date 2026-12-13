@@ -15,9 +15,9 @@ test("AI JSON endpoint retains its strict streaming request cap", () => {
 });
 
 test("document intake enforces a stream cap before multipart parsing", () => {
-  assert.match(driveSource, /function limitedRequestBody\(request, maxBytes\)/);
-  assert.match(driveSource, /const boundedRequest = limitedRequestBody\(request, MAX_TOTAL_BYTES \+ 256_000\)/);
-  assert.match(driveSource, /form = await boundedRequest\.formData\(\)/);
+  assert.match(driveSource, /function limitedBodyResponse\(request, maxBytes\)/);
+  assert.match(driveSource, /const boundedBody = limitedBodyResponse\(request, MAX_TOTAL_BYTES \+ 256_000\)/);
+  assert.match(driveSource, /form = await boundedBody\.formData\(\)/);
   assert.match(driveSource, /MAX_FILES = 8/);
   assert.match(driveSource, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
   assert.match(driveSource, /MAX_TOTAL_BYTES = 20 \* 1024 \* 1024/);
