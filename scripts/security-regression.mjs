@@ -176,9 +176,9 @@ test("provider and Drive credentials remain server-side; browser renderer treats
   assert.match(driveSource, /crypto\.subtle\.decrypt/);
   assert.match(driveSource, /AES-GCM/);
 
-  const browserCode = publicConfig + "\\n" + assistantSource + "\\n" + formHandlerSource;
+  const browserCode = publicConfig + "\n" + assistantSource + "\n" + formHandlerSource;
   assert.doesNotMatch(browserCode, /AIza[0-9A-Za-z_-]{30,}/);
-  assert.doesNotMatch(browserCode, /(?:GEMINI_API_KEY|GOOGLE_OAUTH_CLIENT_SECRET|DRIVE_TOKEN_ENCRYPTION_KEY )\s*[:=]\\s*["'`][^"'`]+/);
+  assert.doesNotMatch(browserCode, /(?:GEMINI_API_KEY|GOOGLE_OAUTH_CLIENT_SECRET|DRIVE_TOKEN_ENCRYPTION_KEY)\s*[:=]\s*["'`][^"'`]+/);
 
   const start = assistantSource.indexOf("const renderAssistantText");
   const end = assistantSource.indexOf("const say =", start);
