@@ -10,7 +10,7 @@ Ease Consultancy provides accounting, taxation, audit, compliance, financial and
 - GitHub Actions validates the site and publishes the production site.
 - Shared navigation search uses `heading-search-index.js` and `ease-nav-search.js`.
 - The website supports three visual themes: light, dark and midnight.
-- Enquiry forms use the configured Formspree endpoint. Do not change the endpoint without an approved migration and delivery test.
+- Ordinary contact, feedback, career-interest and consultation forms use the configured Formspree endpoint. The document-intake form is a separate multipart flow through the Cloudflare Worker to private Google Drive storage. Do not change Formspree or document-storage routes without an approved migration and separate delivery tests.
 - The AI assistant calls the Cloudflare Worker `ease-consultancy-ai` first and falls back to the local retrieval-based Self AI knowledge index after the configured 8-second Gemini timeout.
 - The Gemini API key is stored only as the Cloudflare Worker secret `GEMINI_API_KEY`; never commit it.
 - The Worker source is version-controlled at `ease-ai-worker/index.js`.
@@ -29,7 +29,7 @@ Ease Consultancy provides accounting, taxation, audit, compliance, financial and
 ## Current quality and security checks
 
 GitHub Actions includes:
-- Static JavaScript syntax and AI knowledge consistency checks.
+- Static JavaScript syntax, security regression checks for the document-upload stream cap, and AI knowledge consistency checks.
 - SEO, sitemap, internal-link, form and public-build checks.
 - Chromium smoke tests at desktop, tablet and mobile viewports.
 - Responsive spacing/layout audit across sitemap pages.

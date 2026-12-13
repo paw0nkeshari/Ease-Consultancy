@@ -18,11 +18,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
       - name: Check JavaScript syntax
         run: |
           node --check ease-form-handler.js
           node --check ease-ai-config.js
           node --check ease-ai-worker/index.js
+          node --check ease-ai-worker/drive-storage.js
+          node --check scripts/security-regression.mjs
           node --check ease-ai-assistant.js
           node --check ease-ai-knowledge.js
           node --check heading-search-index.js
@@ -30,6 +37,9 @@ jobs:
           node --check scripts/ai-knowledge-qa.mjs
           node --check scripts/live-smoke.mjs
           node --check scripts/layout-audit.mjs
+
+      - name: Run security regression checks
+        run: node scripts/security-regression.mjs
 
       - name: Validate AI knowledge index and multilingual question mappings
         run: node scripts/ai-knowledge-qa.mjs

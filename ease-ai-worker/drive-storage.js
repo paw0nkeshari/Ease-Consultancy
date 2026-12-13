@@ -131,6 +131,61 @@ async function ensureDriveRoot(env, accessToken) {
   return folder.id;
 }
 
+function limitedBodyResponse(request, maxBytes) {
+  const rawLength = request.headers.get("Content-Length");
+  if (rawLength !== null) {
+    const declaredLength = Number(rawLength);
+    if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
+      const error = new Error("The document submission has an invalid size header.");
+      error.status = 400;
+      throw error;
+    }
+    if (declaredLength > maxBytes) {
+      const error = new Error("The submission is larger than the 20 MB total limit.");
+      error.status = 413;
+      throw error;
+    }
+  }
+
+  if (!request.body) {
+    const error = new Error("The document submission body is missing.");
+    error.status = 400;
+    throw error;
+  }
+
+  const reader = request.body.getReader();
+  let totalBytes = 0;
+  const limitedBody = new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
+        }
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel().catch(() => {});
+          const error = new Error("The submission is larger than the 20 MB total limit.");
+          error.status = 413;
+          controller.error(error);
+          return;
+        }
+        controller.enqueue(value);
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+    async cancel(reason) {
+      await reader.cancel(reason).catch(() => {});
+    }
+  });
+
+  const headers = new Headers(request.headers);
+  headers.delete("Content-Length");
+  return new Response(limitedBody, { headers });
+}
+
 function safeExtension(name) {
   return (String(name || "").split(".").pop() || "").toLowerCase();
 }
@@ -271,11 +326,16 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     if (!env.DRIVE_TOKEN_STORE || !env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET || !env.DRIVE_TOKEN_ENCRYPTION_KEY) {
       return driveJson({ error: "Secure document storage is being configured. Please contact Ease Consultancy directly for now." }, 503, cors);
     }
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > MAX_TOTAL_BYTES + 256_000) {
-      return driveJson({ error: "The submission is larger than the 20 MB total limit." }, 413, cors);
+    const boundedBody = limitedBodyResponse(request, MAX_TOTAL_BYTES + 256_000);
+    let form;
+    try {
+      form = await boundedBody.formData();
+    } catch (error) {
+      if (error?.status) throw error;
+      const invalid = new Error("The document submission could not be parsed.");
+      invalid.status = 400;
+      throw invalid;
     }
-    const form = await request.formData();
     const name = safeDriveText(form.get("full_name"), 140);
     const email = safeDriveText(form.get("email"), 180).toLowerCase();
     const phone = safeDriveText(form.get("phone"), 40);
@@ -353,7 +413,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
   } catch (error) {
     const status = error.status === 413 ? 413 : error.status === 400 ? 400 : 502;
     return driveJson({
-      error: status === 413 ? "The selected documents exceed the allowed upload size." :
+      error: status === 413 ? "The submission is larger than the 20 MB total limit." :
         status === 400 ? safeDriveText(error.message, 220) :
         error.message === "Google Drive has not been connected by the document-storage owner." ? error.message :
         error.message === "Google Drive connection is not configured yet." ? "Google Drive connection is being configured. Please try again after setup." :
