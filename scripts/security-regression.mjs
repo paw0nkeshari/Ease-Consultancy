@@ -170,23 +170,23 @@ test("Worker native rate-limit binding blocks requests before provider calls", a
 });
 
 test("provider and Drive credentials remain server-side; browser renderer treats AI output as text", () => {
-  assert.match(workerSource, /env\\.GEMINI_API_KEY/);
-  assert.match(driveSource, /env\\.GOOGLE_OAUTH_CLIENT_SECRET/);
-  assert.match(driveSource, /crypto\\.subtle\\.encrypt/);
-  assert.match(driveSource, /crypto\\.subtle\\.decrypt/);
+  assert.match(workerSource, /env\.GEMINI_API_KEY/);
+  assert.match(driveSource, /env\.GOOGLE_OAUTH_CLIENT_SECRET/);
+  assert.match(driveSource, /crypto\.subtle\.encrypt/);
+  assert.match(driveSource, /crypto\.subtle\.decrypt/);
   assert.match(driveSource, /AES-GCM/);
 
   const browserCode = publicConfig + "\\n" + assistantSource + "\\n" + formHandlerSource;
   assert.doesNotMatch(browserCode, /AIza[0-9A-Za-z_-]{30,}/);
-  assert.doesNotMatch(browserCode, /(?:GEMINI_API_KEY|GOOGLE_OAUTH_CLIENT_SECRET|DRIVE_TOKEN_ENCRYPTION_KEY)\\s*[:=]\\s*["'`][^"'`]+/);
+  assert.doesNotMatch(browserCode, /(?:GEMINI_API_KEY|GOOGLE_OAUTH_CLIENT_SECRET|DRIVE_TOKEN_ENCRYPTION_KEY )\s*[:=]\\s*["'`][^"'`]+/);
 
   const start = assistantSource.indexOf("const renderAssistantText");
   const end = assistantSource.indexOf("const say =", start);
   assert.ok(start >= 0 && end > start, "the safe assistant renderer must remain present");
   const renderer = assistantSource.slice(start, end);
-  assert.match(renderer, /document\\.createTextNode/);
+  assert.match(renderer, /document\.createTextNode/);
   assert.match(renderer, /textContent/);
-  assert.doesNotMatch(renderer, /innerHTML\\s*=/);
+  assert.doesNotMatch(renderer, /innerHTML\s*=/);
 });
 
 test("document upload responses retain no-store and defensive headers when storage is unavailable", async () => {
