@@ -110,7 +110,7 @@ A repository scan, static code review, or Cloudflare configuration read is not p
 
 ## 13 December 2026 — security hardening review
 
-- A protected branch `security-hardening-2026-12-13` was created from the then-current `main` head before changes. Production `main` and Cloudflare deployments were not modified during this review.
+- An isolated feature branch `security-hardening-2026-12-13` was created from the then-current `main` head before changes; no branch-protection rule was changed. Production `main` and Cloudflare deployments were not modified during this review.
 - Added a server-side streaming cap to the document-upload endpoint in the isolated source branch, before multipart parsing. The existing per-file, file-count, aggregate-file-size and file-signature validations remain unchanged. This change is not yet deployed to the production Worker.
 - Added a public `/.well-known/security.txt` disclosure contact and explicitly included the hidden `.well-known` directory in the Jekyll build configuration.
 - Cloudflare read-only settings review confirmed exact origin configuration, the secret binding names, the private Drive KV binding, a 12-per-60-second native rate-limit binding, disabled preview URLs and disabled invocation logging. Secret values were not accessed.
