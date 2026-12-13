@@ -16,7 +16,7 @@ This is the version-controlled source for the Cloudflare Worker `ease-consultanc
 - POST-only chat/update API; public health endpoint.
 - JSON content-type validation for AI chat/update requests.
 - Streaming request-body cap of 18,000 bytes for AI chat/update requests, including requests without a Content-Length header.
-- Streaming request-body cap of 20 MB plus 256 KB multipart overhead for document uploads, enforced before multipart parsing, including requests without a Content-Length header.
+- Source-branch hardening: streaming request-body cap of 20 MB plus 256 KB multipart overhead for document uploads, enforced before multipart parsing, including requests without a Content-Length header. This is pending production Worker deployment and live verification.
 - Message, history and knowledge truncation before sending to Gemini.
 - Native Cloudflare Worker Rate Limiting binding: 12 requests per 60 seconds per client IP, with a 60-second mitigation timeout. Cloudflare's rate-limit counters are region-scoped, not a global quota; retain usage monitoring and review higher-level edge controls if traffic grows.
 - API key is accessed only through the `GEMINI_API_KEY` secret binding.
