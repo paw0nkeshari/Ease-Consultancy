@@ -1,0 +1,4 @@
+Canonical: https://easeconsultancy.in/.well-known/security.txt
+Contact: https://easeconsultancy.in/contact.html
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, hi
