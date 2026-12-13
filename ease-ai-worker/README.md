@@ -14,8 +14,9 @@ This is the version-controlled source for the Cloudflare Worker `ease-consultanc
 
 - Exact origin allowlist and CORS response headers.
 - POST-only chat/update API; public health endpoint.
-- JSON content-type validation.
-- Streaming request-body cap of 18,000 bytes, including requests without a Content-Length header.
+- JSON content-type validation for AI chat/update requests.
+- Streaming request-body cap of 18,000 bytes for AI chat/update requests, including requests without a Content-Length header.
+- Streaming request-body cap of 20 MB plus 256 KB multipart overhead for document uploads, enforced before multipart parsing, including requests without a Content-Length header.
 - Message, history and knowledge truncation before sending to Gemini.
 - Native Cloudflare Worker Rate Limiting binding: 12 requests per 60 seconds per client IP, with a 60-second mitigation timeout. Cloudflare's rate-limit counters are region-scoped, not a global quota; retain usage monitoring and review higher-level edge controls if traffic grows.
 - API key is accessed only through the `GEMINI_API_KEY` secret binding.
@@ -56,7 +57,8 @@ The document-storage module is `drive-storage.js`, imported by `index.js`.
 - `POST /api/documents/upload`: accepts same-origin multipart form submissions and stores the files privately in Drive.
 
 ### Server-side validation
-- Maximum 8 files, 8 MB each, 20 MB total.
+- Request stream is capped before multipart parsing at 20 MB plus 256 KB for multipart overhead, so an absent Content-Length header does not bypass the early limit.
+- Maximum 8 files, 8 MB each, 20 MB combined file content.
 - Accepted formats: PDF, JPG/JPEG, PNG, DOC, DOCX, XLS, XLSX and CSV.
 - Checks filename extension and file signatures for supported binary types before upload.
 - Uses Google Drive resumable uploads. If a file upload or submission manifest fails, already-created submission files and the submission folder are deleted.
@@ -66,3 +68,12 @@ The document-storage module is `drive-storage.js`, imported by `index.js`.
 
 ### Release gate
 The Worker module and KV binding are deployed, but the public website form must not be switched to Drive until the Google OAuth Client ID and secret have been configured, owner authorisation is completed, and a harmless sample PDF is successfully uploaded and verified in the owner account. Keep the currently working intake destination until this gate passes.
+
+
+## Current account verification — 13 December 2026
+
+- The deployed Worker has the expected origin allowlist, four named secret bindings, the Drive KV binding, and the native 12 requests / 60 seconds per-IP rate-limit binding. Secret values and KV token contents are not exposed by this review.
+- Invocation logging and Logpush are disabled; Worker preview URLs are disabled. Keep them disabled unless a documented operational need, data-minimisation plan and retention controls are approved.
+- The connected Cloudflare account did not return an active DNS zone for `easeconsultancy.in`. Do not assume zone-level WAF/firewall rules are protecting this hostname; confirm which account/provider is authoritative before making edge-rule changes.
+- The production `workers.dev` hostname must remain enabled because `ease-ai-config.js` and the Drive OAuth redirect URI depend on it.
+- Cloudflare metadata proves binding configuration only. It does not prove the Drive owner OAuth grant is connected or that an end-to-end sample upload works.
