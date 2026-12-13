@@ -57,7 +57,7 @@ The document-storage module is `drive-storage.js`, imported by `index.js`.
 - `POST /api/documents/upload`: accepts same-origin multipart form submissions and stores the files privately in Drive.
 
 ### Server-side validation
-- Request stream is capped before multipart parsing at 20 MB plus 256 KB for multipart overhead, so an absent Content-Length header does not bypass the early limit.
+- Pending production rollout: the source branch caps the request stream before multipart parsing at 20 MB plus 256 KB for multipart overhead, including requests without a Content-Length header. This control is not active in production until the new Worker version is deployed and verified.
 - Maximum 8 files, 8 MB each, 20 MB combined file content.
 - Accepted formats: PDF, JPG/JPEG, PNG, DOC, DOCX, XLS, XLSX and CSV.
 - Checks filename extension and file signatures for supported binary types before upload.
