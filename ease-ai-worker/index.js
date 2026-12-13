@@ -1,11 +1,16 @@
 import { handleDriveOAuthRoute, handleDriveDocumentUpload } from "./drive-storage.js";
 const MODEL = "gemini-3.5-flash-lite";
+const SECURITY_HEADERS = Object.freeze({
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer"
+});
 const buckets = new Map();
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
+    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
   });
 }
 function allowedOrigins(env) {
@@ -278,8 +283,8 @@ export default {
     const cors = corsHeaders(origin, env);
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
-      if (!cors["Access-Control-Allow-Origin"]) return new Response(null, { status: 403 });
-      return new Response(null, { status: 204, headers: cors });
+      if (!cors["Access-Control-Allow-Origin"]) return new Response(null, { status: 403, headers: SECURITY_HEADERS });
+      return new Response(null, { status: 204, headers: { ...SECURITY_HEADERS, ...cors } });
     }
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "Ease AI Assistant", model: MODEL }, 200, cors);
