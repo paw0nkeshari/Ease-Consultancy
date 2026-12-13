@@ -1803,3 +1803,109 @@ html body .universal-search-box input:focus-visible {
   box-shadow: none !important;
   background: transparent !important;
 }
+
+
+/* 13 Dec 2026 — final WCAG 2.2 AA contrast overrides.
+   These rules intentionally target only the controls identified by the
+   production axe audit. They preserve the vintage palette and behaviour. */
+
+/* Active navigation: readable in all three themes, including visited links. */
+html body.dark .navbar .nav-links > li > a.active,
+html body.dark .navbar .nav-links > li > a.active:link,
+html body.dark .navbar .nav-links > li > a.active:visited,
+html body.midnight .navbar .nav-links > li > a.active,
+html body.midnight .navbar .nav-links > li > a.active:link,
+html body.midnight .navbar .nav-links > li > a.active:visited,
+html body.theme-midnight .navbar .nav-links > li > a.active,
+html body.theme-midnight .navbar .nav-links > li > a.active:link,
+html body.theme-midnight .navbar .nav-links > li > a.active:visited {
+  background-color: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+}
+
+/* Update filters: inactive pills use a light surface/dark text; selected
+   pills use the theme's dark primary surface/white text. */
+html body .updates-section button.update-filter:not(.active),
+html body button.update-filter:not(.active),
+html body .updates-filters button:not(.active)[data-filter] {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body button.update-filter.active,
+html body button.update-filter.active:link,
+html body button.update-filter.active:visited,
+html body button.update-filter[data-filter="all"],
+html body button.update-filter[data-filter="all"]:hover {
+  background-color: var(--theme-primary-bg) !important;
+  color: #FFFFFF !important;
+  border-color: var(--theme-primary-bg) !important;
+}
+
+/* Service-area jump links must never inherit the muted legacy dark-grey
+   surface. Keep the links distinct from the page in every theme. */
+html body:has(.service-quick-nav) .service-quick-nav > a,
+html body:has(.service-quick-nav) .service-quick-nav > a:link,
+html body:has(.service-quick-nav) .service-quick-nav > a:visited {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-ink) !important;
+  border: 1px solid var(--theme-border) !important;
+}
+html body:has(.service-quick-nav) .service-quick-nav > a:hover,
+html body:has(.service-quick-nav) .service-quick-nav > a:focus-visible {
+  background-color: var(--theme-surface-soft) !important;
+  color: var(--theme-heading) !important;
+}
+html body.dark:has(.service-quick-nav) .service-quick-nav > a,
+html body.dark:has(.service-quick-nav) .service-quick-nav > a:link,
+html body.dark:has(.service-quick-nav) .service-quick-nav > a:visited,
+html body.midnight:has(.service-quick-nav) .service-quick-nav > a,
+html body.midnight:has(.service-quick-nav) .service-quick-nav > a:link,
+html body.midnight:has(.service-quick-nav) .service-quick-nav > a:visited,
+html body.theme-midnight:has(.service-quick-nav) .service-quick-nav > a,
+html body.theme-midnight:has(.service-quick-nav) .service-quick-nav > a:link,
+html body.theme-midnight:has(.service-quick-nav) .service-quick-nav > a:visited {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-ink) !important;
+}
+
+/* Secondary actions and the white CTA action use explicit contrast pairs. */
+html body.dark .btn-secondary,
+html body.midnight .btn-secondary,
+html body.theme-midnight .btn-secondary {
+  background-color: var(--theme-surface-raised) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body .contact-strip > a.btn-primary,
+html body .contact-strip > a.btn-primary:link,
+html body .contact-strip > a.btn-primary:visited,
+html body .contact-strip > .btn-primary.btn,
+html body .contact-strip > .btn-primary.btn:link,
+html body .contact-strip > .btn-primary.btn:visited {
+  background-color: #FFFFFF !important;
+  color: #24372C !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Contact-page select: replace legacy grey-on-grey native control styling. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) #serviceInterest,
+html body:not(.dark):not(.midnight):not(.theme-midnight) #serviceInterest option {
+  background-color: #FFFCF5 !important;
+  color: #202A23 !important;
+}
+html body.dark #serviceInterest,
+html body.dark #serviceInterest option {
+  background-color: #111820 !important;
+  color: #F3F4F6 !important;
+}
+html body.midnight #serviceInterest,
+html body.midnight #serviceInterest option,
+html body.theme-midnight #serviceInterest,
+html body.theme-midnight #serviceInterest option {
+  background-color: #121D17 !important;
+  color: #EDF2E9 !important;
+}
+html body #serviceInterest {
+  border-color: var(--theme-control-border) !important;
+}
