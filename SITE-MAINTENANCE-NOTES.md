@@ -1,6 +1,6 @@
 # Ease Consultancy — maintenance and release notes
 
-Last reviewed: 13 December 2026
+Last reviewed: 14 December 2026
 
 ## Current architecture
 - Static HTML, CSS and JavaScript website deployed at the site root.
@@ -130,3 +130,16 @@ A repository scan, static code review, or Cloudflare configuration read is not p
 - The HSTS/Permissions Policy change is scoped to the Worker hostname. The Cloudflare account returned no active DNS zone for `easeconsultancy.in`; primary-domain HSTS, CSP, WAF and edge rules remain unverified and were not changed.
 - Full Git-history secret scanning is still pending; current indexed-source searches are not exhaustive history scanning. The document-upload path's source-level validation is present, but an end-to-end harmless sample-file receipt has not been re-proven in this review.
 - No public website page, Formspree endpoint, AI response logic, OAuth flow, upload limits, or existing Worker binding was intentionally changed.
+
+
+## 14 December 2026 — completed checks and outstanding access items
+
+- Full-history Gitleaks workflow scanned 451 commits / ~23.84 MB of Git history on the fetched refs; no leaks were found. The workflow is checksum-verifying the Gitleaks CLI and is scheduled to run daily.
+- Added Dependabot configuration for weekly GitHub Actions update pull requests. The static production website has no `package.json` or lockfile; no application runtime npm dependency tree was found. CI-only Playwright/axe tooling is installed during the test run rather than declared in an app manifest.
+- The shared theme stylesheet was changed from cache version `20261213-a11y-v13` to `20261214-a11y-v14`. The cache-version workflow rewrote the shared asset references across 104 HTML files. This forces visitors and the accessibility runner to fetch the updated theme CSS instead of stale cached content. The static Website QA gate passed; the responsive/browser accessibility suite must be rechecked against the new cache version before marking its release gate green.
+- Live browser spot checks of the homepage update filter and Services quick links now report contrast ratios above 7:1 in all three themes for the examined controls. These spot checks do not substitute for the full sitemap axe scan.
+- Primary-domain response headers were checked directly. The apex domain redirects HTTP to HTTPS; `www` redirects to the apex. The GitHub Pages response currently returns no HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy or Permissions-Policy headers.
+- DNS records show GoDaddy nameservers and GitHub Pages A records. The connected Cloudflare account has no active zone for the primary domain, and no GoDaddy DNS account action is available in the current connection. No risky DNS/CDN change was attempted. A domain-level CDN/proxy migration or GoDaddy DNS change remains blocked by access and must be planned before applying edge headers/WAF.
+- GitHub reports `main` as unprotected. The current repository connection cannot configure branch protection. Enable required pull requests, required passing checks (Website QA, CodeQL, full-history Gitleaks and Responsive browser QA), disallow force-pushes/deletions, and require up-to-date branches in GitHub repository settings.
+- One harmless production sample CSV was accepted by the document-intake Worker with HTTP 200, `ok: true`, one file uploaded and reference `EC-20261214-21MEIX_5`. The test used only synthetic data and was not a customer enquiry. The endpoint returns success only after the private Drive upload and manifest creation; no separate Drive UI inspection was performed in this review.
+- Main-domain branch protection and primary-domain response headers are outstanding account-control tasks. The automated controls now in the repo run on push/PR, but do not yet enforce merge restrictions on the unprotected main branch.
