@@ -201,3 +201,101 @@ test("document upload responses retain no-store and defensive headers when stora
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assertSecurityHeaders(response);
 });
+
+
+test("Ease AI retrieves verified public knowledge before Gemini generation", async () => {
+  const originalFetch = globalThis.fetch;
+  let searchArguments;
+  let generationRequest;
+  globalThis.fetch = async (url, options) => {
+    assert.match(String(url), /generativelanguage\.googleapis\.com/);
+    generationRequest = JSON.parse(options.body);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: "A NIL GSTR-3B is available only when the portal conditions are satisfied." }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const env = {
+      ALLOWED_ORIGINS: "https://easeconsultancy.in",
+      GEMINI_API_KEY: "test-only-worker-secret",
+      RATE_LIMITER: { limit: async () => ({ success: true }) },
+      AI_SEARCH: {
+        get(instanceName) {
+          assert.equal(instanceName, "ease-ai-public-v1");
+          return {
+            async search(args) {
+              searchArguments = args;
+              return {
+                chunks: [{
+                  score: 0.92,
+                  text: "# GST Registration & Return Filing\nSource URL: https://easeconsultancy.in/gst-registration-return-filing.html\n\n### GSTR-3B NIL return rules\nA normal taxpayer required to file GSTR-3B must file for each applicable tax period. NIL filing is appropriate only when there are no outward supplies, no inward supplies and no tax liability, subject to portal conditions.",
+                  item: { key: "page-053-gst-registration-return-filing.md", metadata: { category: "gst", visibility: "public" } }
+                }]
+              };
+            }
+          };
+        }
+      }
+    };
+    const response = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST",
+      headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Explain NIL GSTR-3B when there are no sales", language: "en", history: [], knowledge: [] })
+    }), env);
+
+    assert.equal(response.status, 200);
+    assert.equal(searchArguments.ai_search_options.retrieval.retrieval_type, "hybrid");
+    assert.equal(searchArguments.ai_search_options.retrieval.max_num_results, 10);
+    assert.match(generationRequest.systemInstruction.parts[0].text, /GSTR-3B NIL return rules/);
+    assert.match(generationRequest.systemInstruction.parts[0].text, /easeconsultancy\.in\/gst-registration-return-filing\.html/);
+    const payload = await response.json();
+    assert.equal(payload.knowledgeMode, "rag");
+    assert.ok(payload.sources.some(source => source.url === "https://easeconsultancy.in/gst-registration-return-filing.html"));
+    assert.match(payload.answer, /Official reference:/);
+    assertSecurityHeaders(response);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Ease AI preserves the existing website-knowledge fallback when AI Search is unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  let generationRequest;
+  globalThis.fetch = async (url, options) => {
+    assert.match(String(url), /generativelanguage\.googleapis\.com/);
+    generationRequest = JSON.parse(options.body);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: "Accounting support is available for businesses." }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const env = {
+      ALLOWED_ORIGINS: "https://easeconsultancy.in",
+      GEMINI_API_KEY: "test-only-worker-secret",
+      RATE_LIMITER: { limit: async () => ({ success: true }) },
+      AI_SEARCH: {
+        get() { return { search: async () => { throw new Error("index temporarily unavailable"); } }; }
+      }
+    };
+    const response = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST",
+      headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "Explain accounting support",
+        language: "en",
+        history: [],
+        knowledge: [{ title: "Accounting & Bookkeeping Services", url: "Accounting.html", description: "Accounting support for businesses." }]
+      })
+    }), env);
+
+    assert.equal(response.status, 200);
+    assert.match(generationRequest.systemInstruction.parts[0].text, /Accounting & Bookkeeping Services/);
+    const payload = await response.json();
+    assert.equal(payload.knowledgeMode, "local");
+    assert.ok(payload.sources.some(source => source.url === "Accounting.html"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
