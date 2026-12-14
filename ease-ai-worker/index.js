@@ -1,6 +1,5 @@
 import { handleDriveOAuthRoute, handleDriveDocumentUpload } from "./drive-storage.js";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -73,41 +72,6 @@ function answerText(payload) {
     candidate
   };
 }
-async function callGemini(env, contents, { grounding = false, system = "", maxOutputTokens = 600, timeoutMs = 6800 } = {}) {
-  if (!env.GEMINI_API_KEY) throw new Error("AI key is not configured on the server.");
-  const body = {
-    systemInstruction: { parts: [{ text: system }] },
-    contents,
-    generationConfig: { temperature: 0.25, maxOutputTokens, responseMimeType: "text/plain", thinkingConfig: { thinkingLevel: "minimal" } }
-  };
-  if (grounding) body.tools = [{ google_search: {} }];
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const err = new Error(data?.error?.message || "The AI provider could not complete the request.");
-      err.status = response.status;
-      throw err;
-    }
-    const result = answerText(data);
-    if (!result.answer) { const err = new Error("The AI provider returned an empty answer."); err.status = 502; throw err; }
-    return result;
-  } catch (error) {
-    if (controller.signal.aborted || error?.name === "AbortError") {
-      const timeoutError = new Error("The optional Gemini provider did not respond before the server deadline.");
-      timeoutError.status = 504;
-      throw timeoutError;
-    }
-    throw error;
-  } finally { clearTimeout(timeoutId); }
-}
 function normalizeWorkerAIText(value) {
   if (typeof value === "string") return value.trim();
   if (Array.isArray(value)) {
@@ -156,15 +120,6 @@ async function callWorkersAI(env, contents, { system = "", maxOutputTokens = 700
     }
     return { answer, provider: "cloudflare", model: MODEL };
   } catch (error) {
-    if (env.ENABLE_GEMINI_FALLBACK === "true" && env.GEMINI_API_KEY) {
-      const fallback = await callGemini(env, contents, {
-        grounding: false,
-        system,
-        maxOutputTokens,
-        timeoutMs
-      });
-      return { ...fallback, provider: "gemini", model: GEMINI_MODEL };
-    }
     if (error?.status) throw error;
     const message = String(error?.message || "");
     const quotaError = /quota|neuron|daily limit|billing|capacity|overloaded|rate.?limit|429|403/i.test(message);
@@ -460,7 +415,7 @@ export default {
       return new Response(null, { status: 204, headers: { ...SECURITY_HEADERS, ...cors } });
     }
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, service: "Ease AI Assistant", provider: "Cloudflare Workers AI", model: MODEL, geminiFallbackEnabled: env.ENABLE_GEMINI_FALLBACK === "true" }, 200, cors);
+      return json({ ok: true, service: "Ease AI Assistant", provider: "Cloudflare Workers AI", model: MODEL, paidProviderFallback: false }, 200, cors);
     }
     if (url.pathname.startsWith("/api/drive/") && request.method === "GET") {
       if (!(await rateLimit(request, env))) return json({ error: "Too many requests. Please wait a minute and try again." }, 429, cors);
@@ -515,22 +470,12 @@ export default {
       }
       if (url.pathname === "/api/updates") {
         const now = new Date().toISOString().slice(0,10);
-        if (env.ENABLE_GEMINI_GROUNDED_UPDATES !== "true" || !env.GEMINI_API_KEY) {
-          return json({
-            answer: "Live regulatory search is currently disabled to avoid relying on a paid external AI API. Please use the Business & Compliance Updates page and verify the original notification on the relevant government or regulator portal before acting.",
-            sources: [{ title: "Business & Compliance Updates | Ease Consultancy", url: "https://easeconsultancy.in/updates.html" }],
-            checkedAt: now,
-            liveSearchEnabled: false
-          }, 200, cors);
-        }
-        const query = "As of " + now + ", find the latest important Indian regulatory, tax, GST, MCA, RBI, EPFO, ESIC and business compliance updates from approximately the last 30 days. Summarize the most useful 5 to 8 items. Prefer official government and regulator primary sources. Include publication/notification dates, effective dates only when officially stated, who is affected, and direct source links. Clearly state if there are fewer than five verified items.";
-        const result = await callGemini(env, [{ role: "user", parts: [{ text: query }] }], {
-          grounding: true,
-          maxOutputTokens: 900,
-          timeoutMs: 25000,
-          system: UPDATE_SYSTEM + "\nLanguage mode: " + language + ". Current date: " + now + "."
-        });
-        return json({ answer: result.answer || "No verified updates were returned.", sources: safeSources(result.candidate), checkedAt: now, liveSearchEnabled: true }, 200, cors);
+        return json({
+          answer: "Live regulatory search is not enabled in this free-model configuration. Please use the Business & Compliance Updates page and verify the original notification on the relevant government or regulator portal before acting.",
+          sources: [{ title: "Business & Compliance Updates | Ease Consultancy", url: "https://easeconsultancy.in/updates.html" }],
+          checkedAt: now,
+          liveSearchEnabled: false
+        }, 200, cors);
       }
       return json({ error: "Unknown endpoint." }, 404, cors);
     } catch (error) {
