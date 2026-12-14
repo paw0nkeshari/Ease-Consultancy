@@ -631,9 +631,13 @@ async function verifyDocumentTurnstile(token, request, env) {
   const ip = request.headers.get("CF-Connecting-IP");
   if (ip) body.set("remoteip", ip);
   try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(10_000)
+    });
     const result = await response.json().catch(() => ({}));
-    return response.ok && result.success === true &&
+    return response.ok && result.success === true && result.action === "document_upload" &&
       ["easeconsultancy.in", "www.easeconsultancy.in"].includes(String(result.hostname || "").toLowerCase());
   } catch (_) { return false; }
 }
