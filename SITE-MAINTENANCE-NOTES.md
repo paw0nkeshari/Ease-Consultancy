@@ -151,3 +151,16 @@ A repository scan, static code review, or Cloudflare configuration read is not p
 - Added `.gitignore` rules for local `.env*` and `.dev.vars*` files, service-account JSON, private certificate/key files, local tool state, dependency folders, test output, logs and OS metadata. `.env.example` remains allowed for safe templates.
 - Dependabot is configured to raise weekly updates for GitHub Actions. This website has no app-level `package.json` or lockfile; the static site does not expose an npm runtime dependency tree for `npm audit`. Playwright, axe-core and Sharp are installed only in CI tasks when required.
 - The current repository metadata still reports `main` as unprotected. Branch protection cannot be configured with the available repository connection. Require pull requests and passing Website QA, CodeQL, Gitleaks and Responsive browser QA before merging through GitHub repository settings.
+
+## 14 December 2026 — final responsive and WCAG retest (theme v15)
+
+- Shared theme stylesheet cache version 20261214-a11y-v15 was published across 104 HTML pages. CSS remains component-scoped to navigation, update filters, Services jump links and the Services secondary CTA; existing page copy and Services-page commented content were not changed.
+- The browser audit waits for the theme transition to settle before measuring computed colours. This avoids taking contrast readings during intermediate animation frames.
+- Latest validated code revision: 109baebe32ddca622b639f84eb4b28dc16c19635.
+- Responsive browser QA result: 102 sitemap routes, 204 desktop/mobile page checks, zero horizontal-overflow/navigation-search/JavaScript failures, zero spacing warnings, and zero missing-main warnings.
+- WCAG 2.2 AA / axe-core result: 102 routes, 133 theme/viewport scans, 6 keyboard checks, 0 failed keyboard checks, 0 axe violations, and 0 page failures. The responsive browser workflow passed.
+- The critical Chromium journeys passed. Production Pages deployment, Website QA, live production smoke, CodeQL Advanced and full-history Gitleaks also passed on this code revision.
+- Retain manual NVDA screen-reader testing as a separate release sign-off. It must be performed on a Windows device with NVDA and Edge or Firefox using docs/NVDA-MANUAL-CHECKLIST.md; automated axe and keyboard checks are not equivalent.
+- Formspree accepted the authorised synthetic test with HTTP 200 on 12 December 2026. Destination inbox receipt remains unconfirmed and must not be described as delivered until the mailbox is inspected.
+- The primary GitHub Pages domain still does not serve the expected security response headers. DNS indicates GoDaddy authoritative nameservers and GitHub Pages A records; the connected Cloudflare account does not contain an active zone for the domain. Resolve with the authoritative DNS/CDN account before changing edge headers or WAF.
+- The GitHub main branch remains unprotected. The connected GitHub integration returns 403 for branch-protection access; repository owner/admin must enable required PR reviews and required passing checks in repository settings.
