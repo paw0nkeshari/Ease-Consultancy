@@ -161,12 +161,20 @@ async function sheetsApi(accessToken, path, options = {}) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const providerMessage = String(data?.error?.message || "");
-    const apiDisabled = /has not been used in project|API.*disabled|has been disabled|not enabled/i.test(providerMessage);
+    const apiDisabled = /has not been used in project|API.*disabled|has been disabled|not enabled|accessnotconfigured/i.test(providerMessage);
+    const permissionDenied = response.status === 401 ||
+      /insufficient.*scope|insufficient.*permission|permission denied|unauthorized|access denied/i.test(providerMessage);
     const error = new Error(apiDisabled
       ? "Google Sheets API is not enabled for the customer register."
-      : "Google Sheets could not update the customer register.");
+      : permissionDenied
+        ? "The existing Google authorisation cannot access the customer register."
+        : "Google Sheets could not update the customer register.");
     error.status = 503;
-    error.publicMessage = "The secure document register is temporarily unavailable. Please contact Ease Consultancy directly or try again later. Your details and selected files remain in this form.";
+    error.publicMessage = apiDisabled
+      ? "Google Sheets API is not enabled for the document register. Enable Google Sheets API in the Ease Consultancy storage project, then retry. Your details and selected files remain in this form."
+      : permissionDenied
+        ? "The document-storage Google account is not authorised to update the customer register. Verify its Google Sheets access, then retry. Your details and selected files remain in this form."
+        : "The secure Google Sheets register is temporarily unavailable. Please verify the Sheets API is enabled, then retry. Your details and selected files remain in this form.";
     throw error;
   }
   return data;

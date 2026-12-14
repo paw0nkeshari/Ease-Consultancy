@@ -96,3 +96,8 @@ The row records: submitted date/time in IST, reference, customer name, email, mo
 - A submission is confirmed to the customer only when both Drive storage and the Sheets append succeed. If the Sheets write fails, the newly-created Drive submission folder and its files are deleted; the browser must retain the form data and selected files for retry.
 - Do not put file bytes, PAN/Aadhaar, OTPs, credentials or unnecessary identity records into the spreadsheet. The spreadsheet is private to the storage owner; Drive file/folder links are not public links and require owner-account access.
 - Verify the first live setup with a synthetic CSV/PDF only. Confirm one tracking row, the exact reference, and private file/folder access in the approved owner account before treating the feature as production-ready.
+
+
+## Site-wide document entry point
+
+The shared navigation controller provides a **Submit Documents** action in the header and footer across the website, including informational and contact pages that do not embed the full intake form. It routes visitors to the homepage intake form and carries the originating page slug in the `source_page` field and JSON manifest so the team can identify where each document enquiry began. The upload remains centralised; the full form is not duplicated on every page.
