@@ -664,7 +664,7 @@ async function zipEntryNames(file) {
     if (end > bytes.length) throw new Error("The Office document archive is truncated.");
     const name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLength));
     const parts = name.replace(/\\/g, "/").split("/");
-    if (name.startsWith("/") || parts.includes("..") || name.includes("\\\\")) {
+    if (name.startsWith("/") || parts.includes("..") || name.includes("\\")) {
       throw new Error("The Office document archive contains an unsafe path.");
     }
     names.push(name);
@@ -691,7 +691,7 @@ async function validateDocumentFile(file) {
   else if (ext === "docx" && isZip) {
     const entries = await zipEntryNames(file);
     const required = ["[Content_Types].xml", "_rels/.rels", "word/document.xml"];
-    if (!required.every(name => entries.includes(name)) || entries.some(name => /(^|\\/)vbaProject\\.bin$/i.test(name))) {
+    if (!required.every(name => entries.includes(name)) || entries.some(name => /(^|\/)vbaProject\.bin$/i.test(name))) {
       throw new Error("The DOCX file is not a valid, macro-free Word document.");
     }
     mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -699,7 +699,7 @@ async function validateDocumentFile(file) {
   else if (ext === "xlsx" && isZip) {
     const entries = await zipEntryNames(file);
     const required = ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml"];
-    if (!required.every(name => entries.includes(name)) || entries.some(name => /(^|\\/)vbaProject\\.bin$/i.test(name))) {
+    if (!required.every(name => entries.includes(name)) || entries.some(name => /(^|\/)vbaProject\.bin$/i.test(name))) {
       throw new Error("The XLSX file is not a valid, macro-free Excel workbook.");
     }
     mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
