@@ -45,6 +45,42 @@ try {
       hasTouch: viewport.name !== "desktop"
     });
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      let nextWidgetId = 1;
+      const widgets = new Map();
+      const token = "qa-turnstile-token-simulated-only";
+      window.turnstile = {
+        render(container, options = {}) {
+          const target = typeof container === "string" ? document.querySelector(container) : container;
+          const id = nextWidgetId++;
+          widgets.set(id, options.action || "");
+          if (target) {
+            target.dataset.turnstileTestAction = options.action || "";
+            const form = target.closest("form");
+            if (form && !form.querySelector('input[name="cf-turnstile-response"]')) {
+              const input = document.createElement("input");
+              input.type = "hidden";
+              input.name = "cf-turnstile-response";
+              input.defaultValue = token;
+              input.value = token;
+              input.dataset.turnstileTestToken = "true";
+              form.appendChild(input);
+            }
+          }
+          return id;
+        },
+        getResponse(id) {
+          return widgets.has(id) ? token : "";
+        },
+        reset(id) {
+          if (!widgets.has(Number(id))) return;
+          const target = document.querySelector('[data-widget-id="' + id + '"]');
+          const form = target?.closest("form");
+          const input = form?.querySelector('input[name="cf-turnstile-response"]');
+          if (input) input.value = token;
+        }
+      };
+    });
     page.setDefaultNavigationTimeout(35000);
     page.setDefaultTimeout(10000);
 
@@ -172,11 +208,15 @@ try {
             const form = document.getElementById("easeDocumentIntakeForm");
             return form && form.dataset.easeAsyncReady === "true";
           }, null, { timeout: 12000 });
+          await page.waitForFunction(() =>
+            document.querySelector("#ease-doc-turnstile")?.dataset.turnstileTestAction === "document_upload"
+          , null, { timeout: 7000 });
           const intakeState = await intakeForm.evaluate(form => ({
             action: form.action,
             method: form.method,
             enctype: form.enctype,
             handlerReady: form.dataset.easeAsyncReady === "true",
+            turnstileAction: form.querySelector("#ease-doc-turnstile")?.dataset.turnstileTestAction || "",
             fileInput: (() => {
               const input = form.querySelector("#ease-doc-files");
               return input ? { accept: input.accept, multiple: input.multiple } : null;
@@ -186,14 +226,16 @@ try {
           if (intakeState.action !== expectedIntakeEndpoint) {
             failures.push(viewport.name + " homepage: document intake action is not the private Drive Worker endpoint (" + intakeState.action + ")");
           }
-          if (intakeState.method.toUpperCase() !== "POST" || intakeState.enctype !== "multipart/form-data" || !intakeState.handlerReady) {
+          if (intakeState.method.toUpperCase() !== "POST" || intakeState.enctype !== "multipart/form-data" ||
+              !intakeState.handlerReady || intakeState.turnstileAction !== "document_upload") {
             failures.push(viewport.name + " homepage: document intake form method, encoding or async handler is misconfigured");
           }
           if (!intakeState.fileInput || !intakeState.fileInput.multiple || !intakeState.fileInput.accept.includes(".pdf")) {
             failures.push(viewport.name + " homepage: multiple-file document upload control is missing or has the wrong accepted file types");
           }
           if (intakeState.action === expectedIntakeEndpoint && intakeState.method.toUpperCase() === "POST" &&
-              intakeState.enctype === "multipart/form-data" && intakeState.handlerReady && intakeState.fileInput?.multiple &&
+              intakeState.enctype === "multipart/form-data" && intakeState.handlerReady &&
+              intakeState.turnstileAction === "document_upload" && intakeState.fileInput?.multiple &&
               intakeState.fileInput.accept.includes(".pdf")) {
             console.log("PASS " + viewport.name + " homepage document intake uses private Drive Worker endpoint; no customer data submitted");
           }
@@ -590,6 +632,9 @@ try {
           });
 
           await page.locator("#ease-ai-launcher").click();
+          await page.waitForFunction(() =>
+            document.querySelector("#ease-ai-turnstile")?.dataset.turnstileTestAction === "ease_ai"
+          , null, { timeout: 7000 });
           await page.locator("#ease-ai-input").fill("Explain GST registration documents and process for a small business.");
           await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());
           await page.waitForFunction(() => {
@@ -704,6 +749,9 @@ try {
             })
           );
           await page.locator("#ease-ai-launcher").click();
+          await page.waitForFunction(() =>
+            document.querySelector("#ease-ai-turnstile")?.dataset.turnstileTestAction === "ease_ai"
+          , null, { timeout: 7000 });
           const chatInput = page.locator("#ease-ai-input");
           await chatInput.fill("Please explain the GST registration process and documents required for a proprietorship business.");
           await page.locator("#ease-ai-compose").evaluate(form => form.requestSubmit());

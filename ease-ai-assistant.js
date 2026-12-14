@@ -57,6 +57,7 @@
       if (!turnstileWidgetId) {
         turnstileWidgetId = api.render($("ease-ai-turnstile"), {
           sitekey: TURNSTILE_SITE_KEY,
+          action: "ease_ai",
           theme: "light",
           "refresh-expired": "auto"
         });
