@@ -171,8 +171,9 @@ test("Worker native rate-limit binding blocks requests before provider calls", a
   assert.match((await response.json()).error, /too many requests/i);
 });
 
-test("provider and Drive credentials remain server-side; browser renderer treats AI output as text", () => {
-  assert.match(workerSource, /env\.GEMINI_API_KEY/);
+test("AI inference uses the Cloudflare binding only; Drive credentials remain server-side and browser renderer treats AI output as text", () => {
+  assert.match(workerSource, /env\.AI\.run\(MODEL/);
+  assert.doesNotMatch(workerSource, /GEMINI_API_KEY|generativelanguage\.googleapis\.com|callGemini/);
   assert.match(driveSource, /env\.GOOGLE_OAUTH_CLIENT_SECRET/);
   assert.match(driveSource, /crypto\.subtle\.encrypt/);
   assert.match(driveSource, /crypto\.subtle\.decrypt/);
