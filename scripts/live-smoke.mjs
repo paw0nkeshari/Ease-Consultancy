@@ -323,5 +323,5 @@ if (degradedChecks.length) {
   console.warn("\nCritical website checks passed with degraded services:");
   for (const item of degradedChecks) console.warn(" - " + item);
 } else {
-  console.log("\nAll live production smoke checks passed, including Gemini chat.");
+  console.log("\nAll live production smoke checks passed, including the AI Turnstile fail-closed check.");
 }
