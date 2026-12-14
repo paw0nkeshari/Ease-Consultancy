@@ -462,7 +462,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   ];
 
   for (const banding of existingBandings) {
-    requests.unshift({ removeBanding: { bandedRangeId: banding.bandedRangeId } });
+    requests.unshift({ deleteBanding: { bandedRangeId: banding.bandedRangeId } });
   }
   existingConditionalRules.forEach((rule, index) => {
     const isStatusRule = (rule.ranges || []).some(range =>
