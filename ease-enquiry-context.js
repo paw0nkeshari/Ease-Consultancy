@@ -162,6 +162,9 @@
       ".service-guide-related a:focus-visible,.service-seo-breadcrumb a:focus-visible{outline:3px solid var(--gold,#ad8748);outline-offset:3px}\n" +
       "@media(max-width:620px){.service-seo-breadcrumb{padding:10px 16px 0}.service-guide-related{padding:17px}.service-guide-related ul{display:grid;grid-template-columns:1fr;gap:8px}.service-guide-related a{height:100%;align-items:flex-start;line-height:1.45}}\n" +
       "@media(prefers-reduced-motion:reduce){.service-guide-related a{transition:none}}";
+    style.textContent += "\n" +
+      "html body:not(.dark):not(.theme-midnight):not(.midnight) .service-guide-kicker{color:#76521C !important}\n" +
+      ".service-guide-action--primary,.service-guide-action--primary:link,.service-guide-action--primary:visited{color:#fff !important}";
     document.head.appendChild(style);
   };
 
