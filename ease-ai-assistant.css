@@ -101,3 +101,5 @@ body.theme-midnight #ease-ai-quicklinks,body.midnight #ease-ai-quicklinks{backgr
     bottom: 242px !important;
   }
 }
+
+.ease-ai-answer-mode[data-mode="cloudflare"]{border-color:rgba(67,56,202,.25);color:#4338ca}
