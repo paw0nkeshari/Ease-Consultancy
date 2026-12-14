@@ -144,7 +144,7 @@ test("normal multipart submission still parses and reaches the existing Drive au
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => {
     assert.ok(String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify"));
-    return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in" }), { status: 200 });
+    return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in", action: "document_upload" }), { status: 200 });
   };
   const env = {
     TURNSTILE_SECRET: "test-turnstile-secret",
@@ -275,7 +275,7 @@ test("Ease AI retrieves verified public knowledge before Gemini generation", asy
   let generationRequest;
   globalThis.fetch = async (url, options) => {
     if (String(url).includes("/turnstile/v0/siteverify")) {
-      return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in" }), { status: 200 });
+      return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in", action: "ease_ai" }), { status: 200 });
     }
     assert.match(String(url), /generativelanguage\.googleapis\.com/);
     generationRequest = JSON.parse(options.body);
@@ -345,7 +345,7 @@ test("Ease AI preserves the existing website-knowledge fallback when AI Search i
   let generationRequest;
   globalThis.fetch = async (url, options) => {
     if (String(url).includes("/turnstile/v0/siteverify")) {
-      return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in" }), { status: 200 });
+      return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in", action: "ease_ai" }), { status: 200 });
     }
     assert.match(String(url), /generativelanguage\.googleapis\.com/);
     generationRequest = JSON.parse(options.body);
@@ -383,6 +383,37 @@ test("Ease AI preserves the existing website-knowledge fallback when AI Search i
   }
 });
 
+
+test("Turnstile rejects valid tokens issued for the wrong action", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalls = 0;
+  globalThis.fetch = async url => {
+    if (String(url).includes("/turnstile/v0/siteverify")) {
+      return new Response(JSON.stringify({
+        success: true,
+        hostname: "easeconsultancy.in",
+        action: "document_upload"
+      }), { status: 200 });
+    }
+    providerCalls += 1;
+    return new Response("{}", { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST",
+      headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "hello", turnstileToken: "test-turnstile-token-long-enough" })
+    }), {
+      ALLOWED_ORIGINS: "https://easeconsultancy.in",
+      TURNSTILE_SECRET: "test-turnstile-secret",
+      RATE_LIMITER: { limit: async () => ({ success: true }) }
+    });
+    assert.equal(response.status, 403);
+    assert.equal(providerCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("Turnstile is mandatory and fails closed for public AI endpoints", async () => {
   let upstreamCalls = 0;
