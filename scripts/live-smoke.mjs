@@ -303,7 +303,6 @@ try {
   } else {
     console.log("PASS AI Worker rejects tokenless public chat requests with HTTP 403 before AI generation");
   }
-  }
 
 } catch (error) {
   if (error && (error.name === "TimeoutError" || error.name === "AbortError" || /abort|timeout/i.test(error.message || ""))) {
