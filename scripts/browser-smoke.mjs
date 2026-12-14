@@ -198,6 +198,46 @@ try {
             console.log("PASS " + viewport.name + " homepage document intake uses private Drive Worker endpoint; no customer data submitted");
           }
 
+          if (viewport.name === "desktop") {
+            let simulatedDocumentSubmissions = 0;
+            await page.route(expectedIntakeEndpoint, async interceptedRoute => {
+              simulatedDocumentSubmissions += 1;
+              await interceptedRoute.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify({ ok: true, reference: "QA-POPUP-TEST", uploadedFiles: 1 })
+              });
+            });
+            await page.locator('#easeDocumentIntakeForm [name="full_name"]').fill("Automated QA - synthetic");
+            await page.locator('#easeDocumentIntakeForm [name="email"]').fill("document-popup-qa@example.invalid");
+            await page.locator('#easeDocumentIntakeForm [name="phone"]').fill("0000000000");
+            await page.locator("#ease-doc-service").selectOption({ label: "Business / Other Advisory" });
+            await page.locator("#ease-doc-files").setInputFiles([{
+              name: "ease-popup-qa.csv",
+              mimeType: "text/csv",
+              buffer: Buffer.from("synthetic QA only,not a customer document")
+            }]);
+            await page.locator('#easeDocumentIntakeForm [name="document_sharing_consent"]').check();
+            await page.locator('#easeDocumentIntakeForm button[type="submit"]').click();
+            const documentStatus = page.locator('#easeDocumentIntakeForm .ease-form-status[data-state="success"]');
+            await documentStatus.waitFor({ state: "visible" });
+            const documentPopup = page.locator("#easeDocumentIntakeForm .ease-success-card");
+            await documentPopup.waitFor({ state: "visible" });
+            const documentPopupText = await documentPopup.innerText();
+            if (!documentPopupText.includes("Documents submitted successfully") ||
+                !documentPopupText.includes("QA-POPUP-TEST") ||
+                !documentPopupText.includes("1 file(s) uploaded")) {
+              failures.push("desktop homepage: document upload success popup is missing its title, reference or upload count");
+            }
+            await documentPopup.locator(".ease-success-done").click();
+            await documentStatus.waitFor({ state: "hidden" });
+            if (simulatedDocumentSubmissions !== 1) {
+              failures.push("desktop homepage: document form did not use the single local Worker test intercept");
+            }
+            await page.unroute(expectedIntakeEndpoint);
+            console.log("PASS document upload success popup, reference display and Done action (synthetic request intercepted locally)");
+          }
+
           const menuButton = page.locator("#menuBtn");
           if (await menuButton.isVisible()) {
             const nav = page.locator("#navLinks");
@@ -435,7 +475,15 @@ try {
             await page.locator('#contactForm input[name="phone"]').fill("0000000000");
             await page.locator('#contactForm textarea[name="message"]').fill("AUTOMATED QA ONLY — no customer enquiry. Form submission was intercepted locally.");
             await page.locator('#contactForm button[type="submit"]').click();
-            await page.locator('#contactForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
+            const contactStatus = page.locator('#contactForm .ease-form-status[data-state="success"]');
+            await contactStatus.waitFor({ state: "visible" });
+            const contactPopup = page.locator("#contactForm .ease-success-card");
+            await contactPopup.waitFor({ state: "visible" });
+            if (!(await contactPopup.innerText()).includes("Your enquiry has been sent")) {
+              failures.push("desktop contact page: polished enquiry success popup is missing its confirmation heading");
+            }
+            await contactPopup.locator(".ease-success-done").click();
+            await contactStatus.waitFor({ state: "hidden" });
 
             const feedbackModal = page.locator("#ease-feedback-modal");
             await feedbackModal.evaluate(node => node.classList.add("is-open"));
@@ -459,7 +507,15 @@ try {
             await page.locator('#careerForm textarea[name="message"]').fill("AUTOMATED QA ONLY — no real application. Submission intercepted locally.");
             await page.locator('#careerForm input[name="consent"]').check();
             await page.locator('#careerForm button[type="submit"]').click();
-            await page.locator('#careerForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
+            const careerStatus = page.locator('#careerForm .ease-form-status[data-state="success"]');
+            await careerStatus.waitFor({ state: "visible" });
+            const careerPopup = page.locator("#careerForm .ease-success-card");
+            await careerPopup.waitFor({ state: "visible" });
+            if (!(await careerPopup.innerText()).includes("Your interest has been submitted")) {
+              failures.push("desktop career page: career success popup is missing its confirmation heading");
+            }
+            await careerPopup.locator(".ease-success-done").click();
+            await careerStatus.waitFor({ state: "hidden" });
             if (simulatedSubmissions !== 1) failures.push("desktop career page: form did not use the local test intercept");
             console.log("PASS simulated career application flow (no data sent to Formspree)");
           }
@@ -493,7 +549,15 @@ try {
             await page.locator("#booking-time").selectOption({ label: "Morning" });
             await page.locator("#booking-mode").selectOption({ label: "Phone call" });
             await page.locator('#bookingForm button[type="submit"]').click();
-            await page.locator('#bookingForm .ease-form-status[data-state="success"]').waitFor({ state: "visible" });
+            const bookingStatus = page.locator('#bookingForm .ease-form-status[data-state="success"]');
+            await bookingStatus.waitFor({ state: "visible" });
+            const bookingPopup = page.locator("#bookingForm .ease-success-card");
+            await bookingPopup.waitFor({ state: "visible" });
+            if (!(await bookingPopup.innerText()).includes("Consultation request received")) {
+              failures.push("desktop consultation page: request success popup is missing its confirmation heading");
+            }
+            await bookingPopup.locator(".ease-success-done").click();
+            await bookingStatus.waitFor({ state: "hidden" });
             if (simulatedSubmissions !== 1) failures.push("desktop consultation page: form did not use the local test intercept");
             await page.goto(BASE + "/thank-you.html?type=consultation&service=Stock%20Audit");
             await page.locator("#thanks-heading").waitFor({ state: "visible" });
