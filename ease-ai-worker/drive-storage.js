@@ -164,11 +164,13 @@ async function sheetsApi(accessToken, path, options = {}) {
     const apiDisabled = /has not been used in project|API.*disabled|has been disabled|not enabled|accessnotconfigured/i.test(providerMessage);
     const permissionDenied = response.status === 401 ||
       /insufficient.*scope|insufficient.*permission|permission denied|unauthorized|access denied/i.test(providerMessage);
-    const error = new Error(apiDisabled
+    const safeProviderDetail = providerMessage.replace(/[\\r\\n\\t]+/g, " ").slice(0, 180);
+    const error = new Error((apiDisabled
       ? "Google Sheets API is not enabled for the customer register."
       : permissionDenied
         ? "The existing Google authorisation cannot access the customer register."
-        : "Google Sheets could not update the customer register.");
+        : "Google Sheets could not update the customer register.") +
+      " HTTP " + response.status + (safeProviderDetail ? ": " + safeProviderDetail : ""));
     error.status = 503;
     error.publicMessage = apiDisabled
       ? "Google Sheets API is not enabled for the document register. Enable Google Sheets API in the Ease Consultancy storage project, then retry. Your details and selected files remain in this form."
