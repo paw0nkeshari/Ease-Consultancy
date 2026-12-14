@@ -432,6 +432,21 @@
       .ease-bottom-quicklinks .ease-submit-documents-footer-link {
         font-weight: 800;
       }
+      @media (min-width: 721px) and (max-width: 840px) {
+        .navbar .nav-inner { flex-wrap: wrap; gap: 12px; }
+        .navbar .menu-btn { display: block; }
+        .navbar .nav-links {
+          display: none;
+          width: 100%;
+          flex-direction: column;
+          align-items: stretch;
+          padding-top: 8px;
+        }
+        .navbar .nav-links.open { display: flex; }
+        .navbar .nav-links > li { width: 100%; }
+        .navbar .nav-links > li > a { display: block; }
+        .navbar .nav-links .mode-toggle { width: 100%; }
+      }
       @media (max-width: 720px) {
         .ease-submit-documents-item { width: 100%; }
         .ease-submit-documents-item .ease-submit-documents-link {
