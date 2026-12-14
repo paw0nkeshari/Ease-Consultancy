@@ -439,26 +439,25 @@
     const isFollowUpOnly = /^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|dastavez|dastavej|kagaz|kagaj|fees?|price|pricing|charges?|shulk|keemat|process|steps?|prakriya|tarika|timeline|how long|samay|next step|what next|aur|aur batao|aur bataiye|thoda aur|detail mein|documents kya|fees kya|kitna samay|kab tak|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)$/i.test(normalizedQuery);
     if ((!hits || !hits.length) && isFollowUpOnly && lastKnowledgeHits.length) hits = lastKnowledgeHits;
 
-    // High-risk queries must reach their deterministic compliance notes even when keyword ranking finds no page.
-    if (!hits || !hits.length) {
-      let compliancePageUrl = "";
-      if (/\\b(15ca|15cb|145|146|foreign remittance|remittance|non-resident)\\b/i.test(normalizedQuery) &&
-          /\\b(form|certificate|remittance|15ca|15cb)\\b/i.test(normalizedQuery)) {
-        compliancePageUrl = "15cb-certificate.html";
-      } else if (/\\bgstr\\s*-?\\s*3b\\b/i.test(normalizedQuery) &&
-                 /(nil|zero|no sales|no purchases|no business activity|no outward|no inward|without activity)/i.test(normalizedQuery)) {
-        compliancePageUrl = "gst-registration-return-filing.html";
-      } else if (/\\bitr\\s*-?\\s*1\\b/i.test(normalizedQuery) &&
-                 /(salary|salaried|freelance|professional|business|profession)/i.test(normalizedQuery)) {
-        compliancePageUrl = "income-tax-return-filing-itr.html";
-      } else if (/\\bfoir\\b/i.test(normalizedQuery) &&
-                 /(guarantee|50\\s*%|sanction|approval|approve)/i.test(normalizedQuery)) {
-        compliancePageUrl = "loan-assistance.html";
-      }
-      if (compliancePageUrl) {
-        const compliancePage = byUrl(compliancePageUrl);
-        if (compliancePage) hits = [compliancePage];
-      }
+    // Exact routing keeps high-risk tax/compliance questions on the reviewed service page,
+    // even when generic keyword ranking has already returned a weaker match.
+    let compliancePageUrl = "";
+    if (/\b(15ca|15cb|145|146|foreign remittance|remittance|non-resident)\b/i.test(normalizedQuery) &&
+        /\b(form|certificate|remittance|15ca|15cb)\b/i.test(normalizedQuery)) {
+      compliancePageUrl = "15cb-certificate.html";
+    } else if (/\bgstr\s*-?\s*3b\b/i.test(normalizedQuery) &&
+               /(nil|zero|no sales|no purchases|no business activity|no outward|no inward|without activity)/i.test(normalizedQuery)) {
+      compliancePageUrl = "gst-registration-return-filing.html";
+    } else if (/\bitr\s*-?\s*1\b/i.test(normalizedQuery) &&
+               /(salary|salaried|freelance|professional|business|profession)/i.test(normalizedQuery)) {
+      compliancePageUrl = "income-tax-return-filing-itr.html";
+    } else if (/\bfoir\b/i.test(normalizedQuery) &&
+               /(guarantee|50\s*%|sanction|approval|approve)/i.test(normalizedQuery)) {
+      compliancePageUrl = "loan-assistance.html";
+    }
+    if (compliancePageUrl) {
+      const compliancePage = byUrl(compliancePageUrl);
+      if (compliancePage) hits = [compliancePage];
     }
     if (!hits || !hits.length) {
       return {
@@ -530,8 +529,8 @@
         : "Tax and compliance rules, forms, rates and deadlines can change. This is general website information only. Before acting, check the current official notice on the relevant government portal and confirm your circumstances with a qualified CA or relevant professional.");
       const references = [
         { pattern: /15ca|15cb|145|146|remittance/i, url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms", title: "Income Tax Department — Income Tax Forms" },
-        { pattern: /gstr\\s*-?\\s*3b/i, url: "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm", title: "GST Portal — Create and Submit GSTR-3B" },
-        { pattern: /itr\\s*-?\\s*1/i, url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ", title: "Income Tax Department — ITR-1 eligibility FAQ" }
+        { pattern: /gstr\s*-?\s*3b/i, url: "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm", title: "GST Portal — Create and Submit GSTR-3B" },
+        { pattern: /itr\s*-?\s*1/i, url: "https://www.incometax.gov.in/iec/foportal/help/individual-business-profession", title: "Income Tax Department — Business / Profession ITR eligibility" }
       ];
       references.filter(item => item.pattern.test(normalizedQuery)).forEach(item => {
         complianceNotes.push((isHindi ? "आधिकारिक पोर्टल: " : "Official portal: ") + "[" + item.title + "](" + item.url + ")");
@@ -540,6 +539,11 @@
       if (/15ca|15cb|145|146|remittance/i.test(normalizedQuery)) {
         complianceNotes.push(isHindi ? "संबंधित सेवा: [15CB Certificate](15cb-certificate.html)" : "Relevant service: [15CB Certificate](15cb-certificate.html)");
         addComplianceSource("15cb-certificate.html", "15CB Certificate");
+      }
+      if (/15ca|15cb|145|146|remittance/i.test(normalizedQuery)) {
+        complianceNotes.push(isHindi
+          ? "Form 146 हर remittance के लिए अनिवार्य नहीं है। Form 145 का सही route transaction की taxability, tax year में aggregate amount और लागू Rule 220 conditions पर निर्भर करता है: Part A (₹5 लाख तक taxable remittance), Part B (₹5 लाख से अधिक और AO certificate), Part C (₹5 लाख से अधिक और CA Form 146), या qualifying non-taxable remittance के लिए Part D, Rule 220(3) exclusions के अधीन।"
+          : "Form 146 is not mandatory for every remittance. The correct Form 145 route depends on taxability, the aggregate amount during the tax year and the applicable Rule 220 conditions: Part A (taxable remittance up to ₹5 lakh), Part B (above ₹5 lakh with an Assessing Officer certificate), Part C (above ₹5 lakh with a CA-issued Form 146), or Part D for qualifying non-taxable remittances, subject to Rule 220(3) exclusions.");
       }
       if (/gstr\\s*-?\\s*3b/i.test(normalizedQuery)) {
         complianceNotes.push(isHindi ? "संबंधित सेवा: [GST Registration & Return Filing](gst-registration-return-filing.html)" : "Relevant service: [GST Registration & Return Filing](gst-registration-return-filing.html)");
