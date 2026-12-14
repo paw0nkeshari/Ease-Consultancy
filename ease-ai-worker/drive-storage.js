@@ -1,6 +1,6 @@
 function expectedDriveOwner(env) {
   const value = String(env.DRIVE_OWNER_EMAIL || "").trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
     throw new Error("The secure document-storage owner is not configured.");
   }
   return value;
