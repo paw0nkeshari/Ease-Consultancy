@@ -98,14 +98,16 @@ await checkPage("/", [
   ["HTML document marker missing", body => /<html\b/i.test(body)],
   ["canonical homepage URL missing", body => /<link[^>]+rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\//i.test(body)],
   ["Open Graph image missing", body => /property=["']og:image["']/i.test(body)],
-  ["homepage regulatory feed missing", body => /Last checked:/i.test(body) && /CBIC|GSTN|RBI|SEBI/i.test(body)]
+  ["homepage still contains the regulatory feed or its card grid", body => !/id=["\'](?:daily-updates-title|updatesWindow)["\']/i.test(body) && /href=["\']updates\.html["\']/i.test(body)]
 ]);
 
 await checkPage("/updates.html", [
   ["page title missing", body => /<title[^>]*>Business\s*&amp;\s*Compliance Updates/i.test(body)],
-  ["updated date missing", body => /Updated:\s*08 December 2026/i.test(body)],
+  ["latest checked date missing", body => /Last checked:\s*14 Dec 2026/i.test(body)],
+  ["stale 08 December 2026 page date remains", body => !/Updated:\s*08 December 2026/i.test(body)],
   ["official source links missing", body => /https:\/\/(?:www\.)?(?:rbi\.org\.in|sebi\.gov\.in|cbic\.gov\.in|gst\.gov\.in|incometax\.gov\.in)/i.test(body)],
-  ["fewer than 10 update cards", body => (body.match(/class=["'][^"']*service-card[^"']*["']/gi) || []).length >= 10]
+  ["expected 13 update cards are missing", body => (body.match(/class=["\'][^"\']*update-row[^"\']*["\']/gi) || []).length === 13],
+  ["regulatory category filters are incomplete", body => ["RBI","SEBI","Income Tax","GST / CBIC","MCA"].every(category => body.includes(`data-filter="${category}"`))]
 ]);
 
 await checkPage("/Owner%20Profile%20Page.html", [
@@ -150,7 +152,7 @@ try {
   } else {
     const titleMap = JSON.parse(indexMatch[1]);
     const headingRecords = JSON.parse(indexMatch[2]);
-    if (Object.keys(titleMap).length !== 101 || headingRecords.length !== 1335) {
+    if (Object.keys(titleMap).length !== 101 || headingRecords.length !== 1324) {
       failures.push("Published heading index counts changed unexpectedly: " + Object.keys(titleMap).length + " titles / " + headingRecords.length + " headings.");
     } else {
       console.log("PASS compact heading search index", Object.keys(titleMap).length + " page titles / " + headingRecords.length + " headings");
