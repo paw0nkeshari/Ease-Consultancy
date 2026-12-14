@@ -358,7 +358,7 @@ test("Ease AI does not silently fall back to Gemini when the Cloudflare model is
   }
 });
 
-test("live regulatory search does not call Gemini unless explicitly enabled", async () => {
+test("live regulatory search does not call any external model in the free configuration", async () => {
   const originalFetch = globalThis.fetch;
   let outboundFetches = 0;
   globalThis.fetch = async () => {
@@ -382,7 +382,7 @@ test("live regulatory search does not call Gemini unless explicitly enabled", as
     assert.equal(response.status, 200);
     const payload = await response.json();
     assert.equal(payload.liveSearchEnabled, false);
-    assert.match(payload.answer, /Live regulatory search is currently disabled/i);
+    assert.match(payload.answer, /Live regulatory search is not enabled in this free-model configuration/i);
     assert.equal(outboundFetches, 0);
   } finally {
     globalThis.fetch = originalFetch;
