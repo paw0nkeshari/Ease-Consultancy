@@ -379,7 +379,7 @@
   intake.src = "/ease-document-intake.js?build=20261212-doc-intake-v2";
   intake.onload = () => {
     const handler = document.createElement("script");
-    handler.src = "/ease-form-handler.js?build=20261212-doc-intake-v2";
+    handler.src = "/ease-form-handler.js?build=20261214-success-popup-v1";
     document.head.appendChild(handler);
   };
   document.head.appendChild(intake);
