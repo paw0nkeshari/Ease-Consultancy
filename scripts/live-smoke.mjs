@@ -125,7 +125,7 @@ try {
     "html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]",
     "html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]",
     "html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter",
-    "html body:has(.service-quick-nav) main .service-quick-nav > a[href]",
+    "html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a[href]",
     "html body.dark:has(.service-quick-nav) main a.btn.btn-secondary[href]"
   ];
   const missingSelectors = requiredThemeSelectors.filter(selector => !themeCss.includes(selector));
