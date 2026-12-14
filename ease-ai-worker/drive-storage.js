@@ -573,8 +573,12 @@ export async function handleCustomerRegisterFormatting(request, env) {
     const accessToken = await driveAccessToken(env);
     const result = await formatCustomerTrackingSheet(accessToken, spreadsheetId);
     return driveJson({ ok: true, spreadsheetId, ...result }, 200);
-  } catch (_) {
-    return driveJson({ ok: false, error: "The private customer register could not be formatted. Its existing submissions were left in place." }, 503);
+  } catch (error) {
+    return driveJson({
+      ok: false,
+      error: "The private customer register could not be formatted. Its existing submissions were left in place.",
+      detail: safeDriveText(error?.message || "Unknown formatting error.", 240)
+    }, 503);
   }
 }
 
