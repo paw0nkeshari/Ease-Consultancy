@@ -675,7 +675,7 @@ async function zipEntryNames(file) {
   return names;
 }
 
-async function validateDocumentFile(file) {
+export async function validateDocumentFile(file) {
   const ext = safeExtension(file.name);
   const allowed = new Set(["pdf", "jpg", "jpeg", "png", "docx", "xlsx", "csv"]);
   if (!allowed.has(ext)) throw new Error("Unsupported document type: " + safeDriveText(file.name, 80));
