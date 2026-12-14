@@ -120,13 +120,13 @@ await checkPage("/services.html", [
 ]);
  
 try {
-  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261212-a11y-v12", "shared theme stylesheet");
+  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261214-a11y-v15", "shared theme stylesheet");
   const requiredThemeSelectors = [
-    "html body.dark .navbar .nav-links > li > a:visited",
-    "html body.dark .service-quick-nav > a:visited",
-    "html body.dark a.primary:visited",
-    "html body .legal-contact > a:visited",
-    "html body section.testimonials .testimonial-inner .section-head > p"
+    "html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]",
+    "html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]",
+    "html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter",
+    "html body:has(.service-quick-nav) main .service-quick-nav > a[href]",
+    "html body.dark:has(.service-quick-nav) main a.btn.btn-secondary[href]"
   ];
   const missingSelectors = requiredThemeSelectors.filter(selector => !themeCss.includes(selector));
   if (missingSelectors.length) {
