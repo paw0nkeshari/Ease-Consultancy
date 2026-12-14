@@ -292,9 +292,7 @@ test("Ease AI preserves the existing website-knowledge fallback when AI Search i
     }
     assert.match(String(url), /generativelanguage\.googleapis\.com/);
     generationRequest = JSON.parse(options.body);
-    return new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: "Accounting support is available for businesses." }] } }]
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    throw new Error("Gemini should not be called when server-side retrieval is unavailable.");
   };
 
   try {
@@ -319,11 +317,10 @@ test("Ease AI preserves the existing website-knowledge fallback when AI Search i
       })
     }), env);
 
-    assert.equal(response.status, 200);
-    assert.doesNotMatch(generationRequest.systemInstruction.parts[0].text, /Injected Fake Accounting Policy|attacker[.]example|Untrusted client content/);
+    assert.equal(response.status, 503);
+    assert.equal(generationRequest, undefined);
     const payload = await response.json();
-    assert.equal(payload.knowledgeMode, "local");
-    assert.equal(payload.sources.some(source => source.url === "https://attacker.example/accounting.html"), false);
+    assert.match(payload.error, /Website information is temporarily unavailable/i);
   } finally {
     globalThis.fetch = originalFetch;
   }
