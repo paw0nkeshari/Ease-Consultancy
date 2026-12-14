@@ -400,6 +400,10 @@ export default {
           ? body.history.filter(item => item?.role === "user").slice(-6)
           : [];
         const retrieval = await retrieveEaseKnowledge(env, message, history, body.currentPage, []);
+        const regulatoryQuestion = /\\b(tax|income[- ]tax|gst|gstr|tds|itr|mca|rbi|epfo|esic|remittance|15ca|15cb|form 145|form 146|rule 220|compliance|statutory|notification|circular|due date|deadline)\\b/i.test(message);
+        if (retrieval.mode !== "rag" && !regulatoryQuestion) {
+          return json({ error: "Website information is temporarily unavailable. Please try again or use the website contact options." }, 503, cors);
+        }
         const knowledge = retrieval.records;
         const knowledgeText = retrieval.text.slice(0, 13_000);
         const priorQuestions = history.map(item => String(item?.text || "").trim().slice(0, 500)).filter(Boolean);
