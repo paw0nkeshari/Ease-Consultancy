@@ -151,6 +151,9 @@ async function scan(route, theme, viewport) {
   await page.evaluate(() => new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(resolve));
   }));
+  // Theme and control styles transition for up to 200ms. Wait for the stable
+  // end state so axe evaluates the visible theme, not intermediate colours.
+  await page.waitForTimeout(300);
   if (route === "/services.html") {
     const themeDebug = await page.evaluate(() => {
       const navLinks = Array.from(document.querySelectorAll(".navbar .nav-links > li > a")).slice(0, 8);
