@@ -221,6 +221,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
         body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
       }
     );
+    await formatCustomerTrackingSheet(accessToken, spreadsheetId);
     await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
     return spreadsheetId;
   } catch (error) {
@@ -556,34 +557,6 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   });
   return { tab: TRACKING_TAB_TITLE, formattedRows: Math.max(0, rowCount - 4), columns: TRACKING_HEADERS.length, brandApplied: true };
 }
-
-export async function handleCustomerRegisterFormatting(request, env) {
-  const suppliedToken = new URL(request.url).searchParams.get("token") || "";
-  const expectedToken = String(env.CUSTOMER_REGISTER_FORMAT_TOKEN || "");
-  if (!expectedToken || !suppliedToken || suppliedToken.length !== expectedToken.length) {
-    return driveJson({ error: "Not found." }, 404);
-  }
-  let mismatch = 0;
-  for (let index = 0; index < expectedToken.length; index += 1) {
-    mismatch |= expectedToken.charCodeAt(index) ^ suppliedToken.charCodeAt(index);
-  }
-  if (mismatch !== 0) return driveJson({ error: "Not found." }, 404);
-
-  try {
-    const spreadsheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
-    if (!spreadsheetId) throw new Error("The existing customer register was not found.");
-    const accessToken = await driveAccessToken(env);
-    const result = await formatCustomerTrackingSheet(accessToken, spreadsheetId);
-    return driveJson({ ok: true, spreadsheetId, ...result }, 200);
-  } catch (error) {
-    return driveJson({
-      ok: false,
-      error: "The private customer register could not be formatted. Its existing submissions were left in place.",
-      detail: safeDriveText(error?.message || "Unknown formatting error.", 240)
-    }, 503);
-  }
-}
-
 
 function limitedBodyResponse(request, maxBytes) {
   const rawLength = request.headers.get("Content-Length");
