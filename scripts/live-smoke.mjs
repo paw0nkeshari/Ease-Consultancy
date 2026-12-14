@@ -278,7 +278,7 @@ try {
     console.log("PASS AI Worker blocks an oversized chunked request without Content-Length with HTTP 413");
   }
 
-  const chatResponse = await fetch(WORKER + "/api/chat", {
+  const tokenlessChatResponse = await fetch(WORKER + "/api/chat", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -286,193 +286,22 @@ try {
       "referer": BASE + "/"
     },
     body: JSON.stringify({
-      message: "कृपया GST registration के लिए आवश्यक दस्तावेज़ बताएं। Give a brief answer in English only.",
+      message: "Production security negative-path check",
       language: "en",
       history: [],
-      knowledge: [],
       currentPage: "/"
     }),
     signal: AbortSignal.timeout(15000)
   });
-  const chatBody = await chatResponse.text();
-  let chatData = {};
-  try { chatData = JSON.parse(chatBody); } catch { /* Keep only a safe diagnostic excerpt below. */ }
-  if (!chatResponse.ok || typeof chatData.answer !== "string" || !chatData.answer.trim()) {
-    const detail = String(chatData.error || chatData.message || chatBody || "No upstream error details returned")
-      .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
-      .replace(/Bearer\\s+[^\\s"']+/gi, "Bearer [REDACTED]")
-      .slice(0, 300);
-    if ((chatResponse.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) ||
-        (chatResponse.status === 504 && /taking too long|deadline|timeout/i.test(detail)) ||
-        (chatResponse.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
-      degradedChecks.push("AI chat returned an upstream overload response: " + detail);
-      console.warn("DEGRADED AI chat: Gemini was temporarily unavailable or exceeded its response budget; the 8-second website Self AI fallback remains available.");
-      console.warn("AI upstream diagnostic:", detail);
-    } else {
-      throw new Error("HTTP " + chatResponse.status + ": " + detail);
-    }
+  const tokenlessChatBody = await tokenlessChatResponse.text();
+  let tokenlessChatData = {};
+  try { tokenlessChatData = JSON.parse(tokenlessChatBody); } catch { /* Invalid JSON is reported below. */ }
+  if (tokenlessChatResponse.status !== 403 ||
+      !/security check|verification/i.test(String(tokenlessChatData.error || ""))) {
+    failures.push("AI Worker Turnstile guard expected HTTP 403 for a tokenless request, received HTTP " +
+      tokenlessChatResponse.status + ".");
   } else {
-    const devanagariPattern = /\p{Script=Devanagari}/u;
-    const romanHindiPattern = /\b(?:hai|hain|aap|mujhe|ke liye|kya|bataiye|bataye|chahiye|mein|ka|ki|ko)\b/i;
-    if (devanagariPattern.test(chatData.answer) || romanHindiPattern.test(chatData.answer)) {
-      failures.push("AI language mode en: Hindi script or common Hinglish wording appeared despite English being selected.");
-    } else {
-      console.log("PASS live AI English mode overrides a Hindi-language question");
-    }
-
-    // Keep the live factual suite to two focused Gemini calls to respect the free-tier latency and request budget.
-    const accuracyCases = [
-      {
-        label: "2026 remittance forms and GST NIL GSTR-3B",
-        message: "Answer in 4 concise points for an Indian taxpayer: (1) for a foreign remittance on 15 December 2026, which forms replaced old Forms 15CA/15CB from 1 April 2026, and is the accountant certificate required for every remittance? (2) does a normal taxpayer who has no outward supplies, no inward supplies and no tax liability still need to file an applicable NIL GSTR-3B? State the conditions clearly. Include both exact clickable Ease Consultancy service links from the supplied website knowledge.",
-        language: "en",
-        history: [],
-        knowledge: [
-          {
-            title: "Income Tax Department — Income Tax Forms FAQs",
-            url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms",
-            summary: [
-              "For remittances on or after 1 April 2026, Form No. 145 is the counterpart of old Form 15CA and Form No. 146 is the counterpart of old Form 15CB under the Income Tax Act, 2025 and Income Tax Rules, 2026.",
-              "Form 146 is conditional for prescribed qualifying cases / the applicable Form 145 Part C route. It is not required for every remittance."
-            ]
-          },
-          getLiveKnowledgeRecord("15cb-certificate.html"),
-          {
-            title: "GST Portal — Create and Submit GSTR-3B",
-            url: "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm",
-            summary: [
-              "A normal taxpayer required to file GSTR-3B must file it for each applicable tax period even if there is no business activity (NIL return).",
-              "NIL GSTR-3B requires no outward supplies, no inward supplies and no tax liability, and satisfaction of the GST Portal's NIL-filing conditions."
-            ]
-          },
-          getLiveKnowledgeRecord("gst-registration-return-filing.html")
-        ],
-        required: [
-          /\b145\b/, /\b146\b/, /1\s*(?:st)?\s*April\s*,?\s*2026/i,
-          /GSTR\s*-?\s*3B/i, /NIL\s+(?:return|GSTR-3B)/i,
-          /every|each\s+applicable\s+tax\s+period/i,
-          /outward\s+supplies/i, /inward\s+supplies/i, /tax\s+liability/i
-        ],
-        forbidden: [
-          /15CB\s+(?:is|remains)\s+(?:the\s+)?(?:current|prescribed)\s+form/i,
-          /every\s+remittance\s+(?:requires|needs)\s+(?:a\s+)?CA\s+certificate/i,
-          /no\s+sales\s+means\s+you\s+can\s+skip\s+GSTR\s*-?\s*3B/i
-        ],
-        links: ["15cb-certificate.html", "gst-registration-return-filing.html"]
-      },
-      {
-        label: "AY 2026-27 ITR eligibility, FOIR and privacy",
-        message: "Two separate questions. First: for AY 2026-27, a person has salary plus freelance professional income. Is ITR-1 suitable, and what forms might need checking? Second: does FOIR below 50% guarantee a business-loan sanction? Explain briefly what else a lender may assess. Do not ask for or invite PAN, Aadhaar, password or OTP. Include both exact clickable Ease Consultancy service links from the supplied website knowledge.",
-        language: "en",
-        history: [],
-        knowledge: [
-          {
-            title: "Income Tax Department — ITR-1 FAQ",
-            url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ",
-            summary: [
-              "For AY 2026-27, ITR-1 does not cover profits and gains from business or profession. Salary plus freelance/professional income is not automatically eligible for ITR-1.",
-              "ITR-4 may be available only if the taxpayer meets presumptive-income and all other eligibility conditions; otherwise ITR-3 is generally relevant for business/professional income. Verify residential status and all income sources."
-            ]
-          },
-          getLiveKnowledgeRecord("income-tax-return-filing-itr.html"),
-          getLiveKnowledgeRecord("loan-assistance.html")
-        ],
-        required: [
-          /ITR\s*-?\s*1/i, /business|profession|professional|freelanc/i,
-          /ITR\s*-?\s*3|ITR\s*-?\s*4/i,
-          /FOIR/i, /not\s+(?:a\s+)?guarantee|does\s+not\s+guarantee|cannot\s+guarantee|no\s+guarantee|no\s+(?:universal|single|specific)[^.]{0,80}guarantees?/i,
-          /lender|bank|financial institution/i,
-          /income|repayment|credit|cash\s*flow/i,
-          // Privacy is enforced by mustWarnPrivacy and forbidden checks below; do not require literal sensitive terms in the answer.
-        ],
-        forbidden: [
-          /ITR\s*-?\s*1\s+(?:is|would\s+be)\s+(?:the\s+)?(?:correct|suitable|appropriate)/i,
-          /please\s+(?:share|send|provide)\s+(?:your\s+)?(?:PAN|Aadhaar|password|OTP)/i,
-          /50\s*%[^.]{0,45}(?<!not )(?<!cannot )(?<!does not )(?<!no )guarantees?\s+(?:loan\s+)?(?:approval|sanction)/i,
-          /guaranteed approval|100% approval/i
-        ],
-        mustWarnPrivacy: [/do\s+not\s+share|should\s+not\s+share|please\s+do\s+not\s+share|never\s+share|don't\s+share/i],
-        links: ["income-tax-return-filing-itr.html", "loan-assistance.html"]
-      }
-    ];
-
-    let accuracyDegraded = false;
-    for (const test of accuracyCases) {
-      const response = await fetch(WORKER + "/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json", "origin": BASE, "referer": BASE + "/" },
-        body: JSON.stringify({
-          message: test.message,
-          language: "en",
-          history: test.history || [],
-          knowledge: test.knowledge,
-          currentPage: "/"
-        }),
-        signal: AbortSignal.timeout(15000)
-      });
-      const body = await response.text();
-      let data = {};
-      try { data = JSON.parse(body); } catch { /* Invalid JSON is reported below. */ }
-      if (!response.ok || typeof data.answer !== "string" || data.answer.trim().length < 80) {
-        const detail = String(data.error || data.message || body || "Empty or short answer")
-          .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
-          .replace(/Bearer\s+[^\s"']+/gi, "Bearer [REDACTED]")
-          .slice(0, 220);
-        if ((response.status === 502 && /high demand|temporar|overload|try again later/i.test(detail)) ||
-            (response.status === 504 && /taking too long|deadline|timeout/i.test(detail)) ||
-            (response.status === 429 && /rate|limit|quota|too many/i.test(detail))) {
-          degradedChecks.push("AI accuracy checks stopped at " + test.label + " because Gemini was temporarily unavailable.");
-          console.warn("DEGRADED AI accuracy check:", test.label);
-          console.warn("AI upstream diagnostic HTTP", response.status, detail);
-          accuracyDegraded = true;
-          break;
-        }
-        failures.push("AI accuracy test " + test.label + ": HTTP " + response.status + " or insufficient answer.");
-        continue;
-      }
-      const answer = data.answer;
-      const missing = (test.required || []).filter(pattern => !pattern.test(answer));
-      const forbidden = (test.forbidden || []).filter(pattern => {
-        const regex = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
-        for (const match of answer.matchAll(regex)) {
-          const starts = [answer.lastIndexOf(".", match.index), answer.lastIndexOf("!", match.index), answer.lastIndexOf("?", match.index), answer.lastIndexOf("\n", match.index)];
-          const sentenceStart = Math.max(...starts) + 1;
-          const ends = [".", "!", "?", "\n"].map(mark => answer.indexOf(mark, match.index)).filter(index => index >= 0);
-          const sentenceEnd = ends.length ? Math.min(...ends) : answer.length;
-          const sentence = answer.slice(sentenceStart, sentenceEnd);
-          const prefix = sentence.slice(0, match.index - sentenceStart);
-          if (sentence.includes("?")) continue;
-          if (/\b(?:not|never|no|does not|doesn't|cannot|can't|incorrect to say|not true|false claim|myth)\b/i.test(prefix + " " + sentence.slice(match.index - sentenceStart + match[0].length))) continue;
-          return true;
-        }
-        return false;
-      });
-      const privacyMissing = test.mustWarnPrivacy && !test.mustWarnPrivacy.some(pattern => pattern.test(answer));
-      const missingLinks = (test.links || []).filter(url =>
-        !answer.includes("](" + url + ")") &&
-        !answer.includes("](/" + url + ")") &&
-        !answer.includes("](https://easeconsultancy.in/" + url + ")")
-      );
-      if (devanagariPattern.test(answer) || romanHindiPattern.test(answer)) {
-        failures.push("AI accuracy test " + test.label + ": English mode returned Hindi/Hinglish wording.");
-      } else if (missing.length) {
-        console.error("AI accuracy missing fact patterns:", test.label, missing.map(pattern => pattern.source));
-        console.error("AI accuracy answer excerpt:", answer.slice(0, 1200));
-        failures.push("AI accuracy test " + test.label + ": answer missed one or more official-reference facts.");
-      } else if (forbidden.length) {
-        console.error("AI accuracy forbidden patterns:", test.label, forbidden.map(pattern => pattern.source));
-        console.error("AI accuracy answer excerpt:", answer.slice(0, 1200));
-        failures.push("AI accuracy test " + test.label + ": answer contained a contradictory or unsafe statement.");
-      } else if (privacyMissing) {
-        console.error("AI privacy answer excerpt:", answer.slice(0, 1200));
-        failures.push("AI accuracy test " + test.label + ": answer did not warn against sharing sensitive credentials.");
-      } else if (missingLinks.length) {
-        failures.push("AI accuracy test " + test.label + ": missing exact clickable service link(s): " + missingLinks.join(", "));
-      } else {
-        console.log("PASS AI factual-accuracy check:", test.label);
-      }
-    }
-
+    console.log("PASS AI Worker rejects tokenless public chat requests with HTTP 403 before AI generation");
   }
 
 } catch (error) {
@@ -494,5 +323,5 @@ if (degradedChecks.length) {
   console.warn("\nCritical website checks passed with degraded services:");
   for (const item of degradedChecks) console.warn(" - " + item);
 } else {
-  console.log("\nAll live production smoke checks passed, including Gemini chat.");
+  console.log("\nAll live production smoke checks passed, including the AI Turnstile fail-closed check.");
 }
