@@ -4,7 +4,7 @@ const DRIVE_SCOPE = "openid email https://www.googleapis.com/auth/drive.file";
 const MAX_FILES = 8;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
-const TRACKING_SHEET_TITLE = "Ease Consultancy - Customer Enquiry Register";
+const TRACKING_SHEET_TITLE = "Ease Consultancy | Client Enquiry Register";
 const TRACKING_TAB_TITLE = "Client Submissions";
 const TRACKING_HEADERS = Object.freeze([
   "Submitted At (IST)", "Submission Reference", "Customer Name", "Email", "Mobile",
@@ -245,7 +245,7 @@ async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
 
 async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   const spreadsheetPath = "/spreadsheets/" + encodeURIComponent(spreadsheetId);
-  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges)");
+  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges,conditionalFormats)");
   const readSpreadsheet = () => sheetsApi(accessToken, spreadsheetPath + "?fields=" + fields);
   let spreadsheet = await readSpreadsheet();
   const sheet = (spreadsheet.sheets || []).find(item => item.properties?.title === TRACKING_TAB_TITLE);
@@ -292,8 +292,8 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   if (!updatedSheet) throw new Error("The customer register tab could not be reloaded.");
   const props = updatedSheet.properties;
   const rowCount = Math.max(250, Number(props.gridProperties?.rowCount || 1000));
-  const hasBanding = (updatedSheet.bandedRanges || []).length > 0;
-  const alreadyStyled = alreadyBranded && hasBanding;
+  const existingBandings = updatedSheet.bandedRanges || [];
+  const existingConditionalRules = updatedSheet.conditionalFormats || [];
 
   const navy = { red: 0.043, green: 0.122, blue: 0.200 };
   const blue = { red: 0.090, green: 0.412, blue: 0.667 };
@@ -382,6 +382,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
         innerVertical: { style: "SOLID", color: { red: 0.80, green: 0.86, blue: 0.92 } }
       }
     },
+    { unmergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 } } },
     {
       setBasicFilter: {
         filter: { range: { sheetId, startRowIndex: 3, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 } }
@@ -458,29 +459,31 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     }
   ];
 
-  if (!alreadyStyled) {
-    if (updatedSheet.bandedRanges?.length) {
-      for (const banding of updatedSheet.bandedRanges) {
-        requests.unshift({ removeBanding: { bandedRangeId: banding.bandedRangeId } });
-      }
-    }
-    requests.push({
-      addBanding: {
-        bandedRange: {
-          range: bodyRange,
-          rowProperties: {
-            firstBandColor: white,
-            secondBandColor: pale
-          }
+  for (const banding of existingBandings) {
+    requests.unshift({ removeBanding: { bandedRangeId: banding.bandedRangeId } });
+  }
+  existingConditionalRules.forEach((rule, index) => {
+    const isStatusRule = (rule.ranges || []).some(range =>
+      range.sheetId === sheetId && range.startColumnIndex === 20 && range.endColumnIndex === 21
+    );
+    if (isStatusRule) requests.unshift({ deleteConditionalFormatRule: { sheetId, index } });
+  });
+  requests.push({
+    addBanding: {
+      bandedRange: {
+        range: bodyRange,
+        rowProperties: {
+          firstBandColor: white,
+          secondBandColor: pale
         }
       }
-    });
-    requests.push(
-      { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
-      { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
-      { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } }
-    );
-  }
+    }
+  });
+  requests.push(
+    { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
+    { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
+    { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } }
+  );
 
   const widths = [165, 195, 165, 220, 135, 200, 330, 160, 120, 235, 155, 155, 155, 155, 155, 155, 155, 155, 250, 145, 245];
   widths.forEach((pixelSize, index) => {
