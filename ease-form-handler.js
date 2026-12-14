@@ -32,6 +32,168 @@
       .ease-form-status[data-state="error"] {
         border-left-color: #a34b3f;
       }
+      .ease-form-status[data-state="success"] {
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        max-width: none;
+        margin: 0;
+        padding: 22px;
+        border: 0;
+        border-radius: 0;
+        background: rgba(7, 18, 32, .66);
+        color: #172b3b;
+        box-shadow: none;
+        backdrop-filter: blur(9px);
+        -webkit-backdrop-filter: blur(9px);
+        animation: ease-success-backdrop-in .2s ease-out both;
+      }
+      .ease-success-card {
+        position: relative;
+        width: min(100%, 460px);
+        max-height: min(82vh, 680px);
+        overflow: auto;
+        box-sizing: border-box;
+        padding: 34px 30px 28px;
+        border: 1px solid rgba(226, 232, 240, .9);
+        border-radius: 24px;
+        background: linear-gradient(155deg, #ffffff 0%, #f8fbff 100%);
+        color: #172b3b;
+        text-align: center;
+        box-shadow: 0 28px 90px rgba(2, 12, 27, .3);
+        animation: ease-success-card-in .28s cubic-bezier(.2,.8,.2,1) both;
+      }
+      .ease-success-close {
+        position: absolute;
+        top: 12px;
+        right: 13px;
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 1px solid #e3eaf1;
+        border-radius: 11px;
+        background: #fff;
+        color: #536579;
+        font-size: 23px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .ease-success-close:hover { background: #f1f6fa; color: #172b3b; }
+      .ease-success-mark {
+        display: grid;
+        width: 72px;
+        height: 72px;
+        margin: 2px auto 19px;
+        place-items: center;
+        border: 1px solid #b9e8cf;
+        border-radius: 22px;
+        background: linear-gradient(145deg, #e5faee, #d2f4e1);
+        color: #16834b;
+        font-size: 38px;
+        font-weight: 800;
+        line-height: 1;
+        box-shadow: 0 10px 25px rgba(22, 131, 75, .12);
+      }
+      .ease-success-eyebrow {
+        display: block;
+        margin: 0 0 9px;
+        color: #16834b;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: 1.5px;
+      }
+      .ease-success-title {
+        margin: 0 auto 12px;
+        color: #132a3d;
+        font-size: clamp(23px, 5vw, 29px);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.6px;
+      }
+      .ease-success-message {
+        margin: 0 auto;
+        max-width: 370px;
+        color: #526579;
+        font-size: 14px;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+      }
+      .ease-success-footnote {
+        margin: 19px 0 21px;
+        padding-top: 16px;
+        border-top: 1px solid #e7edf3;
+        color: #718195;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .ease-success-done {
+        display: inline-flex;
+        min-width: 142px;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #1769aa, #0b3b66);
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 9px 22px rgba(23, 105, 170, .22);
+        transition: transform .18s ease, box-shadow .18s ease;
+      }
+      .ease-success-done:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 26px rgba(23, 105, 170, .28);
+      }
+      .ease-success-close:focus-visible,
+      .ease-success-done:focus-visible {
+        outline: 3px solid rgba(23, 105, 170, .35);
+        outline-offset: 3px;
+      }
+      body.dark .ease-success-card,
+      body.midnight .ease-success-card,
+      body.theme-midnight .ease-success-card {
+        border-color: #2c455c;
+        background: linear-gradient(155deg, #142a3d 0%, #102235 100%);
+        color: #edf5fc;
+      }
+      body.dark .ease-success-title,
+      body.midnight .ease-success-title,
+      body.theme-midnight .ease-success-title { color: #f3f8fd; }
+      body.dark .ease-success-message,
+      body.midnight .ease-success-message,
+      body.theme-midnight .ease-success-message { color: #c2d0dd; }
+      body.dark .ease-success-footnote,
+      body.midnight .ease-success-footnote,
+      body.theme-midnight .ease-success-footnote { border-top-color: #2c455c; color: #a9bbca; }
+      body.dark .ease-success-close,
+      body.midnight .ease-success-close,
+      body.theme-midnight .ease-success-close { border-color: #34516a; background: #1b354b; color: #d8e5f0; }
+      body.dark .ease-success-close:hover,
+      body.midnight .ease-success-close:hover,
+      body.theme-midnight .ease-success-close:hover { background: #25435b; }
+      @keyframes ease-success-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes ease-success-card-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @media (max-width: 520px) {
+        .ease-form-status[data-state="success"] { padding: 16px; }
+        .ease-success-card { padding: 31px 21px 23px; border-radius: 21px; }
+        .ease-success-mark { width: 64px; height: 64px; border-radius: 19px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ease-form-status[data-state="success"], .ease-success-card { animation: none !important; }
+        .ease-success-done { transition: none; }
+      }
       .ease-form-status[hidden] { display: none !important; }
       form[data-ease-async] button[type="submit"]:disabled {
         opacity: .68;
@@ -52,11 +214,136 @@
     return values.year + "-" + values.month + "-" + values.day;
   };
 
-  const setStatus = (node, message, state) => {
+  const closeSuccessPopup = node => {
+    if (!node || node.hidden) return;
+    if (node.__easeSuccessKeyHandler) {
+      document.removeEventListener("keydown", node.__easeSuccessKeyHandler);
+      node.__easeSuccessKeyHandler = null;
+    }
+    node.onclick = null;
+    node.hidden = true;
+    node.replaceChildren();
+    node.removeAttribute("data-state");
+    node.setAttribute("role", "status");
+    node.setAttribute("aria-live", "polite");
+    document.body.style.overflow = node.__easePreviousBodyOverflow || "";
+    const focusTarget = node.__easeForm?.querySelector('button[type="submit"], input[type="submit"]');
+    try {
+      if (focusTarget && !focusTarget.disabled) focusTarget.focus({ preventScroll: true });
+      else if (node.__easePreviousFocus?.isConnected) node.__easePreviousFocus.focus({ preventScroll: true });
+    } catch (_) {}
+    node.__easeForm = null;
+    node.__easePreviousFocus = null;
+  };
+
+  const showSuccessPopup = (node, message, form) => {
+    if (!node) return;
+    if (!node.hidden && node.dataset.state === "success") closeSuccessPopup(node);
+
+    node.__easePreviousFocus = document.activeElement;
+    node.__easePreviousBodyOverflow = document.body.style.overflow;
+    node.__easeForm = form || node.closest("form");
+    document.body.style.overflow = "hidden";
+
+    node.replaceChildren();
+    node.dataset.state = "success";
+    node.hidden = false;
+    node.setAttribute("role", "presentation");
+    node.setAttribute("aria-live", "off");
+
+    const dialog = document.createElement("section");
+    dialog.className = "ease-success-card";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "ease-success-title");
+    dialog.setAttribute("aria-describedby", "ease-success-message");
+    dialog.setAttribute("tabindex", "-1");
+
+    const closeButton = document.createElement("button");
+    closeButton.className = "ease-success-close";
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Close confirmation");
+    closeButton.textContent = "×";
+
+    const mark = document.createElement("div");
+    mark.className = "ease-success-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "✓";
+
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "ease-success-eyebrow";
+    eyebrow.textContent = "SUBMISSION CONFIRMED";
+
+    const title = document.createElement("h2");
+    title.className = "ease-success-title";
+    title.id = "ease-success-title";
+    const formId = (form || node.closest("form"))?.id || "";
+    title.textContent = formId === "easeDocumentIntakeForm"
+      ? "Documents submitted successfully"
+      : formId === "bookingForm"
+        ? "Consultation request received"
+        : formId === "careerForm"
+          ? "Your interest has been submitted"
+          : "Your enquiry has been sent";
+
+    const description = document.createElement("p");
+    description.className = "ease-success-message";
+    description.id = "ease-success-message";
+    description.textContent = String(message || "Thank you. Your submission has been received.");
+
+    const note = document.createElement("p");
+    note.className = "ease-success-footnote";
+    note.textContent = "You can close this message and continue browsing the website.";
+
+    const doneButton = document.createElement("button");
+    doneButton.className = "ease-success-done";
+    doneButton.type = "button";
+    doneButton.textContent = "Done";
+
+    dialog.append(closeButton, mark, eyebrow, title, description, note, doneButton);
+    node.appendChild(dialog);
+
+    const close = () => closeSuccessPopup(node);
+    closeButton.addEventListener("click", close);
+    doneButton.addEventListener("click", close);
+    node.onclick = event => {
+      if (event.target === node) close();
+    };
+
+    node.__easeSuccessKeyHandler = event => {
+      if (node.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = [closeButton, doneButton].filter(element => !element.disabled);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", node.__easeSuccessKeyHandler);
+    try { doneButton.focus({ preventScroll: true }); } catch (_) {}
+  };
+
+  const setStatus = (node, message, state, form) => {
+    if (state === "success") {
+      showSuccessPopup(node, message, form);
+      return;
+    }
+    node.replaceChildren();
     node.textContent = message;
     node.dataset.state = state || "info";
     node.hidden = false;
-    if (state === "success" || state === "error") {
+    if (state === "error") {
       try { node.focus({ preventScroll: true }); } catch (_) {}
     }
   };
@@ -106,7 +393,7 @@
       event.preventDefault();
       if (honeypot && honeypot.value.trim()) {
         form.reset();
-        setStatus(status, "Thank you. Your request has been received.", "success");
+        setStatus(status, "Thank you. Your request has been received.", "success", form);
         return;
       }
 
@@ -162,7 +449,7 @@
           : formId === "careerForm"
             ? "Your expression of interest has been sent. We will contact you if a relevant opportunity is identified."
             : "Thank you. Your enquiry has been sent. Our team will contact you using the details provided.";
-        setStatus(status, successMessage, "success");
+        setStatus(status, successMessage, "success", form);
       } catch (error) {
         const message = error && error.name === "AbortError"
           ? "We could not confirm the submission before the upload time limit. Your details and selected files are still in the form; please try again or contact us by phone or WhatsApp."
