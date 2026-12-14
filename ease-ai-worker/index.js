@@ -1,4 +1,4 @@
-import { handleDriveOAuthRoute, handleDriveDocumentUpload } from "./drive-storage.js";
+import { handleDriveOAuthRoute, handleDriveDocumentUpload, handleCustomerRegisterFormatting } from "./drive-storage.js";
 const MODEL = "gemini-3.5-flash-lite";
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
@@ -390,6 +390,9 @@ export default {
     }
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "Ease AI Assistant", model: MODEL }, 200, cors);
+    }
+    if (url.pathname === "/api/admin/format-customer-register" && request.method === "GET") {
+      return await handleCustomerRegisterFormatting(request, env);
     }
     if (url.pathname.startsWith("/api/drive/") && request.method === "GET") {
       if (!(await rateLimit(request, env))) return json({ error: "Too many requests. Please wait a minute and try again." }, 429, cors);
