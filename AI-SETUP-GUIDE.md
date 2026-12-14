@@ -1,18 +1,19 @@
 # Ease Consultancy AI Assistant — Hybrid deployment
 
-This package adds a bilingual (Hindi/English) AI assistant to the existing static website.
+This package operates the bilingual Ease AI assistant on the existing static website. The website interface remains separate from the AI knowledge and inference services.
 
 ## Included features
 
-- Website-aware answers using a compact index generated from the 102 existing HTML pages.
-- Gemini 3.8 Flash via a Cloudflare Worker (API key remains server-side).
+- Website-aware answers grounded in the dedicated Cloudflare AI Search knowledge index (`ease-ai-public-v1`), populated from the approved public website knowledge export (102 pages).
+- Hybrid semantic + keyword retrieval, using the multilingual `@cf/baai/bge-m3` embedding model, before response generation.
+- Gemini 3.5 Flash-Lite via the Cloudflare Worker (API key remains server-side).
 - Hindi / English / automatic language selection.
 - Service discovery and recommendations based on the site's own service pages.
 - Indicative tax/GST/business document checklists.
 - Consultation and contact shortcuts.
 - Latest regulatory update digest using Gemini Google Search grounding, with source links.
 - Browser voice input (where `SpeechRecognition` is supported) and read-aloud via browser speech synthesis.
-- Knowledge-only fallback while the API endpoint is not configured.
+- Existing local Self AI retrieval fallback when the Worker or AI Search knowledge index is temporarily unavailable. This fallback is not a generative model.
 
 ## Cost and important limits
 
@@ -24,7 +25,7 @@ Do not promise customers unlimited service. If free quota is exhausted, the assi
 
 ### Production source and configuration
 
-The version-controlled Worker source is in `ease-ai-worker/index.js`. Production currently uses the Cloudflare Worker named `ease-consultancy-ai`, with `ALLOWED_ORIGINS`, the `GEMINI_API_KEY` secret, and the `RATE_LIMITER` binding managed in the Cloudflare account. Do not upload a version without preserving the existing secret binding. Keep preview URLs disabled and the production `workers.dev` hostname enabled because the website uses it.
+The version-controlled Worker source is in `ease-ai-worker/index.js`. Production uses the Cloudflare Worker named `ease-consultancy-ai`. The RAG release requires the additional `AI_SEARCH` namespace binding to the `default` namespace and the instance `ease-ai-public-v1`. Preserve the existing `ALLOWED_ORIGINS`, `GEMINI_API_KEY`, `RATE_LIMITER`, Google Drive secrets, and `DRIVE_TOKEN_STORE` binding. Do not upload a version without preserving all existing bindings and settings. Keep preview URLs disabled and the production `workers.dev` hostname enabled because the website uses it.
 
 ### A. Create a Gemini API key
 
@@ -96,6 +97,10 @@ The Latest updates button uses Google Search grounding and asks the model to pri
 - [ ] `/health` returns `ok: true`
 - [ ] API key is set as a Worker secret (never in public JS)
 - [ ] `ease-ai-config.js` contains the deployed Worker URL
+- [ ] The `AI_SEARCH` binding resolves the `default` namespace and `ease-ai-public-v1` instance
+- [ ] All intended public website knowledge items show `completed` indexing status; no `error` or `skipped` items remain
+- [ ] Hybrid retrieval returns relevant chunks for English, Hindi and Hinglish test questions
+- [ ] Every returned website citation resolves to the matching public Ease Consultancy page
 - [ ] English and Hindi text chat both work
 - [ ] Service recommendation uses actual site pages
 - [ ] Document checklist includes an indicative/non-exhaustive caveat
@@ -117,3 +122,14 @@ The Latest updates button uses Google Search grounding and asks the model to pri
 
 ### Strict ₹0 note about live regulatory search
 The chat model uses Gemini 3.8 Flash. Google's current pricing page lists Gemini 3.8 Flash text generation as free-tier eligible, but Google Search grounding is not available on the free tier for this model. Therefore the Worker `/api/updates` live-search endpoint may require a paid tier. If you must keep spending at ₹0, do not enable paid billing for this feature; use the assistant's website knowledge mode and manually curated official update links until an RSS-based free update feed is implemented. Do not add a payment method or upgrade just to make this button work.
+
+
+## Ease AI knowledge retrieval (RAG)
+
+The public knowledge index is a separate Cloudflare AI Search instance named `ease-ai-public-v1` in the `default` namespace. It is built from the website's approved public knowledge export, one Markdown item per page. The website domain is not onboarded to the same Cloudflare account, so this corpus is uploaded as documents rather than using the AI Search website crawler. No DNS or website-hosting change is required.
+
+The Worker integration uses the namespace binding named `AI_SEARCH` and searches the fixed public instance with hybrid vector + keyword retrieval. The retrieved chunks are passed to Gemini as untrusted reference material. Source links are accepted only when they resolve to HTTPS pages on `easeconsultancy.in` or `www.easeconsultancy.in`. Gemini remains the answer-generation model; AI Search is retrieval-only. If retrieval is missing, times out or errors, the existing browser-side Self AI fallback remains available.
+
+**Public/private boundary:** Only approved public website content belongs in `ease-ai-public-v1`. Do not upload client files, identity documents, tax records, bank details, confidential internal SOPs or any private owner data to this public index. A future private owner knowledge base must use a separate authenticated access boundary and a separate index/namespace.
+
+**Refresh procedure:** Regenerate `ease-ai-knowledge.json` using the website knowledge build workflow, convert each public page to Markdown with its canonical source URL, and upload the items under the same stable item keys. Check each item's indexing status and run the English/Hindi/Hinglish retrieval regression suite before changing the live Worker.
