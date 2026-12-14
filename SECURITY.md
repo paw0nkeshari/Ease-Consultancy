@@ -47,3 +47,21 @@ The document-intake form posts multipart submissions to the Cloudflare Worker en
 The Worker code verifies the approved Drive owner account and uses encrypted OAuth-token storage in the `DRIVE_TOKEN_STORE` KV binding. Cloudflare metadata confirms that the related KV and secret bindings exist, but that metadata does not prove that the owner OAuth grant is connected or that a real document upload has succeeded. Do not describe live document delivery as verified until a harmless, non-sensitive sample PDF has been uploaded and checked in the approved owner account. Do not store customer documents in this repository, public website assets, request logs or AI knowledge files.
 
 Formspree remains the destination for ordinary contact, feedback, career-interest and consultation forms. Do not change its configured endpoint without an approved migration and a separate delivery test.
+
+
+## Worker response headers and production scope — 14 December 2026
+
+The deployed Worker API and document-upload responses now include:
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: no-referrer`
+- `Strict-Transport-Security: max-age=31536000`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+
+The standalone Google OAuth callback HTML also uses a restrictive Content Security Policy. These Worker response headers apply to the Worker's `workers.dev` hostname; they do not establish HSTS or a Content Security Policy for the primary `easeconsultancy.in` website.
+
+The Cloudflare account inspection on 14 December 2026 did not return an active DNS zone for `easeconsultancy.in`. Therefore, no primary-domain DNS, WAF, edge rate-limit or response-header changes were made. Do not claim those protections are configured until the active DNS/CDN provider and its response headers are independently verified.
+
+The 14 December Worker response-header change passed the repository Website QA security-regression suite and CodeQL Advanced before deployment. A live Worker health request returned HTTP 200 after the content-only deployment. Existing Worker bindings, secret names, Standard usage model, logging/trace settings and preview setting were rechecked after deployment; secret values were never read or exposed.
+
+A full historical Git-secret scan and a harmless end-to-end document-upload receipt check remain separate verification items. Current indexed-source searches did not reveal a credential value, but that is not a substitute for scanning every Git history object.
