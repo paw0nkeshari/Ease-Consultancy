@@ -143,3 +143,11 @@ A repository scan, static code review, or Cloudflare configuration read is not p
 - GitHub reports `main` as unprotected. The current repository connection cannot configure branch protection. Enable required pull requests, required passing checks (Website QA, CodeQL, full-history Gitleaks and Responsive browser QA), disallow force-pushes/deletions, and require up-to-date branches in GitHub repository settings.
 - One harmless production sample CSV was accepted by the document-intake Worker with HTTP 200, `ok: true`, one file uploaded and reference `EC-20261214-21MEIX_5`. The test used only synthetic data and was not a customer enquiry. The endpoint returns success only after the private Drive upload and manifest creation; no separate Drive UI inspection was performed in this review.
 - Main-domain branch protection and primary-domain response headers are outstanding account-control tasks. The automated controls now in the repo run on push/PR, but do not yet enforce merge restrictions on the unprotected main branch.
+
+
+## CI dependency maintenance — 14 December 2026
+
+- Updated GitHub Actions references used by website QA, responsive browser QA, cache versioning and owner-image optimisation from `actions/setup-node@v6` to `@v7`, and from `actions/upload-artifact@v4` to `@v7`. This removes the old upload-artifact v4 Node 20 runtime warning path and aligns the workflows with the current action major releases checked on 14 December 2026.
+- Added `.gitignore` rules for local `.env*` and `.dev.vars*` files, service-account JSON, private certificate/key files, local tool state, dependency folders, test output, logs and OS metadata. `.env.example` remains allowed for safe templates.
+- Dependabot is configured to raise weekly updates for GitHub Actions. This website has no app-level `package.json` or lockfile; the static site does not expose an npm runtime dependency tree for `npm audit`. Playwright, axe-core and Sharp are installed only in CI tasks when required.
+- The current repository metadata still reports `main` as unprotected. Branch protection cannot be configured with the available repository connection. Require pull requests and passing Website QA, CodeQL, Gitleaks and Responsive browser QA before merging through GitHub repository settings.
