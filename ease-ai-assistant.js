@@ -584,7 +584,7 @@
       const deadline = new Promise((_, reject) => {
         timer = setTimeout(() => {
           controller.abort();
-          reject(new Error("Gemini exceeded the " + Math.round(AI_TIMEOUT_MS / 1000) + " second response limit"));
+          reject(new Error("Ease AI exceeded the " + Math.round(AI_TIMEOUT_MS / 1000) + " second response limit"));
         }, AI_TIMEOUT_MS);
       });
       const request = fetch(API_BASE + "/api/chat", {
@@ -605,12 +605,8 @@
       answerFinalized = true;
       const textNode = loading.querySelector(".ease-ai-message-text");
       if (textNode) renderAssistantText(textNode, data.answer);
-      const provider = data.provider === "cloudflare" ? "cloudflare" : data.provider === "gemini" ? "gemini" : "live-ai";
-      const providerLabel = data.provider === "cloudflare"
-        ? "Ease AI · Cloudflare model"
-        : data.provider === "gemini"
-          ? "Ease AI · Optional Gemini"
-          : "Ease AI · Live model";
+      const provider = data.provider === "cloudflare" ? "cloudflare" : "live-ai";
+      const providerLabel = data.provider === "cloudflare" ? "Ease AI · Cloudflare model" : "Ease AI · Live model";
       addAnswerMode(loading, providerLabel, provider);
       const sources = [...(Array.isArray(data.sources) ? data.sources : []), ...matches.slice(0, 3).map(p => ({ title: p.title, url: new URL(p.url, location.href).href }))];
       addSources(loading, sources, "Helpful sources");
