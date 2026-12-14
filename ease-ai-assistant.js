@@ -522,7 +522,7 @@
     const addComplianceSource = (url, title) => {
       if (!complianceSources.some(source => source.url === url)) complianceSources.push({ title, url });
     };
-    const currentLawQuestion = /\\b(15ca|15cb|145|146|foreign remittance|remittance|non-resident|gstr\\s*-?\\s*3b|itr\\s*-?\\s*1|tax rate|tax deadline|tax notification|tax amendment|rule 220)\\b/i.test(normalizedQuery);
+    const currentLawQuestion = /\b(15ca|15cb|145|146|foreign remittance|remittance|non-resident|gstr\s*-?\s*3b|itr\s*-?\s*1|tax rate|tax deadline|tax notification|tax amendment|rule 220)\b/i.test(normalizedQuery);
     if (currentLawQuestion) {
       complianceNotes.push(isHindi
         ? "कर और अनुपालन नियम, फॉर्म, दरें तथा समय-सीमाएँ बदल सकती हैं। यह केवल वेबसाइट पर उपलब्ध सामान्य जानकारी है। कार्रवाई करने से पहले संबंधित सरकारी पोर्टल की वर्तमान आधिकारिक सूचना जाँचें और अपने मामले की पुष्टि योग्य CA या संबंधित पेशेवर से करें।"
