@@ -2,6 +2,7 @@
   if (window.__EASE_AI_ASSISTANT__) return;
   window.__EASE_AI_ASSISTANT__ = true;
 
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAGu0k5u55lKGpDYg";
   const CONFIG = window.EASE_AI_CONFIG || {};
   const API_BASE = String(CONFIG.apiBase || "").replace(/\/+$/, "");
   // Keep the agreed Gemini-to-Self-AI handoff fixed at eight seconds.
@@ -22,12 +23,59 @@
         <button type="button" data-prompt="I want to book a consultation. What should I do?">Book consultation</button>
       </div>
       <div id="ease-ai-quicklinks"><a href="consultation-availability.html">Book a consultation</a><a href="contact.html">Contact Ease</a></div>
+      <div id="ease-ai-turnstile" aria-label="Security verification"></div>
       <form id="ease-ai-compose"><button class="ease-ai-action" id="ease-ai-mic" type="button" aria-label="Speak your question" title="Voice input">🎙</button><textarea id="ease-ai-input" rows="1" maxlength="1200" placeholder="Ask in Hindi or English..." aria-label="Your question"></textarea><button class="ease-ai-action" id="ease-ai-send" type="submit" aria-label="Send question">➤</button></form>
       <div id="ease-ai-status">Gemini is tried first. If it does not reply within 8 seconds, Self AI uses information published on this website. Answers may need professional verification. Do not enter PAN, Aadhaar, bank details, passwords, OTPs or confidential documents.</div>
     </section>`;
   document.body.appendChild(root);
 
   const $ = id => document.getElementById(id);
+  let turnstileWidgetId = null;
+  let turnstileReady = null;
+  function ensureTurnstile() {
+    if (window.turnstile && turnstileWidgetId) return Promise.resolve(window.turnstile);
+    if (turnstileReady) return turnstileReady;
+    turnstileReady = new Promise((resolve, reject) => {
+      let script = document.querySelector("script[data-ease-turnstile]");
+      const loaded = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile unavailable"));
+      if (window.turnstile) { resolve(window.turnstile); return; }
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.dataset.easeTurnstile = "true";
+        script.addEventListener("load", loaded, { once: true });
+        script.addEventListener("error", reject, { once: true });
+        document.head.appendChild(script);
+      } else {
+        script.addEventListener("load", loaded, { once: true });
+        script.addEventListener("error", reject, { once: true });
+        if (window.turnstile) loaded();
+      }
+    }).then(api => {
+      if (!turnstileWidgetId) {
+        turnstileWidgetId = api.render($("ease-ai-turnstile"), {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "light",
+          "refresh-expired": "auto"
+        });
+      }
+      return api;
+    }).catch(error => {
+      turnstileReady = null;
+      throw error;
+    });
+    return turnstileReady;
+  }
+  const getTurnstileToken = () => {
+    try { return window.turnstile && turnstileWidgetId ? window.turnstile.getResponse(turnstileWidgetId) || "" : ""; }
+    catch (_) { return ""; }
+  };
+  const resetTurnstile = () => {
+    try { if (window.turnstile && turnstileWidgetId) window.turnstile.reset(turnstileWidgetId); }
+    catch (_) { /* The next challenge render will recover the widget if necessary. */ }
+  };
 
   // Each indexed site page receives 52 searchable English/Hinglish/Hindi question forms.
   // With 102 indexed pages the library exposes 5,304 page-specific query patterns. Answers remain source-grounded.
@@ -151,6 +199,7 @@
   const open = () => {
     panel.classList.add("is-open"); panel.inert = false; panel.setAttribute("aria-hidden", "false"); $("ease-ai-launcher").setAttribute("aria-expanded", "true"); input.focus();
     if (!messages.childElementCount) say("Namaste! Welcome to Ease Consultancy. I can help you explore services, website information, document preparation and the consultation process. How may I help?");
+    ensureTurnstile().catch(() => { $("ease-ai-turnstile").textContent = "Security verification could not load. Please refresh the page and try again."; });
   };
   $("ease-ai-launcher").addEventListener("click", open);
   $("ease-ai-close").addEventListener("click", () => { panel.classList.remove("is-open"); panel.inert = true; panel.setAttribute("aria-hidden", "true"); const launcher = $("ease-ai-launcher"); launcher.setAttribute("aria-expanded", "false"); launcher.focus(); });
@@ -579,6 +628,13 @@
         fallback("Gemini API is not configured");
         return;
       }
+      const turnstileToken = getTurnstileToken();
+      if (!turnstileToken) {
+        const textNode = loading.querySelector(".ease-ai-message-text");
+        if (textNode) textNode.textContent = "Please complete the security check above before sending your question.";
+        answerFinalized = true;
+        return;
+      }
       const controller = new AbortController();
       let timer;
       const deadline = new Promise((_, reject) => {
@@ -591,7 +647,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ message: question, language, history: history.slice(-8), knowledge: matches.slice(0, 6).map(p => ({ title: p.title, url: p.url, description: p.description, headings: p.headings, summary: p.summary })), currentPage: location.pathname })
+        body: JSON.stringify({ message: question, language, history: history.filter(item => item.role === "user").slice(-6), currentPage: location.pathname, turnstileToken })
       }).then(async response => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || ("AI service unavailable (" + response.status + ")"));
@@ -602,6 +658,7 @@
       try { data = await Promise.race([request, deadline]); }
       finally { clearTimeout(timer); }
       if (answerFinalized || controller.signal.aborted || !loading.isConnected) return;
+      resetTurnstile();
       answerFinalized = true;
       const textNode = loading.querySelector(".ease-ai-message-text");
       if (textNode) renderAssistantText(textNode, data.answer);
@@ -610,6 +667,7 @@
       addSources(loading, sources, "Helpful sources");
       history.push({ role: "model", text: data.answer });
     } catch (error) {
+      resetTurnstile();
       fallback(error && error.message ? error.message : "AI service temporarily unavailable");
     } finally {
       busy = false; $("ease-ai-send").disabled = false; messages.scrollTop = messages.scrollHeight;
@@ -628,6 +686,11 @@
     const item = say("Checking the website's published regulatory update information…");
     try {
       if (!API_BASE) throw new Error("The live updates service is not connected.");
+      const turnstileToken = getTurnstileToken();
+      if (!turnstileToken) {
+        item.querySelector(".ease-ai-message-text").textContent = "Please complete the security check above before requesting updates.";
+        return;
+      }
       const updatesController = new AbortController();
       const updatesTimer = setTimeout(() => updatesController.abort(), GEMINI_TIMEOUT_MS);
       let response;
@@ -636,7 +699,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: updatesController.signal,
-          body: JSON.stringify({ language })
+          body: JSON.stringify({ language, turnstileToken })
         });
       } finally {
         clearTimeout(updatesTimer);
@@ -649,6 +712,7 @@
       item.querySelector(".ease-ai-message-text").textContent = "Live regulatory updates are unavailable right now. Please check the website's Business & Compliance Updates page and verify the original official notification before acting.";
       addSources(item, [{ title: "Business & Compliance Updates | Ease Consultancy", url: "updates.html" }, { title: "Contact Us | Ease Consultancy", url: "contact.html" }], "Website information");
     } finally {
+      resetTurnstile();
       busy = false; $("ease-ai-updates").disabled = false; messages.scrollTop = messages.scrollHeight;
     }
   });
