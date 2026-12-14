@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { handleDriveDocumentUpload } from "../ease-ai-worker/drive-storage.js";
+import { handleDriveDocumentUpload, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
 import worker from "../ease-ai-worker/index.js";
 
 const workerSource = await readFile(new URL("../ease-ai-worker/index.js", import.meta.url), "utf8");
@@ -25,6 +25,63 @@ test("document intake enforces a stream cap before multipart parsing", () => {
   assert.match(driveSource, /MAX_FILES = 8/);
   assert.match(driveSource, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
   assert.match(driveSource, /MAX_TOTAL_BYTES = 20 \* 1024 \* 1024/);
+});
+
+function buildTestZip(entries) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+  for (const entry of entries) {
+    const name = encoder.encode(entry);
+    const local = new Uint8Array(30 + name.length);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(26, name.length, true);
+    local.set(name, 30);
+    localParts.push(local);
+
+    const central = new Uint8Array(46 + name.length);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(28, name.length, true);
+    centralView.setUint32(42, localOffset, true);
+    central.set(name, 46);
+    centralParts.push(central);
+    localOffset += local.length;
+  }
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, entries.length, true);
+  endView.setUint16(10, entries.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, localOffset, true);
+  return new Blob([...localParts, ...centralParts, end]);
+}
+
+function namedBlob(blob, name) {
+  Object.defineProperty(blob, "name", { value: name });
+  return blob;
+}
+
+test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP structure", async () => {
+  await assert.rejects(() => validateDocumentFile(namedBlob(new Blob(["legacy"]), "legacy.doc")), /Unsupported document type/);
+  await assert.rejects(() => validateDocumentFile(namedBlob(new Blob(["legacy"]), "legacy.xls")), /Unsupported document type/);
+
+  const validDocx = namedBlob(buildTestZip(["[Content_Types].xml", "_rels/.rels", "word/document.xml"]), "valid.docx");
+  const validXlsx = namedBlob(buildTestZip(["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml"]), "valid.xlsx");
+  assert.equal(await validateDocumentFile(validDocx), "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  assert.equal(await validateDocumentFile(validXlsx), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+  const macroDocx = namedBlob(buildTestZip(["[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/vbaProject.bin"]), "macro.docx");
+  await assert.rejects(() => validateDocumentFile(macroDocx), /macro-free Word document/);
+  const incompleteXlsx = namedBlob(buildTestZip(["[Content_Types].xml", "_rels/.rels"]), "incomplete.xlsx");
+  await assert.rejects(() => validateDocumentFile(incompleteXlsx), /valid, macro-free Excel workbook/);
 });
 
 test("public security.txt contains required, current disclosure fields", () => {
