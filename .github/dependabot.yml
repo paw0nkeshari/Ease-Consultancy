@@ -8,6 +8,3 @@ updates:
       time: "09:00"
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - security
