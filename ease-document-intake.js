@@ -739,7 +739,7 @@
   const documentChallenge = document.getElementById("ease-doc-turnstile");
   if (documentChallenge) {
     loadTurnstile().then(api => {
-      const widgetId = api.render(documentChallenge, { sitekey: TURNSTILE_SITE_KEY, theme: "light", "refresh-expired": "auto" });
+      const widgetId = api.render(documentChallenge, { sitekey: TURNSTILE_SITE_KEY, action: "document_upload", theme: "light", "refresh-expired": "auto" });
       documentChallenge.dataset.widgetId = String(widgetId);
     }).catch(() => {
       documentChallenge.textContent = "Security verification could not load. Refresh the page before submitting documents.";
