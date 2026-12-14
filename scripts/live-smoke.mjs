@@ -122,8 +122,10 @@ await checkPage("/services.html", [
 ]);
  
 try {
-  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261214-a11y-v15", "shared theme stylesheet");
+  const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261214-a11y-v16", "shared theme stylesheet");
   const requiredThemeSelectors = [
+    "html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary)",
+    "html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary)",
     "html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]",
     "html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]",
     "html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter",

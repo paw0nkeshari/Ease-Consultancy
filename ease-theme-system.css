@@ -752,11 +752,11 @@ html body.theme-midnight main :is(h1, h2, h3, h4, h5, h6),
 html body.midnight main :is(h1, h2, h3, h4, h5, h6) {
   color: #F3F4F6 !important;
 }
-html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
+html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
 html body.dark footer .ease-bottom-quicklinks a {
   color: #8DB7A0 !important;
 }
-html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
+html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
 html body.midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-quick-nav > a):not(.pager > a):not(.cta-box > a):not(.legal-contact > a),
 html body.theme-midnight footer .ease-bottom-quicklinks a,
 html body.midnight footer .ease-bottom-quicklinks a {
