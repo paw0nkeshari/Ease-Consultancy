@@ -1,0 +1,29 @@
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+credentials/
+secrets/
+service-account*.json
+*-service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.p12
+*.pfx
+*.mobileprovision
+
+# Local tool state and generated dependencies
+.wrangler/
+.firebase/
+.vercel/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+
+# Operating-system and log files
+.DS_Store
+Thumbs.db
+*.log
