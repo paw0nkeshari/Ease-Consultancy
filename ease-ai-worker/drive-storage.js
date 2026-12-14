@@ -1,7 +1,9 @@
-const DEFAULT_DRIVE_OWNER = "contect.easeconsultancy@gmail.com";
-
 function expectedDriveOwner(env) {
-  return String(env.DRIVE_OWNER_EMAIL || DEFAULT_DRIVE_OWNER).trim().toLowerCase();
+  const value = String(env.DRIVE_OWNER_EMAIL || "").trim().toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)) {
+    throw new Error("The secure document-storage owner is not configured.");
+  }
+  return value;
 }
 const DRIVE_REDIRECT_URI = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/drive/oauth/callback";
 const DRIVE_SCOPE = "openid email https://www.googleapis.com/auth/drive.file";
