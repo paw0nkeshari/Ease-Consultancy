@@ -11,7 +11,7 @@ const versions = {
   "ease-theme-system.css": "20261214-a11y-v15",
   "ease-nav-search.js": "nav-search-20261214-global-submit-v3",
   "ease-document-intake.js": "20261212-doc-intake-v2",
-  "ease-form-handler.js": "20261212-doc-intake-v2",
+  "ease-form-handler.js": "20261214-success-popup-v1",
   "heading-search-index.js": "nav-search-20261214-global-submit-v3"
 };
 const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-nav-search[.]js|heading-search-index[.]js|ease-document-intake[.]js|ease-form-handler[.]js)(?:[?][^"']*)?\2`, "g");
