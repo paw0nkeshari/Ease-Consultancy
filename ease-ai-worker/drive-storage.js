@@ -1,4 +1,10 @@
-const EXPECTED_DRIVE_OWNER = "contect.easeconsultancy@gmail.com";
+function expectedDriveOwner(env) {
+  const value = String(env.DRIVE_OWNER_EMAIL || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    throw new Error("The secure document-storage owner is not configured.");
+  }
+  return value;
+}
 const DRIVE_REDIRECT_URI = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/drive/oauth/callback";
 const DRIVE_SCOPE = "openid email https://www.googleapis.com/auth/drive.file";
 const MAX_FILES = 8;
@@ -106,7 +112,7 @@ async function driveAccessToken(env) {
   const encrypted = await env.DRIVE_TOKEN_STORE.get("google-token");
   if (!encrypted) throw new Error("Google Drive has not been connected by the document-storage owner.");
   const stored = await decryptDriveToken(env, encrypted);
-  if (stored.email !== EXPECTED_DRIVE_OWNER || !stored.refreshToken) {
+  if (stored.email !== expectedDriveOwner(env) || !stored.refreshToken) {
     throw new Error("The configured Google Drive owner does not match the approved storage account.");
   }
   const token = await googleTokenRequest({
@@ -617,15 +623,66 @@ function safeExtension(name) {
   return (String(name || "").split(".").pop() || "").toLowerCase();
 }
 
-async function validateDocumentFile(file) {
+async function verifyDocumentTurnstile(token, request, env) {
+  if (!env.TURNSTILE_SECRET || typeof token !== "string" || token.length < 20 || token.length > 2048) return false;
+  const body = new FormData();
+  body.set("secret", env.TURNSTILE_SECRET);
+  body.set("response", token);
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) body.set("remoteip", ip);
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const result = await response.json().catch(() => ({}));
+    return response.ok && result.success === true &&
+      ["easeconsultancy.in", "www.easeconsultancy.in"].includes(String(result.hostname || "").toLowerCase());
+  } catch (_) { return false; }
+}
+
+async function zipEntryNames(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const minimum = Math.max(0, bytes.length - 65_557);
+  let eocd = -1;
+  for (let offset = bytes.length - 22; offset >= minimum; offset -= 1) {
+    if (view.getUint32(offset, true) === 0x06054b50) { eocd = offset; break; }
+  }
+  if (eocd < 0) throw new Error("The Office document archive is incomplete.");
+  const entryCount = view.getUint16(eocd + 10, true);
+  const centralOffset = view.getUint32(eocd + 16, true);
+  if (entryCount === 0xffff || centralOffset === 0xffffffff || centralOffset >= eocd) {
+    throw new Error("The Office document archive uses an unsupported ZIP layout.");
+  }
+  const names = [];
+  let offset = centralOffset;
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  for (let index = 0; index < entryCount; index += 1) {
+    if (offset + 46 > bytes.length || view.getUint32(offset, true) !== 0x02014b50) {
+      throw new Error("The Office document archive structure is invalid.");
+    }
+    const nameLength = view.getUint16(offset + 28, true);
+    const extraLength = view.getUint16(offset + 30, true);
+    const commentLength = view.getUint16(offset + 32, true);
+    const end = offset + 46 + nameLength + extraLength + commentLength;
+    if (end > bytes.length) throw new Error("The Office document archive is truncated.");
+    const name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLength));
+    const parts = name.replace(/\\/g, "/").split("/");
+    if (name.startsWith("/") || parts.includes("..") || name.includes("\\")) {
+      throw new Error("The Office document archive contains an unsafe path.");
+    }
+    names.push(name);
+    offset = end;
+  }
+  return names;
+}
+
+export async function validateDocumentFile(file) {
   const ext = safeExtension(file.name);
-  const allowed = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv"]);
+  const allowed = new Set(["pdf", "jpg", "jpeg", "png", "docx", "xlsx", "csv"]);
   if (!allowed.has(ext)) throw new Error("Unsupported document type: " + safeDriveText(file.name, 80));
   if (file.size <= 0 || file.size > MAX_FILE_BYTES) throw new Error("Each document must be between 1 byte and 8 MB.");
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const starts = (...bytes) => bytes.every((byte, index) => head[index] === byte);
   const isZip = starts(0x50, 0x4b, 0x03, 0x04) || starts(0x50, 0x4b, 0x05, 0x06) || starts(0x50, 0x4b, 0x07, 0x08);
-  const isOle = starts(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
   const isPdf = new TextDecoder().decode(head.slice(0, 5)) === "%PDF-";
   const isJpeg = starts(0xff, 0xd8, 0xff);
   const isPng = starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
@@ -633,10 +690,22 @@ async function validateDocumentFile(file) {
   if (ext === "pdf" && isPdf) mime = "application/pdf";
   else if ((ext === "jpg" || ext === "jpeg") && isJpeg) mime = "image/jpeg";
   else if (ext === "png" && isPng) mime = "image/png";
-  else if (ext === "doc" && isOle) mime = "application/msword";
-  else if (ext === "xls" && isOle) mime = "application/vnd.ms-excel";
-  else if (ext === "docx" && isZip) mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-  else if (ext === "xlsx" && isZip) mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  else if (ext === "docx" && isZip) {
+    const entries = await zipEntryNames(file);
+    const required = ["[Content_Types].xml", "_rels/.rels", "word/document.xml"];
+    if (!required.every(name => entries.includes(name)) || entries.some(name => /(^|\/)vbaProject\.bin$/i.test(name))) {
+      throw new Error("The DOCX file is not a valid, macro-free Word document.");
+    }
+    mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+  else if (ext === "xlsx" && isZip) {
+    const entries = await zipEntryNames(file);
+    const required = ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml"];
+    if (!required.every(name => entries.includes(name)) || entries.some(name => /(^|\/)vbaProject\.bin$/i.test(name))) {
+      throw new Error("The XLSX file is not a valid, macro-free Excel workbook.");
+    }
+    mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  }
   else if (ext === "csv") {
     const sample = new Uint8Array(await file.slice(0, Math.min(file.size, 4096)).arrayBuffer());
     if (sample.some(byte => byte === 0)) throw new Error("The selected CSV file does not appear to be a text file.");
@@ -700,7 +769,7 @@ async function handleDriveConnect(request, env) {
     access_type: "offline",
     prompt: "consent",
     include_granted_scopes: "true",
-    login_hint: EXPECTED_DRIVE_OWNER,
+    login_hint: expectedDriveOwner(env),
     state
   });
   return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + params.toString(), 302);
@@ -730,8 +799,8 @@ async function handleDriveCallback(request, env) {
       headers: { "Authorization": "Bearer " + tokens.access_token, "Accept": "application/json" }
     });
     const profile = await profileResponse.json().catch(() => ({}));
-    if (!profileResponse.ok || String(profile.email || "").toLowerCase() !== EXPECTED_DRIVE_OWNER || profile.email_verified !== true) {
-      return htmlResponse("Wrong Google account", "Please connect using the approved document-storage account: " + EXPECTED_DRIVE_OWNER + ". No documents were stored.");
+    if (!profileResponse.ok || String(profile.email || "").toLowerCase() !== expectedDriveOwner(env) || profile.email_verified !== true) {
+      return htmlResponse("Wrong Google account", "Please connect using the approved document-storage account: " + expectedDriveOwner(env) + ". No documents were stored.");
     }
     let refreshToken = tokens.refresh_token;
     if (!refreshToken) {
@@ -739,10 +808,10 @@ async function handleDriveCallback(request, env) {
       if (existing) refreshToken = (await decryptDriveToken(env, existing)).refreshToken;
     }
     if (!refreshToken) return htmlResponse("Google authorisation needs one more step", "Google did not issue an offline refresh token. Remove this app from the Google Account third-party connections page and restart the connection.");
-    const encrypted = await encryptDriveToken(env, { refreshToken, email: EXPECTED_DRIVE_OWNER, connectedAt: new Date().toISOString() });
+    const encrypted = await encryptDriveToken(env, { refreshToken, email: expectedDriveOwner(env), connectedAt: new Date().toISOString() });
     await env.DRIVE_TOKEN_STORE.put("google-token", encrypted);
     await ensureDriveRoot(env, tokens.access_token);
-    return htmlResponse("Google Drive connected", "The private Ease Consultancy customer-document folder has been created in " + EXPECTED_DRIVE_OWNER + ". New customer uploads will be stored there.", true);
+    return htmlResponse("Google Drive connected", "The private Ease Consultancy customer-document folder has been created in " + expectedDriveOwner(env) + ". New customer uploads will be stored there.", true);
   } catch (_) {
     return htmlResponse("Google Drive connection failed", "The server could not complete the Drive setup. Check the OAuth client, Drive API and Worker secrets, then retry.");
   }
@@ -762,6 +831,9 @@ export async function handleDriveDocumentUpload(request, env, cors) {
       const invalid = new Error("The document submission could not be parsed.");
       invalid.status = 400;
       throw invalid;
+    }
+    if (!(await verifyDocumentTurnstile(form.get("cf-turnstile-response"), request, env))) {
+      return driveJson({ error: "Please complete the security check and try again." }, 403, cors);
     }
     const name = safeDriveText(form.get("full_name"), 140);
     const email = safeDriveText(form.get("email"), 180).toLowerCase();
@@ -824,7 +896,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         customer: { name, email, phone },
         message,
         files: uploadedFiles,
-        storage: "Private Google Drive folder owned by " + EXPECTED_DRIVE_OWNER
+        storage: "Private Google Drive folder owned by " + expectedDriveOwner(env)
       };
       const manifestBlob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
       const manifestResult = await uploadDriveBlob(accessToken, folder.id, "submission-details.json", manifestBlob, "application/json");

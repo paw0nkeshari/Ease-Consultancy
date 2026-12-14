@@ -16,16 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
 
       - name: Check JavaScript syntax
         run: |
           node --check ease-form-handler.js
+          node --check ease-document-intake.js
           node --check ease-ai-config.js
           node --check ease-ai-worker/index.js
           node --check ease-ai-worker/drive-storage.js

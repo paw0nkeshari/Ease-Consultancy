@@ -8,11 +8,12 @@
   window.__EASE_DOCUMENT_INTAKE__ = true;
 
   const ENDPOINT = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/documents/upload";
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAGu0k5u55lKGpDYg";
   const MAX_FILES = 8;
   const MAX_FILE_BYTES = 8 * 1024 * 1024;
   const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
-  const ACCEPTED_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv"]);
-  const ACCEPT = ".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.csv";
+  const ACCEPTED_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png", "docx", "xlsx", "csv"]);
+  const ACCEPT = ".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.csv";
 
   const official = {
     gst: [
@@ -408,6 +409,29 @@
     document.head.appendChild(style);
   }
 
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    return new Promise((resolve, reject) => {
+      let script = document.querySelector("script[data-ease-turnstile]");
+      const loaded = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile unavailable"));
+      if (window.turnstile) { resolve(window.turnstile); return; }
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.dataset.easeTurnstile = "true";
+        script.addEventListener("load", loaded, { once: true });
+        script.addEventListener("error", reject, { once: true });
+        document.head.appendChild(script);
+      } else {
+        script.addEventListener("load", loaded, { once: true });
+        script.addEventListener("error", reject, { once: true });
+        if (window.turnstile) loaded();
+      }
+    });
+  }
+
   function make(tag, className, textValue) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -601,7 +625,7 @@
     filesInput.multiple = true;
     filesInput.accept = ACCEPT;
     filesInput.setAttribute("aria-describedby", "ease-doc-file-help ease-doc-file-summary");
-    const fileHelp = make("span", "ease-doc-file-summary", "PDF, JPG, PNG, DOC, DOCX, XLS, XLSX or CSV · Up to 8 files · 8 MB per file · 20 MB total.");
+    const fileHelp = make("span", "ease-doc-file-summary", "PDF, JPG, PNG, DOCX, XLSX or CSV · Up to 8 files · 8 MB per file · 20 MB total.");
     fileHelp.id = "ease-doc-file-help";
     const fileSummary = make("div", "ease-doc-file-summary", "No files selected.");
     fileSummary.id = "ease-doc-file-summary";
@@ -624,6 +648,13 @@
     consent.append(consentBox, consentText);
     form.appendChild(consent);
 
+    const challengeWrap = make("div", "ease-doc-field ease-doc-field--full");
+    const challengeLabel = make("label", "", "Security verification");
+    const challenge = make("div");
+    challenge.id = "ease-doc-turnstile";
+    challengeWrap.append(challengeLabel, challenge);
+    form.appendChild(challengeWrap);
+
     const submit = make("button", "ease-doc-submit", "Submit documents");
     submit.type = "submit";
     form.appendChild(submit);
@@ -643,7 +674,7 @@
       if (!error && files.some(file => {
         const ext = (file.name.split(".").pop() || "").toLowerCase();
         return !ACCEPTED_EXTENSIONS.has(ext);
-      })) error = "One or more files use an unsupported format. Please use PDF, JPG, PNG, DOC, DOCX, XLS, XLSX or CSV.";
+      })) error = "One or more files use an unsupported format. Please use PDF, JPG, PNG, DOCX, XLSX or CSV.";
       filesInput.setCustomValidity(error);
       filesInput.setAttribute("aria-invalid", error ? "true" : "false");
       fileSummary.textContent = error || (files.length
@@ -654,6 +685,9 @@
       filesInput.setCustomValidity("");
       filesInput.removeAttribute("aria-invalid");
       fileSummary.textContent = "No files selected.";
+      if (window.turnstile && challenge.dataset.widgetId) {
+        try { window.turnstile.reset(challenge.dataset.widgetId); } catch (_) {}
+      }
     });
     form.addEventListener("submit", event => {
       const files = Array.from(filesInput.files || []);
@@ -702,6 +736,16 @@
       else document.body.appendChild(section);
     }
   }
+  const documentChallenge = document.getElementById("ease-doc-turnstile");
+  if (documentChallenge) {
+    loadTurnstile().then(api => {
+      const widgetId = api.render(documentChallenge, { sitekey: TURNSTILE_SITE_KEY, theme: "light", "refresh-expired": "auto" });
+      documentChallenge.dataset.widgetId = String(widgetId);
+    }).catch(() => {
+      documentChallenge.textContent = "Security verification could not load. Refresh the page before submitting documents.";
+    });
+  }
+
   if (window.location.hash === "#ease-document-intake") {
     const target = document.getElementById("ease-document-intake");
     if (target) {
