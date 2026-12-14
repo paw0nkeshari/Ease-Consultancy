@@ -556,9 +556,8 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
 }
 
 export async function handleCustomerRegisterFormatting(request, env) {
-  const tokenKey = "customer-register-format-once-token";
   const suppliedToken = new URL(request.url).searchParams.get("token") || "";
-  const expectedToken = await env.DRIVE_TOKEN_STORE?.get(tokenKey);
+  const expectedToken = String(env.CUSTOMER_REGISTER_FORMAT_TOKEN || "");
   if (!expectedToken || !suppliedToken || suppliedToken.length !== expectedToken.length) {
     return driveJson({ error: "Not found." }, 404);
   }
@@ -567,7 +566,6 @@ export async function handleCustomerRegisterFormatting(request, env) {
     mismatch |= expectedToken.charCodeAt(index) ^ suppliedToken.charCodeAt(index);
   }
   if (mismatch !== 0) return driveJson({ error: "Not found." }, 404);
-  await env.DRIVE_TOKEN_STORE.delete(tokenKey);
 
   try {
     const spreadsheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
