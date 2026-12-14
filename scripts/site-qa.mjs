@@ -340,7 +340,7 @@ function main() {
     "Business Startup.html"
   ];
   const guideScript = read("ease-enquiry-context.js");
-  if (!read("heading-search-index.js").includes("seo-structured-links-20261211")) {
+  if (!read("heading-search-index.js").includes("seo-service-guide-20261214-v2")) {
     FAILURES.push("Shared heading index does not cache-bust the service guide helper.");
   }
   if (!guideScript.includes("__EASE_ENQUIRY_CONTEXT_INITIALIZED__") ||
