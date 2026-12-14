@@ -121,7 +121,7 @@ The Latest updates button uses Google Search grounding and asks the model to pri
 
 
 ### Strict ₹0 note about live regulatory search
-The chat model uses Gemini 3.8 Flash. Google's current pricing page lists Gemini 3.8 Flash text generation as free-tier eligible, but Google Search grounding is not available on the free tier for this model. Therefore the Worker `/api/updates` live-search endpoint may require a paid tier. If you must keep spending at ₹0, do not enable paid billing for this feature; use the assistant's website knowledge mode and manually curated official update links until an RSS-based free update feed is implemented. Do not add a payment method or upgrade just to make this button work.
+The chat model currently uses Gemini 3.5 Flash-Lite through the Cloudflare Worker. The `/api/updates` endpoint separately requests Google Search grounding; availability, quota and billing depend on the active Google AI project and current provider terms. Check current usage and pricing before enabling or increasing use of grounded updates. The knowledge retrieval layer uses the separate Ease AI public index and does not itself generate answers.
 
 
 ## Ease AI knowledge retrieval (RAG)
