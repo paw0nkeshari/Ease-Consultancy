@@ -193,7 +193,8 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
         sheets: [{
           properties: {
             title: TRACKING_TAB_TITLE,
-            gridProperties: { frozenRowCount: 1 }
+            gridProperties: { frozenRowCount: 4, hideGridlines: true },
+            tabColor: { red: 0.04, green: 0.12, blue: 0.20 }
           }
         }]
       }
@@ -210,7 +211,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
       body: {}
     });
 
-    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:U1");
+    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:U4");
     await sheetsApi(accessToken,
       "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + headerRange + "?valueInputOption=RAW",
       {
@@ -227,7 +228,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
 }
 
 async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
-  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A:U");
+  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:U");
   const result = await sheetsApi(accessToken,
     "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range +
       ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
@@ -241,6 +242,341 @@ async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
   }
   return result;
 }
+
+async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
+  const spreadsheetPath = "/spreadsheets/" + encodeURIComponent(spreadsheetId);
+  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges)");
+  const readSpreadsheet = () => sheetsApi(accessToken, spreadsheetPath + "?fields=" + fields);
+  let spreadsheet = await readSpreadsheet();
+  const sheet = (spreadsheet.sheets || []).find(item => item.properties?.title === TRACKING_TAB_TITLE);
+  if (!sheet) throw new Error("The customer register tab could not be found.");
+
+  const sheetId = sheet.properties.sheetId;
+  const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:U4");
+  const current = await sheetsApi(accessToken, spreadsheetPath + "/values/" + headerRange);
+  const rows = Array.isArray(current.values) ? current.values : [];
+  const isHeader = row => Array.isArray(row) && row[0] === TRACKING_HEADERS[0];
+  const alreadyBranded = rows[0]?.[0] === "EASE CONSULTANCY" && isHeader(rows[3]);
+  const headerAlreadyMoved = isHeader(rows[3]);
+
+  if (!alreadyBranded && !headerAlreadyMoved) {
+    if (!isHeader(rows[0])) {
+      throw new Error("The register header does not match the expected customer-submission columns; no data was changed.");
+    }
+    await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
+      method: "POST",
+      body: {
+        requests: [{
+          insertDimension: {
+            range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 3 },
+            inheritFromBefore: false
+          }
+        }]
+      }
+    });
+  }
+
+  const brandValues = [
+    ["EASE CONSULTANCY"],
+    ["CLIENT SUBMISSION REGISTER  |  CUSTOMER ENQUIRY & DOCUMENT INTAKE"],
+    ["PRIVATE INTERNAL RECORD  •  Customer details and private Drive links. Share only with authorised team members."]
+  ];
+  const brandRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:A3");
+  await sheetsApi(accessToken, spreadsheetPath + "/values/" + brandRange + "?valueInputOption=RAW", {
+    method: "PUT",
+    body: { majorDimension: "ROWS", values: brandValues }
+  });
+
+  spreadsheet = await readSpreadsheet();
+  const updatedSheet = (spreadsheet.sheets || []).find(item => item.properties?.title === TRACKING_TAB_TITLE);
+  if (!updatedSheet) throw new Error("The customer register tab could not be reloaded.");
+  const props = updatedSheet.properties;
+  const rowCount = Math.max(250, Number(props.gridProperties?.rowCount || 1000));
+  const hasBanding = (updatedSheet.bandedRanges || []).length > 0;
+  const alreadyStyled = alreadyBranded && hasBanding;
+
+  const navy = { red: 0.043, green: 0.122, blue: 0.200 };
+  const blue = { red: 0.090, green: 0.412, blue: 0.667 };
+  const gold = { red: 0.784, green: 0.608, blue: 0.235 };
+  const white = { red: 1, green: 1, blue: 1 };
+  const ink = { red: 0.090, green: 0.165, blue: 0.235 };
+  const muted = { red: 0.365, green: 0.431, blue: 0.510 };
+  const pale = { red: 0.953, green: 0.969, blue: 0.988 };
+  const bodyRange = { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 };
+  const headerRow = { sheetId, startRowIndex: 3, endRowIndex: 4, startColumnIndex: 0, endColumnIndex: 21 };
+  const requests = [
+    {
+      updateSheetProperties: {
+        properties: {
+          sheetId,
+          gridProperties: { frozenRowCount: 4, hideGridlines: true },
+          tabColor: navy
+        },
+        fields: "gridProperties.frozenRowCount,gridProperties.hideGridlines,tabColor"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 },
+        cell: { userEnteredFormat: {
+          backgroundColor: navy,
+          horizontalAlignment: "LEFT",
+          verticalAlignment: "MIDDLE",
+          textFormat: { fontFamily: "Arial", fontSize: 20, bold: true, foregroundColor: white }
+        }},
+        fields: "userEnteredFormat(backgroundColor,horizontalAlignment,verticalAlignment,textFormat)"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 },
+        cell: { userEnteredFormat: {
+          backgroundColor: pale,
+          horizontalAlignment: "LEFT",
+          verticalAlignment: "MIDDLE",
+          textFormat: { fontFamily: "Arial", fontSize: 11, bold: true, foregroundColor: navy }
+        }},
+        fields: "userEnteredFormat(backgroundColor,horizontalAlignment,verticalAlignment,textFormat)"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 },
+        cell: { userEnteredFormat: {
+          backgroundColor: { red: 0.973, green: 0.976, blue: 0.980 },
+          horizontalAlignment: "LEFT",
+          verticalAlignment: "MIDDLE",
+          textFormat: { fontFamily: "Arial", fontSize: 9, italic: true, foregroundColor: muted }
+        }},
+        fields: "userEnteredFormat(backgroundColor,horizontalAlignment,verticalAlignment,textFormat)"
+      }
+    },
+    {
+      repeatCell: {
+        range: headerRow,
+        cell: { userEnteredFormat: {
+          backgroundColor: blue,
+          horizontalAlignment: "CENTER",
+          verticalAlignment: "MIDDLE",
+          wrapStrategy: "WRAP",
+          textFormat: { fontFamily: "Arial", fontSize: 10, bold: true, foregroundColor: white }
+        }},
+        fields: "userEnteredFormat(backgroundColor,horizontalAlignment,verticalAlignment,wrapStrategy,textFormat)"
+      }
+    },
+    {
+      repeatCell: {
+        range: bodyRange,
+        cell: { userEnteredFormat: {
+          verticalAlignment: "MIDDLE",
+          wrapStrategy: "WRAP",
+          textFormat: { fontFamily: "Arial", fontSize: 10, foregroundColor: ink }
+        }},
+        fields: "userEnteredFormat(verticalAlignment,wrapStrategy,textFormat)"
+      }
+    },
+    {
+      updateBorders: {
+        range: headerRow,
+        bottom: { style: "SOLID_MEDIUM", color: gold },
+        innerVertical: { style: "SOLID", color: { red: 0.80, green: 0.86, blue: 0.92 } }
+      }
+    },
+    {
+      setBasicFilter: {
+        filter: { range: { sheetId, startRowIndex: 3, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 } }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 20, endColumnIndex: 21 },
+        rule: {
+          condition: {
+            type: "ONE_OF_LIST",
+            values: [
+              { userEnteredValue: "Received — pending initial review" },
+              { userEnteredValue: "Under Review" },
+              { userEnteredValue: "Awaiting Customer" },
+              { userEnteredValue: "Completed" },
+              { userEnteredValue: "Closed" },
+              { userEnteredValue: "Declined" }
+            ]
+          },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "Select the latest internal review status."
+        }
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 20, endColumnIndex: 21 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "pending" }] },
+            format: { backgroundColor: { red: 1, green: 0.953, blue: 0.835 }, textFormat: { foregroundColor: { red: 0.55, green: 0.32, blue: 0.03 }, bold: true } }
+          }
+        }
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 20, endColumnIndex: 21 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Completed" }] },
+            format: { backgroundColor: { red: 0.875, green: 0.961, blue: 0.902 }, textFormat: { foregroundColor: { red: 0.10, green: 0.40, blue: 0.25 }, bold: true } }
+          }
+        }
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 20, endColumnIndex: 21 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Review" }] },
+            format: { backgroundColor: { red: 0.89, green: 0.93, blue: 1 }, textFormat: { foregroundColor: { red: 0.10, green: 0.28, blue: 0.54 }, bold: true } }
+          }
+        }
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 20, endColumnIndex: 21 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Declined" }] },
+            format: { backgroundColor: { red: 0.992, green: 0.89, blue: 0.88 }, textFormat: { foregroundColor: { red: 0.62, green: 0.14, blue: 0.14 }, bold: true } }
+          }
+        }
+      }
+    }
+  ];
+
+  if (!alreadyStyled) {
+    if (updatedSheet.bandedRanges?.length) {
+      for (const banding of updatedSheet.bandedRanges) {
+        requests.unshift({ removeBanding: { bandedRangeId: banding.bandedRangeId } });
+      }
+    }
+    requests.push({
+      addBanding: {
+        bandedRange: {
+          range: bodyRange,
+          rowProperties: {
+            firstBandColor: white,
+            secondBandColor: pale
+          }
+        }
+      }
+    });
+    requests.push(
+      { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
+      { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
+      { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } }
+    );
+  }
+
+  const widths = [165, 195, 165, 220, 135, 200, 330, 160, 120, 235, 155, 155, 155, 155, 155, 155, 155, 155, 250, 145, 245];
+  widths.forEach((pixelSize, index) => {
+    requests.push({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: index, endIndex: index + 1 },
+        properties: { pixelSize },
+        fields: "pixelSize"
+      }
+    });
+  });
+  [
+    { startIndex: 0, endIndex: 1, pixelSize: 46 },
+    { startIndex: 1, endIndex: 2, pixelSize: 32 },
+    { startIndex: 2, endIndex: 3, pixelSize: 22 },
+    { startIndex: 3, endIndex: 4, pixelSize: 52 }
+  ].forEach(row => requests.push({
+    updateDimensionProperties: {
+      range: { sheetId, dimension: "ROWS", startIndex: row.startIndex, endIndex: row.endIndex },
+      properties: { pixelSize: row.pixelSize },
+      fields: "pixelSize"
+    }
+  }));
+  requests.push({
+    repeatCell: {
+      range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 10, endColumnIndex: 18 },
+      cell: { userEnteredFormat: {
+        textFormat: { foregroundColor: blue, underline: true },
+        wrapStrategy: "WRAP",
+        verticalAlignment: "MIDDLE"
+      }},
+      fields: "userEnteredFormat(textFormat,wrapStrategy,verticalAlignment)"
+    }
+  });
+  requests.push({
+    repeatCell: {
+      range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 18, endColumnIndex: 19 },
+      cell: { userEnteredFormat: {
+        textFormat: { foregroundColor: blue, underline: true },
+        wrapStrategy: "WRAP",
+        verticalAlignment: "MIDDLE"
+      }},
+      fields: "userEnteredFormat(textFormat,wrapStrategy,verticalAlignment)"
+    }
+  });
+  requests.push({
+    repeatCell: {
+      range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 8, endColumnIndex: 9 },
+      cell: { userEnteredFormat: { horizontalAlignment: "CENTER" }},
+      fields: "userEnteredFormat(horizontalAlignment)"
+    }
+  });
+  requests.push({
+    repeatCell: {
+      range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 20, endColumnIndex: 21 },
+      cell: { userEnteredFormat: { horizontalAlignment: "CENTER", wrapStrategy: "WRAP" }},
+      fields: "userEnteredFormat(horizontalAlignment,wrapStrategy)"
+    }
+  });
+
+  await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
+    method: "POST",
+    body: { requests }
+  });
+  await driveApi(accessToken, "/files/" + encodeURIComponent(spreadsheetId), {
+    method: "PATCH",
+    body: { name: "Ease Consultancy | Client Enquiry Register" }
+  });
+  return { tab: TRACKING_TAB_TITLE, formattedRows: Math.max(0, rowCount - 4), columns: TRACKING_HEADERS.length, brandApplied: true };
+}
+
+export async function handleCustomerRegisterFormatting(request, env) {
+  const tokenKey = "customer-register-format-once-token";
+  const suppliedToken = new URL(request.url).searchParams.get("token") || "";
+  const expectedToken = await env.DRIVE_TOKEN_STORE?.get(tokenKey);
+  if (!expectedToken || !suppliedToken || suppliedToken.length !== expectedToken.length) {
+    return driveJson({ error: "Not found." }, 404);
+  }
+  let mismatch = 0;
+  for (let index = 0; index < expectedToken.length; index += 1) {
+    mismatch |= expectedToken.charCodeAt(index) ^ suppliedToken.charCodeAt(index);
+  }
+  if (mismatch !== 0) return driveJson({ error: "Not found." }, 404);
+  await env.DRIVE_TOKEN_STORE.delete(tokenKey);
+
+  try {
+    const spreadsheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
+    if (!spreadsheetId) throw new Error("The existing customer register was not found.");
+    const accessToken = await driveAccessToken(env);
+    const result = await formatCustomerTrackingSheet(accessToken, spreadsheetId);
+    return driveJson({ ok: true, spreadsheetId, ...result }, 200);
+  } catch (_) {
+    return driveJson({ ok: false, error: "The private customer register could not be formatted. Its existing submissions were left in place." }, 503);
+  }
+}
+
 
 function limitedBodyResponse(request, maxBytes) {
   const rawLength = request.headers.get("Content-Length");
