@@ -106,7 +106,11 @@ test("service guide labels and primary actions retain theme-safe contrast overri
   );
   assert.ok(
     themeCssSource.includes("html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary)"),
-    "midnight-theme general link colour must not override the primary service-guide action"
+    "theme-midnight general link colour must not override the primary service-guide action"
+  );
+  assert.ok(
+    themeCssSource.includes("html body.midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary)"),
+    "legacy midnight general link colour must not override the primary service-guide action"
   );
 });
 
