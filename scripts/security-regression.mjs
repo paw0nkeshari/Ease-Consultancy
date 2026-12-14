@@ -12,6 +12,7 @@ const assistantSource = await readFile(new URL("../ease-ai-assistant.js", import
 const publicConfig = await readFile(new URL("../ease-ai-config.js", import.meta.url), "utf8");
 const formHandlerSource = await readFile(new URL("../ease-form-handler.js", import.meta.url), "utf8");
 const homepageSource = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const updatesPageSource = await readFile(new URL("../updates.html", import.meta.url), "utf8");
 const serviceGuideSource = await readFile(new URL("../ease-enquiry-context.js", import.meta.url), "utf8");
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
@@ -86,11 +87,13 @@ test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP s
   await assert.rejects(() => validateDocumentFile(incompleteXlsx), /valid, macro-free Excel workbook/);
 });
 
-test("official update links include their visible text in their accessible names", () => {
-  const links = [...homepageSource.matchAll(/<a\s+aria-label="([^"]+)"\s+class="update-read"/g)];
-  assert.ok(links.length >= 8, "homepage must retain the official update cards");
+test("official update links stay accessible on the dedicated updates page", () => {
+  const links = [...updatesPageSource.matchAll(/<a\s+aria-label="([^"]+)"\s+class="update-read"/g)];
+  assert.equal(links.length, 13, "dedicated updates page must retain all 13 official update cards");
   for (const [, accessibleName] of links) assert.match(accessibleName, /^View official update\b/);
-  assert.match(homepageSource, />View official update\s*<i/);
+  assert.match(updatesPageSource, />View official update\s*<i/);
+  assert.match(homepageSource, /href="updates\.html"/, "homepage navigation must link to the dedicated updates page");
+  assert.doesNotMatch(homepageSource, /class="update-read"/, "homepage must not duplicate the regulatory update cards");
 });
 
 test("service guide labels and primary actions retain theme-safe contrast overrides", () => {
