@@ -208,9 +208,20 @@ try {
             const form = document.getElementById("easeDocumentIntakeForm");
             return form && form.dataset.easeAsyncReady === "true";
           }, null, { timeout: 12000 });
-          await page.waitForFunction(() =>
-            document.querySelector("#ease-doc-turnstile")?.dataset.turnstileTestAction === "document_upload"
-          , null, { timeout: 7000 });
+          await page.waitForFunction(() => {
+            const form = document.getElementById("easeDocumentIntakeForm");
+            const challenge = form?.querySelector("#ease-doc-turnstile");
+            return challenge?.dataset.turnstileTestAction === "document_upload";
+          }, null, { timeout: 12000 }).catch(async error => {
+            const debug = await intakeForm.evaluate(form => ({
+              formReady: form.dataset.easeAsyncReady === "true",
+              challengeCount: form.querySelectorAll("#ease-doc-turnstile").length,
+              challengeHtml: form.querySelector("#ease-doc-turnstile")?.outerHTML || "",
+              mockAvailable: Boolean(window.turnstile),
+              hiddenTokenPresent: Boolean(form.querySelector('input[name="cf-turnstile-response"]'))
+            }));
+            throw new Error(error.message + " | document Turnstile debug: " + JSON.stringify(debug));
+          });
           const intakeState = await intakeForm.evaluate(form => ({
             action: form.action,
             method: form.method,
