@@ -384,3 +384,90 @@
   };
   document.head.appendChild(intake);
 })();
+
+
+/* Site-wide customer document submission entry points. */
+(() => {
+  "use strict";
+  const sourcePage = (() => {
+    const raw = window.location.pathname.split("/").pop() || "index.html";
+    try { return decodeURIComponent(raw).trim().slice(0, 120) || "index.html"; }
+    catch (_) { return raw.trim().slice(0, 120) || "index.html"; }
+  })();
+  const uploadHref = "/?source_page=" + encodeURIComponent(sourcePage) + "#ease-document-intake";
+
+  if (!document.getElementById("ease-global-submit-documents-style")) {
+    const style = document.createElement("style");
+    style.id = "ease-global-submit-documents-style";
+    style.textContent = `
+      .ease-submit-documents-link {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 9px 12px !important;
+        border: 1px solid var(--gold, #c89b3c);
+        border-radius: 9px;
+        background: var(--gold-soft, #f6ecd6);
+        color: var(--navy, #0b1f33) !important;
+        font-weight: 800 !important;
+        white-space: nowrap;
+        text-decoration: none !important;
+      }
+      .ease-submit-documents-link:hover {
+        background: var(--gold, #c89b3c);
+        color: #17202a !important;
+      }
+      body.dark .ease-submit-documents-link,
+      body.midnight .ease-submit-documents-link {
+        background: rgba(200, 155, 60, .13);
+        color: var(--ink, #eef5fb) !important;
+      }
+      body.dark .ease-submit-documents-link:hover,
+      body.midnight .ease-submit-documents-link:hover {
+        background: var(--gold, #c89b3c);
+        color: #17202a !important;
+      }
+      .ease-bottom-quicklinks .ease-submit-documents-footer-link {
+        font-weight: 800;
+      }
+      @media (max-width: 720px) {
+        .ease-submit-documents-item { width: 100%; }
+        .ease-submit-documents-item .ease-submit-documents-link {
+          display: flex !important;
+          width: 100%;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  const navLinks = document.querySelector(".navbar .nav-links");
+  if (navLinks && !navLinks.querySelector("[data-ease-submit-documents='true']")) {
+    const item = document.createElement("li");
+    item.className = "ease-submit-documents-item";
+    const link = document.createElement("a");
+    link.className = "ease-submit-documents-link";
+    link.href = uploadHref;
+    link.textContent = "Submit Documents";
+    link.dataset.easeSubmitDocuments = "true";
+    link.setAttribute("aria-label", "Submit documents to Ease Consultancy");
+    item.appendChild(link);
+    const searchItem = navLinks.querySelector(".ease-nav-search-item");
+    if (searchItem) navLinks.insertBefore(item, searchItem);
+    else navLinks.appendChild(item);
+  }
+
+  document.querySelectorAll(".ease-bottom-quicklinks").forEach(quickLinks => {
+    if (quickLinks.querySelector("[data-ease-submit-documents='true']")) return;
+    const link = document.createElement("a");
+    link.className = "ease-submit-documents-footer-link";
+    link.href = uploadHref;
+    link.dataset.easeSubmitDocuments = "true";
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-file-arrow-up";
+    icon.setAttribute("aria-hidden", "true");
+    link.append(icon, document.createTextNode("Submit Documents"));
+    quickLinks.prepend(link);
+  });
+})();

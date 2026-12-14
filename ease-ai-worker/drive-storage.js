@@ -4,6 +4,15 @@ const DRIVE_SCOPE = "openid email https://www.googleapis.com/auth/drive.file";
 const MAX_FILES = 8;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+const TRACKING_SHEET_TITLE = "Ease Consultancy - Customer Enquiry Register";
+const TRACKING_TAB_TITLE = "Client Submissions";
+const TRACKING_HEADERS = Object.freeze([
+  "Submitted At (IST)", "Submission Reference", "Customer Name", "Email", "Mobile",
+  "Service Required", "Enquiry Details", "Source Page", "Documents Count", "Document Names",
+  "Document 1 (Private)", "Document 2 (Private)", "Document 3 (Private)", "Document 4 (Private)",
+  "Document 5 (Private)", "Document 6 (Private)", "Document 7 (Private)", "Document 8 (Private)",
+  "Private Drive Folder", "Total Upload Size (MB)", "Submission Status"
+]);
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -137,6 +146,92 @@ async function ensureDriveRoot(env, accessToken) {
   if (!folder.id) throw new Error("Google Drive did not create the private storage folder.");
   await env.DRIVE_TOKEN_STORE.put("drive-root-folder-id", folder.id);
   return folder.id;
+}
+
+
+async function sheetsApi(accessToken, path, options = {}) {
+  const response = await fetch("https://sheets.googleapis.com/v4" + path, {
+    method: options.method || "GET",
+    headers: {
+      "Authorization": "Bearer " + accessToken,
+      ...(options.body ? { "Content-Type": "application/json" } : {})
+    },
+    ...(options.body ? { body: JSON.stringify(options.body) } : {})
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const providerMessage = String(data?.error?.message || "");
+    const apiDisabled = /has not been used in project|API.*disabled|has been disabled|not enabled/i.test(providerMessage);
+    const error = new Error(apiDisabled
+      ? "Google Sheets API is not enabled for the customer register."
+      : "Google Sheets could not update the customer register.");
+    error.status = 503;
+    error.publicMessage = "The secure document register is temporarily unavailable. Please contact Ease Consultancy directly or try again later. Your details and selected files remain in this form.";
+    throw error;
+  }
+  return data;
+}
+
+async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
+  const cachedSheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
+  if (cachedSheetId) return cachedSheetId;
+
+  let spreadsheetId = "";
+  try {
+    const created = await sheetsApi(accessToken, "/spreadsheets", {
+      method: "POST",
+      body: {
+        properties: { title: TRACKING_SHEET_TITLE },
+        sheets: [{
+          properties: {
+            title: TRACKING_TAB_TITLE,
+            gridProperties: { frozenRowCount: 1 }
+          }
+        }]
+      }
+    });
+    spreadsheetId = String(created.spreadsheetId || "");
+    if (!spreadsheetId) throw new Error("Google Sheets did not return a spreadsheet ID.");
+
+    const file = await driveApi(accessToken, "/files/" + encodeURIComponent(spreadsheetId) + "?fields=id,parents");
+    const parents = Array.isArray(file.parents) ? file.parents : [];
+    const move = new URLSearchParams({ addParents: rootId, fields: "id,parents" });
+    if (parents.length) move.set("removeParents", parents.join(","));
+    await driveApi(accessToken, "/files/" + encodeURIComponent(spreadsheetId) + "?" + move.toString(), {
+      method: "PATCH",
+      body: {}
+    });
+
+    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:U1");
+    await sheetsApi(accessToken,
+      "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + headerRange + "?valueInputOption=RAW",
+      {
+        method: "PUT",
+        body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
+      }
+    );
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
+    return spreadsheetId;
+  } catch (error) {
+    if (spreadsheetId) await deleteDriveFile(accessToken, spreadsheetId);
+    throw error;
+  }
+}
+
+async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
+  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A:U");
+  const result = await sheetsApi(accessToken,
+    "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range +
+      ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+    {
+      method: "POST",
+      body: { majorDimension: "ROWS", values: [row] }
+    }
+  );
+  if (result.updates && Number(result.updates.updatedRows) !== 1) {
+    throw new Error("Google Sheets did not confirm the customer-register row.");
+  }
+  return result;
 }
 
 function limitedBodyResponse(request, maxBytes) {
@@ -371,6 +466,8 @@ export async function handleDriveDocumentUpload(request, env, cors) {
 
     const accessToken = await driveAccessToken(env);
     const rootId = await ensureDriveRoot(env, accessToken);
+    const trackingSheetId = await ensureCustomerTrackingSheet(env, accessToken, rootId);
+    const sourcePage = safeDriveText(form.get("source_page"), 120);
     const now = new Date();
     const datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
     const randomPart = base64UrlEncode(crypto.getRandomValues(new Uint8Array(6))).slice(0, 8).toUpperCase();
@@ -399,6 +496,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         reference,
         submittedAt: now.toISOString(),
         service,
+        sourcePage,
         customer: { name, email, phone },
         message,
         files: uploadedFiles,
@@ -407,6 +505,40 @@ export async function handleDriveDocumentUpload(request, env, cors) {
       const manifestBlob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
       const manifestResult = await uploadDriveBlob(accessToken, folder.id, "submission-details.json", manifestBlob, "application/json");
       uploadedIds.push(manifestResult.id);
+
+      const submittedAtIst = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+      const documentLinks = uploadedFiles.map(file =>
+        "https://drive.google.com/file/d/" + encodeURIComponent(file.driveFileId) + "/view"
+      );
+      while (documentLinks.length < 8) documentLinks.push("");
+      const folderLink = "https://drive.google.com/drive/folders/" + encodeURIComponent(folder.id);
+      const trackingRow = [
+        submittedAtIst,
+        reference,
+        name,
+        email,
+        phone,
+        service,
+        message,
+        sourcePage,
+        String(uploadedFiles.length),
+        uploadedFiles.map(file => file.name).join("; "),
+        ...documentLinks,
+        folderLink,
+        (totalBytes / (1024 * 1024)).toFixed(2),
+        "Received — pending initial review"
+      ];
+      await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);
+
       return driveJson({
         ok: true,
         reference,
@@ -419,13 +551,13 @@ export async function handleDriveDocumentUpload(request, env, cors) {
       throw error;
     }
   } catch (error) {
-    const status = error.status === 413 ? 413 : error.status === 400 ? 400 : 502;
+    const status = error.status === 413 ? 413 : error.status === 400 ? 400 : error.status === 503 ? 503 : 502;
     return driveJson({
-      error: status === 413 ? "The submission is larger than the 20 MB total limit." :
+      error: error.publicMessage || (status === 413 ? "The submission is larger than the 20 MB total limit." :
         status === 400 ? safeDriveText(error.message, 220) :
         error.message === "Google Drive has not been connected by the document-storage owner." ? error.message :
         error.message === "Google Drive connection is not configured yet." ? "Google Drive connection is being configured. Please try again after setup." :
-        "We could not complete the Google Drive upload. Your documents were not confirmed as saved; please retry or contact us."
+        "We could not complete the Google Drive upload. Your documents were not confirmed as saved; please retry or contact us.")
     }, status, cors);
   }
 }

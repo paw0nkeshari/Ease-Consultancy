@@ -407,6 +407,27 @@ function main() {
   }
 
   const searchHelper = read("ease-nav-search.js");
+  if (!searchHelper.includes("ease-submit-documents-link") ||
+      !searchHelper.includes("Submit Documents") ||
+      !searchHelper.includes("/#ease-document-intake")) {
+    FAILURES.push("Shared navigation is missing the site-wide Submit Documents action.");
+  }
+  const intakeSource = read("ease-document-intake.js");
+  if (!intakeSource.includes('new URLSearchParams(window.location.search).get("source_page")') ||
+      !intakeSource.includes('window.location.hash === "#ease-document-intake"')) {
+    FAILURES.push("Document intake is missing source-page attribution or post-load anchor scrolling.");
+  }
+  const driveStorageSource = read("ease-ai-worker/drive-storage.js");
+  if (!driveStorageSource.includes("TRACKING_HEADERS") ||
+      !driveStorageSource.includes("sheets.googleapis.com/v4") ||
+      !driveStorageSource.includes("customer-tracking-sheet-id") ||
+      !driveStorageSource.includes("appendCustomerTrackingRow(accessToken")) {
+    FAILURES.push("Private Google Sheets customer-register integration is missing.");
+  }
+  if (!(htmlMap.get("privacy-policy.html") || "").includes("private Google Spreadsheet")) {
+    FAILURES.push("Privacy Policy does not disclose private spreadsheet-based customer submission tracking.");
+  }
+
   if (!searchHelper.includes("ArrowDown") || !searchHelper.includes("aria-activedescendant") || !searchHelper.includes("findMatches")) {
     FAILURES.push("Shared heading search is missing keyboard navigation or safe query matching.");
   }

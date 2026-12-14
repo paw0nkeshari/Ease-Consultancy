@@ -363,7 +363,7 @@
     const style = document.createElement("style");
     style.id = "ease-document-intake-styles";
     style.textContent = [
-      ".ease-document-intake{padding:clamp(30px,4vw,52px) 22px;background:var(--page,#f6f8fb);color:var(--ink,#17202a)}",
+      ".ease-document-intake{padding:clamp(30px,4vw,52px) 22px;background:var(--page,#f6f8fb);color:var(--ink,#17202a);scroll-margin-top:96px}",
       ".ease-document-intake *{box-sizing:border-box}",
       ".ease-doc-inner{max-width:1180px;margin:0 auto}",
       ".ease-doc-header{max-width:800px;margin:0 0 21px}",
@@ -517,7 +517,9 @@
     subject.value = "[Document submission] Ease Consultancy";
     form.appendChild(subject);
     const source = document.createElement("input");
-    source.type = "hidden"; source.name = "source_page"; source.value = pageName || "index.html";
+    source.type = "hidden"; source.name = "source_page";
+    const requestedSourcePage = new URLSearchParams(window.location.search).get("source_page") || "";
+    source.value = (requestedSourcePage || pageName || "index.html").slice(0, 120);
     form.appendChild(source);
 
     const fields = make("div", "ease-doc-fields");
@@ -698,6 +700,13 @@
       const footer = document.querySelector("footer");
       if (footer) footer.insertAdjacentElement("beforebegin", section);
       else document.body.appendChild(section);
+    }
+  }
+  if (window.location.hash === "#ease-document-intake") {
+    const target = document.getElementById("ease-document-intake");
+    if (target) {
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.requestAnimationFrame(() => target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }));
     }
   }
 })();

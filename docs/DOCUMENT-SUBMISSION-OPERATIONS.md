@@ -79,3 +79,20 @@ Operational safeguards:
 4. Keep the privacy policy aligned with the actual storage owner, private folder behavior, file validation limits and retention process.
 5. Review submission folders, retention and deletion requests through the storage owner account.
 
+
+
+## Google Sheets customer register
+
+The document-intake Worker now writes a tracking row for every accepted document submission, including submissions where the customer does not attach a file. The first successful setup creates a private Google Spreadsheet titled **Ease Consultancy - Customer Enquiry Register**, with the tab **Client Submissions**, inside the approved owner Drive folder `Ease Consultancy - Customer Documents`. Its ID is cached in the existing `DRIVE_TOKEN_STORE` KV namespace under `customer-tracking-sheet-id`.
+
+The row records: submitted date/time in IST, reference, customer name, email, mobile, service, enquiry details, source page, number of documents, document names, up to eight private per-file Drive links, the private Drive-folder link, total upload size and submission status. Each file remains a separate private Drive object; the spreadsheet stores metadata and links only. No public sharing permissions are created.
+
+### Google Cloud activation and permission boundary
+
+- Enable **Google Sheets API** (`sheets.googleapis.com`) in the existing project **ease-consultancy-drive-intake** before accepting customer submissions: https://console.cloud.google.com/apis/library/sheets.googleapis.com?project=ease-consultancy-drive-intake
+- The existing owner OAuth grant already includes the limited `drive.file` scope. Google documents that `drive.file` is an accepted authorization scope for Sheets API operations on files created or opened by this application; do not add the broader sensitive `spreadsheets` scope and do not request broad Drive access.
+- No new Google OAuth consent is required solely for this application-created spreadsheet when the existing `drive.file` grant is active.
+- The Worker creates the spreadsheet on the first submission, moves it into the private owner Drive root folder, writes the header row, then appends each submission after the uploaded documents and JSON manifest have been stored.
+- A submission is confirmed to the customer only when both Drive storage and the Sheets append succeed. If the Sheets write fails, the newly-created Drive submission folder and its files are deleted; the browser must retain the form data and selected files for retry.
+- Do not put file bytes, PAN/Aadhaar, OTPs, credentials or unnecessary identity records into the spreadsheet. The spreadsheet is private to the storage owner; Drive file/folder links are not public links and require owner-account access.
+- Verify the first live setup with a synthetic CSV/PDF only. Confirm one tracking row, the exact reference, and private file/folder access in the approved owner account before treating the feature as production-ready.

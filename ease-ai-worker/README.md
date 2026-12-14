@@ -120,3 +120,14 @@ Only public, approved website content belongs in `ease-ai-public-v1`. Do not upl
 ### Index maintenance
 
 The initial corpus comprises 102 page documents generated from `ease-ai-knowledge.json`. Refresh by rebuilding the knowledge export, uploading changed public page items under stable keys and checking all item statuses. Do not report the index refreshed until all intended items are `completed` and representative English, Hindi and Hinglish queries return the correct source pages.
+
+
+## Private Google Sheets customer register
+
+The Worker creates and maintains a private Google Spreadsheet named `Ease Consultancy - Customer Enquiry Register` in the approved owner Drive folder. Each accepted document-intake submission, including details-only enquiries, appends one row containing its IST timestamp, reference, client contact details, service, message, source page, file count/names, up to eight private Drive file links, folder link, total size and status. Documents remain in Drive; the sheet stores references and metadata only.
+
+- Google Sheets API (`sheets.googleapis.com`) must be enabled in project `ease-consultancy-drive-intake`.
+- The existing `drive.file` OAuth scope is used for the spreadsheet created by this application. Do not add the broad sensitive `spreadsheets` scope.
+- The spreadsheet ID is cached in `DRIVE_TOKEN_STORE` as `customer-tracking-sheet-id`.
+- The upload endpoint returns success only after Drive files, the JSON manifest and the tracking row are saved. If the row append fails, the new submission folder and its files are deleted and the user is asked to retry.
+- The sheet and file links remain private to `contect.easeconsultancy@gmail.com`; no public sharing permissions are created.
