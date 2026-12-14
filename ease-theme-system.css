@@ -1909,3 +1909,168 @@ html body.theme-midnight #serviceInterest option {
 html body #serviceInterest {
   border-color: var(--theme-control-border) !important;
 }
+
+
+/* 14 Dec 2026 — WCAG AA lock for theme-sensitive navigation and filters.
+   These rules intentionally come last to override legacy per-page styles.
+   They change only foreground/background/opacity on these controls. */
+
+/* Navigation links: explicit colour pairs for default, visited and current-page states. */
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href],
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]:link,
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]:visited {
+  color: #F3F4F6 !important;
+  background-color: transparent !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href],
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:link,
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:visited,
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:hover,
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:focus-visible {
+  color: #FFFFFF !important;
+  background-color: #244B39 !important;
+}
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]:hover,
+html body.dark:has(#navLinks) nav.navbar #navLinks > li > a[href]:focus-visible {
+  color: #FFFFFF !important;
+  background-color: #263A31 !important;
+}
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a[href],
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:link,
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:visited,
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a[href],
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:link,
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:visited {
+  color: #EDF2E9 !important;
+  background-color: transparent !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a.active[href],
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:link,
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:visited,
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a.active[href],
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:link,
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a.active[href]:visited {
+  color: #FFFFFF !important;
+  background-color: #244B39 !important;
+}
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:hover,
+html body.midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:focus-visible,
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:hover,
+html body.theme-midnight:has(#navLinks) nav.navbar #navLinks > li > a[href]:focus-visible {
+  color: #FFFFFF !important;
+  background-color: #244B39 !important;
+}
+
+/* Regulatory-news filters: keep inactive and active buttons legible on every device. */
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter,
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active),
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):hover,
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):focus-visible {
+  color: #202A23 !important;
+  background-color: #FFFCF5 !important;
+  border-color: #7B877A !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter.active,
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter.active:hover,
+html body:has(.updates-toolbar) main .updates-toolbar > button.update-filter.active:focus-visible {
+  color: #FFFFFF !important;
+  background-color: #294737 !important;
+  border-color: #294737 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.dark:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active),
+html body.dark:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):hover,
+html body.dark:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):focus-visible {
+  color: #F3F4F6 !important;
+  background-color: #202833 !important;
+  border-color: #65717D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.midnight:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active),
+html body.midnight:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):hover,
+html body.midnight:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):focus-visible,
+html body.theme-midnight:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active),
+html body.theme-midnight:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):hover,
+html body.theme-midnight:has(.updates-toolbar) main .updates-toolbar > button.update-filter:not(.active):focus-visible {
+  color: #EDF2E9 !important;
+  background-color: #202D25 !important;
+  border-color: #66796A !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Services quick links: explicit contrast pairs, regardless of link history or hover. */
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a[href],
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a[href]:link,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a[href]:visited,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a[href]:hover,
+html body:not(.dark):not(.midnight):not(.theme-midnight):has(.service-quick-nav) main .service-quick-nav > a[href]:focus-visible {
+  color: #244A34 !important;
+  background-color: #FFFCF5 !important;
+  border-color: #7B877A !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a[href],
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a[href]:link,
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a[href]:visited,
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a[href]:hover,
+html body.dark:has(.service-quick-nav) main .service-quick-nav > a[href]:focus-visible {
+  color: #F3F4F6 !important;
+  background-color: #191F27 !important;
+  border-color: #65717D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a[href],
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:link,
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:visited,
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:hover,
+html body.midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:focus-visible,
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a[href],
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:link,
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:visited,
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:hover,
+html body.theme-midnight:has(.service-quick-nav) main .service-quick-nav > a[href]:focus-visible {
+  color: #EDF2E9 !important;
+  background-color: #18251F !important;
+  border-color: #66796A !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Secondary Services CTA remains an accessible, clearly visible action. */
+html body:has(.service-quick-nav) main a.btn.btn-secondary[href],
+html body:has(.service-quick-nav) main a.btn.btn-secondary[href]:link,
+html body:has(.service-quick-nav) main a.btn.btn-secondary[href]:visited {
+  color: #202A23 !important;
+  background-color: #FFFCF5 !important;
+  border-color: #7B877A !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body.dark:has(.service-quick-nav) main a.btn.btn-secondary[href],
+html body.dark:has(.service-quick-nav) main a.btn.btn-secondary[href]:link,
+html body.dark:has(.service-quick-nav) main a.btn.btn-secondary[href]:visited {
+  color: #F3F4F6 !important;
+  background-color: #202833 !important;
+  border-color: #65717D !important;
+}
+html body.midnight:has(.service-quick-nav) main a.btn.btn-secondary[href],
+html body.midnight:has(.service-quick-nav) main a.btn.btn-secondary[href]:link,
+html body.midnight:has(.service-quick-nav) main a.btn.btn-secondary[href]:visited,
+html body.theme-midnight:has(.service-quick-nav) main a.btn.btn-secondary[href],
+html body.theme-midnight:has(.service-quick-nav) main a.btn.btn-secondary[href]:link,
+html body.theme-midnight:has(.service-quick-nav) main a.btn.btn-secondary[href]:visited {
+  color: #EDF2E9 !important;
+  background-color: #202D25 !important;
+  border-color: #66796A !important;
+}
