@@ -30,17 +30,22 @@ function corsHeaders(origin, env) {
     "Access-Control-Max-Age": "86400"
   };
 }
-async function verifyTurnstileToken(token, request, env) {
-  if (!env.TURNSTILE_SECRET || typeof token !== "string" || token.length < 20 || token.length > 2048) return false;
+async function verifyTurnstileToken(token, request, env, expectedAction) {
+  if (!env.TURNSTILE_SECRET || !/^[a-zA-Z0-9_-]{1,32}$/.test(expectedAction || "") ||
+      typeof token !== "string" || token.length < 20 || token.length > 2048) return false;
   const form = new FormData();
   form.set("secret", env.TURNSTILE_SECRET);
   form.set("response", token);
   const ip = request.headers.get("CF-Connecting-IP");
   if (ip) form.set("remoteip", ip);
   try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(10_000)
+    });
     const result = await response.json().catch(() => ({}));
-    return response.ok && result.success === true &&
+    return response.ok && result.success === true && result.action === expectedAction &&
       ["easeconsultancy.in", "www.easeconsultancy.in"].includes(String(result.hostname || "").toLowerCase());
   } catch (_) { return false; }
 }
@@ -389,7 +394,7 @@ export default {
       const body = await readBody(request);
       const language = ["hi", "en", "both"].includes(body.language) ? body.language : "both";
       if (url.pathname === "/api/chat" || url.pathname === "/api/updates") {
-        if (!(await verifyTurnstileToken(body.turnstileToken, request, env))) {
+        if (!(await verifyTurnstileToken(body.turnstileToken, request, env, "ease_ai"))) {
           return json({ error: "Please complete the security check and try again." }, 403, cors);
         }
       }
