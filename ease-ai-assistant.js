@@ -431,6 +431,7 @@
   }
   function localReply(query, hits) {
     const normalizedQuery = normalize(query);
+    const byUrl = url => RESPONSE_LIBRARY_RECORDS.find(page => page.url === url);
     const isHindi = language === "hi" || (language === "both" && (/[\u0900-\u097F]/.test(query) || /\b(namaste|kya|kaise|hai|hain|mujhe|chahiye|batao|bataye|aap|mera|hamari|ke|ka|ki|mein)\b/i.test(query)));
     const docsIntent = /(document|documents|paper|papers|checklist|record|dastavez|dastavej|kagaz|kagaj|दस्तावेज|कागज|काग़ज़|कागजात)/i.test(normalizedQuery);
     const feeIntent = /(fee|fees|price|pricing|charge|cost|shulk|keemat|kharcha|शुल्क|फीस|कीमत)/i.test(normalizedQuery);
@@ -530,7 +531,7 @@
       const references = [
         { pattern: /15ca|15cb|145|146|remittance/i, url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms", title: "Income Tax Department — Income Tax Forms" },
         { pattern: /gstr\s*-?\s*3b/i, url: "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm", title: "GST Portal — Create and Submit GSTR-3B" },
-        { pattern: /itr\s*-?\s*1/i, url: "https://www.incometax.gov.in/iec/foportal/help/individual-business-profession", title: "Income Tax Department — Business / Profession ITR eligibility" }
+        { pattern: /itr\s*-?\s*1/i, url: "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ", title: "Income Tax Department — ITR-1 eligibility FAQ" }
       ];
       references.filter(item => item.pattern.test(normalizedQuery)).forEach(item => {
         complianceNotes.push((isHindi ? "आधिकारिक पोर्टल: " : "Official portal: ") + "[" + item.title + "](" + item.url + ")");
