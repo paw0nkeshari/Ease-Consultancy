@@ -399,6 +399,13 @@
 
       const endpoint = form.getAttribute("action");
       const isDocumentIntake = form.dataset.easeFormType === "document-intake";
+      if (isDocumentIntake) {
+        const challengeToken = String(new FormData(form).get("cf-turnstile-response") || "").trim();
+        if (!challengeToken) {
+          setStatus(status, "Please complete the security verification before submitting your documents.", "error");
+          return;
+        }
+      }
       const expectedDriveEndpoint = "https://ease-consultancy-ai.ease-consultancy-ai-2026.workers.dev/api/documents/upload";
       const validEndpoint = isDocumentIntake
         ? endpoint === expectedDriveEndpoint
@@ -457,6 +464,12 @@
         setStatus(status, message, "error");
       } finally {
         window.clearTimeout(timeoutId);
+        if (isDocumentIntake) {
+          const challenge = form.querySelector("#ease-doc-turnstile");
+          if (window.turnstile && challenge && challenge.dataset.widgetId) {
+            try { window.turnstile.reset(challenge.dataset.widgetId); } catch (_) {}
+          }
+        }
         sending = false;
         form.removeAttribute("aria-busy");
         if (button) {
