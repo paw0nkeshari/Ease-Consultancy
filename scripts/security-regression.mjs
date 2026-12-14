@@ -203,80 +203,106 @@ test("document upload responses retain no-store and defensive headers when stora
 });
 
 
-test("Ease AI retrieves verified public knowledge before Gemini generation", async () => {
+
+
+test("Ease AI uses Cloudflare Workers AI as the primary answer model with RAG context", async () => {
   const originalFetch = globalThis.fetch;
-  let searchArguments;
-  let generationRequest;
-  globalThis.fetch = async (url, options) => {
-    assert.match(String(url), /generativelanguage\.googleapis\.com/);
-    generationRequest = JSON.parse(options.body);
-    return new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: "A NIL GSTR-3B is available only when the portal conditions are satisfied." }] } }]
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  let modelName;
+  let modelInput;
+  let unexpectedFetches = 0;
+  globalThis.fetch = async () => {
+    unexpectedFetches += 1;
+    throw new Error("Unexpected provider HTTP request; Gemini must not run by default.");
   };
 
   try {
     const env = {
       ALLOWED_ORIGINS: "https://easeconsultancy.in",
-      GEMINI_API_KEY: "test-only-worker-secret",
+      GEMINI_API_KEY: "test-only-secret-must-not-be-used",
       RATE_LIMITER: { limit: async () => ({ success: true }) },
       AI_SEARCH: {
         get(instanceName) {
           assert.equal(instanceName, "ease-ai-public-v1");
           return {
             async search(args) {
-              searchArguments = args;
+              assert.equal(args.ai_search_options.retrieval.retrieval_type, "hybrid");
               return {
                 chunks: [{
                   score: 0.92,
-                  text: "# GST Registration & Return Filing\nSource URL: https://easeconsultancy.in/gst-registration-return-filing.html\n\n### GSTR-3B NIL return rules\nA normal taxpayer required to file GSTR-3B must file for each applicable tax period. NIL filing is appropriate only when there are no outward supplies, no inward supplies and no tax liability, subject to portal conditions.",
+                  text: "# GST Registration & Return Filing\nSource URL: https://easeconsultancy.in/gst-registration-return-filing.html\n\n### GSTR-3B NIL return rules\nA normal taxpayer required to file GSTR-3B must file every applicable tax period. NIL filing requires no outward supplies, no inward supplies, no tax liability and GST Portal NIL conditions.",
                   item: { key: "page-053-gst-registration-return-filing.md", metadata: { category: "gst", visibility: "public" } }
                 }]
               };
             }
           };
         }
+      },
+      AI: {
+        async run(model, input) {
+          modelName = model;
+          modelInput = input;
+          return {
+            choices: [{
+              message: {
+                role: "assistant",
+                content: "A normal taxpayer must file GSTR-3B for every applicable period. NIL filing is appropriate only when all NIL conditions are met."
+              },
+              finish_reason: "stop"
+            }]
+          };
+        }
       }
     };
+
     const response = await worker.fetch(new Request("https://worker.test/api/chat", {
       method: "POST",
       headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Explain NIL GSTR-3B when there are no sales", language: "en", history: [], knowledge: [] })
+      body: JSON.stringify({
+        message: "Explain NIL GSTR-3B when there are no sales",
+        language: "en",
+        history: [],
+        knowledge: []
+      })
     }), env);
 
     assert.equal(response.status, 200);
-    assert.equal(searchArguments.ai_search_options.retrieval.retrieval_type, "hybrid");
-    assert.equal(searchArguments.ai_search_options.retrieval.max_num_results, 10);
-    assert.match(generationRequest.systemInstruction.parts[0].text, /GSTR-3B NIL return rules/);
-    assert.match(generationRequest.systemInstruction.parts[0].text, /easeconsultancy\.in\/gst-registration-return-filing\.html/);
+    assert.equal(modelName, "@cf/zai-org/glm-4.7-flash");
+    assert.equal(modelInput.chat_template_kwargs.enable_thinking, false);
+    assert.match(modelInput.messages[0].content, /GSTR-3B NIL return rules/);
+    assert.match(modelInput.messages[0].content, /easeconsultancy\.in\/gst-registration-return-filing\.html/);
     const payload = await response.json();
+    assert.equal(payload.provider, "cloudflare");
+    assert.equal(payload.model, "@cf/zai-org/glm-4.7-flash");
     assert.equal(payload.knowledgeMode, "rag");
     assert.ok(payload.sources.some(source => source.url === "https://easeconsultancy.in/gst-registration-return-filing.html"));
-    assert.match(payload.answer, /Official reference:/);
+    assert.equal(unexpectedFetches, 0, "Gemini must not be called on the default chat path");
     assertSecurityHeaders(response);
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test("Ease AI preserves the existing website-knowledge fallback when AI Search is unavailable", async () => {
+test("Ease AI preserves the existing local website-knowledge fallback when AI Search is unavailable", async () => {
   const originalFetch = globalThis.fetch;
-  let generationRequest;
-  globalThis.fetch = async (url, options) => {
-    assert.match(String(url), /generativelanguage\.googleapis\.com/);
-    generationRequest = JSON.parse(options.body);
-    return new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: "Accounting support is available for businesses." }] } }]
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  let modelInput;
+  globalThis.fetch = async () => {
+    throw new Error("Unexpected Gemini/provider HTTP request.");
   };
 
   try {
     const env = {
       ALLOWED_ORIGINS: "https://easeconsultancy.in",
-      GEMINI_API_KEY: "test-only-worker-secret",
+      GEMINI_API_KEY: "test-only-secret-must-not-be-used",
       RATE_LIMITER: { limit: async () => ({ success: true }) },
       AI_SEARCH: {
         get() { return { search: async () => { throw new Error("index temporarily unavailable"); } }; }
+      },
+      AI: {
+        async run(model, input) {
+          assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+          modelInput = input;
+          return { choices: [{ message: { content: "Accounting support helps a business maintain accurate records." } }] };
+        }
       }
     };
     const response = await worker.fetch(new Request("https://worker.test/api/chat", {
@@ -291,10 +317,72 @@ test("Ease AI preserves the existing website-knowledge fallback when AI Search i
     }), env);
 
     assert.equal(response.status, 200);
-    assert.match(generationRequest.systemInstruction.parts[0].text, /Accounting & Bookkeeping Services/);
+    assert.match(modelInput.messages[0].content, /Accounting & Bookkeeping Services/);
     const payload = await response.json();
     assert.equal(payload.knowledgeMode, "local");
+    assert.equal(payload.provider, "cloudflare");
     assert.ok(payload.sources.some(source => source.url === "Accounting.html"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Ease AI does not silently fall back to Gemini when the Cloudflare model is unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  let outboundFetches = 0;
+  globalThis.fetch = async () => {
+    outboundFetches += 1;
+    throw new Error("Gemini should remain opt-in.");
+  };
+
+  try {
+    const env = {
+      ALLOWED_ORIGINS: "https://easeconsultancy.in",
+      GEMINI_API_KEY: "test-only-secret-must-not-be-used",
+      RATE_LIMITER: { limit: async () => ({ success: true }) },
+      AI: { run: async () => { throw new Error("Daily Workers AI neuron quota exceeded."); } }
+    };
+    const response = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST",
+      headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Explain GST NIL return", language: "en", history: [], knowledge: [] })
+    }), env);
+
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /free model capacity/i);
+    assert.equal(outboundFetches, 0);
+    assertSecurityHeaders(response);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("live regulatory search does not call Gemini unless explicitly enabled", async () => {
+  const originalFetch = globalThis.fetch;
+  let outboundFetches = 0;
+  globalThis.fetch = async () => {
+    outboundFetches += 1;
+    throw new Error("Gemini grounded updates must be opt-in.");
+  };
+
+  try {
+    const env = {
+      ALLOWED_ORIGINS: "https://easeconsultancy.in",
+      GEMINI_API_KEY: "test-only-secret-must-not-be-used",
+      RATE_LIMITER: { limit: async () => ({ success: true })
+      }
+    };
+    const response = await worker.fetch(new Request("https://worker.test/api/updates", {
+      method: "POST",
+      headers: { Origin: "https://easeconsultancy.in", "Content-Type": "application/json" },
+      body: JSON.stringify({ language: "en" })
+    }), env);
+
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.equal(payload.liveSearchEnabled, false);
+    assert.match(payload.answer, /Live regulatory search is currently disabled/i);
+    assert.equal(outboundFetches, 0);
   } finally {
     globalThis.fetch = originalFetch;
   }
