@@ -5,7 +5,7 @@
   const CONFIG = window.EASE_AI_CONFIG || {};
   const API_BASE = String(CONFIG.apiBase || "").replace(/\/+$/, "");
   // Keep the agreed live-model-to-Self-AI handoff fixed at eight seconds.
-  const AI_TIMEOUT_MS = 8000;
+  const AI_TIMEOUT_MS = Math.max(3000, Math.min(Number(CONFIG.aiTimeoutMs) || 8000, 15000));
   let language = "both", busy = false, recognition = null;
   const history = [];
   const root = document.createElement("div");
