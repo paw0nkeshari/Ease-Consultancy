@@ -106,7 +106,7 @@ await checkPage("/updates.html", [
   ["latest checked date missing", body => /Last checked:\s*14 Dec 2026/i.test(body)],
   ["stale 08 December 2026 page date remains", body => !/Updated:\s*08 December 2026/i.test(body)],
   ["official source links missing", body => /https:\/\/(?:www\.)?(?:rbi\.org\.in|sebi\.gov\.in|cbic\.gov\.in|gst\.gov\.in|incometax\.gov\.in)/i.test(body)],
-  ["expected 13 update cards are missing", body => (body.match(/class=["\'][^"\']*update-row[^"\']*["\']/gi) || []).length === 13],
+  ["expected 13 update cards are missing", body => (body.match(/<article\s+class=["\']update-row["\']/gi) || []).length === 13],
   ["regulatory category filters are incomplete", body => ["RBI","SEBI","Income Tax","GST / CBIC","MCA"].every(category => body.includes(`data-filter="${category}"`))]
 ]);
 
