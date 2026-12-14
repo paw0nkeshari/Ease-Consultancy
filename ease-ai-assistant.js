@@ -4,8 +4,8 @@
 
   const CONFIG = window.EASE_AI_CONFIG || {};
   const API_BASE = String(CONFIG.apiBase || "").replace(/\/+$/, "");
-  // Keep the agreed Gemini-to-Self-AI handoff fixed at eight seconds.
-  const GEMINI_TIMEOUT_MS = 8000;
+  // Keep the agreed live-model-to-Self-AI handoff fixed at eight seconds.
+  const AI_TIMEOUT_MS = 8000;
   let language = "both", busy = false, recognition = null;
   const history = [];
   const root = document.createElement("div");
@@ -23,7 +23,7 @@
       </div>
       <div id="ease-ai-quicklinks"><a href="consultation-availability.html">Book a consultation</a><a href="contact.html">Contact Ease</a></div>
       <form id="ease-ai-compose"><button class="ease-ai-action" id="ease-ai-mic" type="button" aria-label="Speak your question" title="Voice input">🎙</button><textarea id="ease-ai-input" rows="1" maxlength="1200" placeholder="Ask in Hindi or English..." aria-label="Your question"></textarea><button class="ease-ai-action" id="ease-ai-send" type="submit" aria-label="Send question">➤</button></form>
-      <div id="ease-ai-status">Gemini is tried first. If it does not reply within 8 seconds, Self AI uses information published on this website. Answers may need professional verification. Do not enter PAN, Aadhaar, bank details, passwords, OTPs or confidential documents.</div>
+      <div id="ease-ai-status">Ease AI uses a Cloudflare-hosted model by default. If the live model is unavailable, Self AI uses information published on this website. Answers may need professional verification. Do not enter PAN, Aadhaar, bank details, passwords, OTPs or confidential documents.</div>
     </section>`;
   document.body.appendChild(root);
 
@@ -467,7 +467,7 @@
       ? "Aap chahein to main isi service ki process, documents ya consultation ke next step mein bhi madad kar sakta hoon."
       : "I can also help you explore the process, document preparation or the next consultation step for this service.";
 
-    // Deterministic compliance notes protect visitors when Gemini is slow and Self AI serves the fallback.
+    // Deterministic compliance notes protect visitors when the live model is slow and Self AI serves the fallback.
     const complianceNotes = [];
     const complianceSources = selected.map(page => ({ title: page.title, url: page.url }));
     const addComplianceSource = (url, title) => {
@@ -554,7 +554,7 @@
       busy = false; $("ease-ai-send").disabled = false; messages.scrollTop = messages.scrollHeight;
       return;
     }
-    const loading = say("Gemini is checking your question…");
+    const loading = say("Ease AI is checking your question…");
     const matches = getKnowledge(question);
     if (matches.length) lastKnowledgeHits = matches.slice(0, 6);
     else if (!/^(more|more details|details|explain more|tell me more|documents?|papers?|checklist|dastavez|dastavej|kagaz|kagaj|fees?|price|pricing|charges?|shulk|keemat|process|steps?|prakriya|tarika|timeline|how long|samay|next step|what next|aur|aur batao|aur bataiye|thoda aur|detail mein|documents kya|fees kya|kitna samay|kab tak|कागज़|दस्तावेज़|फीस|प्रक्रिया|और बताइए|आगे क्या|थोड़ा और समझाइए)[?!.,\\s]*$/i.test(normalize(question))) lastKnowledgeHits = [];
@@ -576,7 +576,7 @@
     };
     try {
       if (!API_BASE) {
-        fallback("Gemini API is not configured");
+        fallback("AI service is not configured");
         return;
       }
       const controller = new AbortController();
@@ -584,8 +584,8 @@
       const deadline = new Promise((_, reject) => {
         timer = setTimeout(() => {
           controller.abort();
-          reject(new Error("Gemini exceeded the " + Math.round(GEMINI_TIMEOUT_MS / 1000) + " second response limit"));
-        }, GEMINI_TIMEOUT_MS);
+          reject(new Error("Gemini exceeded the " + Math.round(AI_TIMEOUT_MS / 1000) + " second response limit"));
+        }, AI_TIMEOUT_MS);
       });
       const request = fetch(API_BASE + "/api/chat", {
         method: "POST",
@@ -605,7 +605,13 @@
       answerFinalized = true;
       const textNode = loading.querySelector(".ease-ai-message-text");
       if (textNode) renderAssistantText(textNode, data.answer);
-      addAnswerMode(loading, "Gemini · Live AI", "gemini");
+      const provider = data.provider === "cloudflare" ? "cloudflare" : data.provider === "gemini" ? "gemini" : "live-ai";
+      const providerLabel = data.provider === "cloudflare"
+        ? "Ease AI · Cloudflare model"
+        : data.provider === "gemini"
+          ? "Ease AI · Optional Gemini"
+          : "Ease AI · Live model";
+      addAnswerMode(loading, providerLabel, provider);
       const sources = [...(Array.isArray(data.sources) ? data.sources : []), ...matches.slice(0, 3).map(p => ({ title: p.title, url: new URL(p.url, location.href).href }))];
       addSources(loading, sources, "Helpful sources");
       history.push({ role: "model", text: data.answer });
@@ -629,7 +635,7 @@
     try {
       if (!API_BASE) throw new Error("The live updates service is not connected.");
       const updatesController = new AbortController();
-      const updatesTimer = setTimeout(() => updatesController.abort(), GEMINI_TIMEOUT_MS);
+      const updatesTimer = setTimeout(() => updatesController.abort(), AI_TIMEOUT_MS);
       let response;
       try {
         response = await fetch(API_BASE + "/api/updates", {
