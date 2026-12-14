@@ -117,3 +117,16 @@ A repository scan, static code review, or Cloudflare configuration read is not p
 - No active DNS zone for the production domain was visible to the connected Cloudflare account. Zone-level WAF or firewall changes remain out of scope until the authoritative DNS/zone account is identified.
 - Traffic-spike monitoring is not equivalent to path-level intrusion detection. Cloudflare's native Worker rate limiter is regional and approximate; a usage alert is not a blocking control.
 - Repository QA regression tests and the 13 December live production smoke suite passed. The live smoke suite verifies Worker health, origin rejection, method/content-type guards and the AI JSON body cap; it does not yet exercise the multipart upload route. Keep end-to-end document delivery marked unverified until a live oversized multipart-boundary test and harmless sample PDF receipt in the approved Drive owner account are confirmed.
+
+
+## 14 December 2026 — 18-lock security review and Worker hardening
+
+- Reviewed the 18 controls shown in the supplied website-security video against the current repository source and Cloudflare Worker configuration.
+- Added HSTS (`max-age=31536000`) and a restrictive Permissions Policy to Worker API and document-upload responses. Existing defensive headers were retained.
+- Added matching expectations to `scripts/security-regression.mjs`.
+- Pull request #11 passed Website QA, including the security regression tests, and CodeQL Advanced; it was merged as `1e0b71f2cf68f22c1b4d8b452f5510b6511de2f5`.
+- Deployed the Worker using the content-only endpoint so configuration and metadata were not replaced. Live health verification returned HTTP 200. The Worker deployment is 100% on version `73dc3953-7b72-4e57-9abc-fa8653c1f83e`.
+- Post-deployment checks confirmed the existing `GEMINI_API_KEY`, Google OAuth client secrets, Drive token-encryption secret, Drive KV binding, allowed-origin setting, native rate-limit binding, Standard usage model, and disabled logging/traces/previews remained configured. Secret values were not read.
+- The HSTS/Permissions Policy change is scoped to the Worker hostname. The Cloudflare account returned no active DNS zone for `easeconsultancy.in`; primary-domain HSTS, CSP, WAF and edge rules remain unverified and were not changed.
+- Full Git-history secret scanning is still pending; current indexed-source searches are not exhaustive history scanning. The document-upload path's source-level validation is present, but an end-to-end harmless sample-file receipt has not been re-proven in this review.
+- No public website page, Formspree endpoint, AI response logic, OAuth flow, upload limits, or existing Worker binding was intentionally changed.
