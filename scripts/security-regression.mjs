@@ -13,6 +13,7 @@ const publicConfig = await readFile(new URL("../ease-ai-config.js", import.meta.
 const formHandlerSource = await readFile(new URL("../ease-form-handler.js", import.meta.url), "utf8");
 const homepageSource = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const serviceGuideSource = await readFile(new URL("../ease-enquiry-context.js", import.meta.url), "utf8");
+const themeCssSource = await readFile(new URL("../ease-theme-system.css", import.meta.url), "utf8");
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
   assert.match(workerSource, /const limit = 18_000/);
@@ -95,7 +96,15 @@ test("official update links include their visible text in their accessible names
 
 test("service guide labels and primary actions retain theme-safe contrast overrides", () => {
   assert.ok(serviceGuideSource.includes("color:#76521C !important"), "light-theme kicker text must meet WCAG AA contrast");
-  assert.ok(serviceGuideSource.includes("color:#fff !important"), "primary action text must remain high-contrast in dark themes");
+  assert.ok(serviceGuideSource.includes("color:#fff !important"), "service-guide helper must define a white primary action foreground");
+  assert.ok(
+    themeCssSource.includes("html body.dark main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary)"),
+    "dark-theme general link colour must not override the primary service-guide action"
+  );
+  assert.ok(
+    themeCssSource.includes("html body.theme-midnight main a:not(.btn):not(.service-card-link):not(.ease-contact-btn):not(.primary):not(.service-guide-action--primary)"),
+    "midnight-theme general link colour must not override the primary service-guide action"
+  );
 });
 
 test("public security.txt contains required, current disclosure fields", () => {
