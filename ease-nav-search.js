@@ -394,7 +394,8 @@
     try { return decodeURIComponent(raw).trim().slice(0, 120) || "index.html"; }
     catch (_) { return raw.trim().slice(0, 120) || "index.html"; }
   })();
-  const uploadHref = "/?source_page=" + encodeURIComponent(sourcePage) + "#ease-document-intake";
+  const uploadTarget = "/#ease-document-intake";
+  const uploadHref = "/?source_page=" + encodeURIComponent(sourcePage) + uploadTarget.slice(1);
 
   if (!document.getElementById("ease-global-submit-documents-style")) {
     const style = document.createElement("style");
