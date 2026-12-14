@@ -11,6 +11,8 @@ const jekyllConfig = await readFile(new URL("../_config.yml", import.meta.url), 
 const assistantSource = await readFile(new URL("../ease-ai-assistant.js", import.meta.url), "utf8");
 const publicConfig = await readFile(new URL("../ease-ai-config.js", import.meta.url), "utf8");
 const formHandlerSource = await readFile(new URL("../ease-form-handler.js", import.meta.url), "utf8");
+const homepageSource = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const serviceGuideSource = await readFile(new URL("../ease-enquiry-context.js", import.meta.url), "utf8");
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
   assert.match(workerSource, /const limit = 18_000/);
@@ -82,6 +84,18 @@ test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP s
   await assert.rejects(() => validateDocumentFile(macroDocx), /macro-free Word document/);
   const incompleteXlsx = namedBlob(buildTestZip(["[Content_Types].xml", "_rels/.rels"]), "incomplete.xlsx");
   await assert.rejects(() => validateDocumentFile(incompleteXlsx), /valid, macro-free Excel workbook/);
+});
+
+test("official update links include their visible text in their accessible names", () => {
+  const links = [...homepageSource.matchAll(/<a\s+aria-label="([^"]+)"\s+class="update-read"/g)];
+  assert.ok(links.length >= 8, "homepage must retain the official update cards");
+  for (const [, accessibleName] of links) assert.match(accessibleName, /^View official update\b/);
+  assert.match(homepageSource, />View official update\s*<i/);
+});
+
+test("service guide labels and primary actions retain theme-safe contrast overrides", () => {
+  assert.ok(serviceGuideSource.includes("color:#76521C !important"), "light-theme kicker text must meet WCAG AA contrast");
+  assert.ok(serviceGuideSource.includes("color:#fff !important"), "primary action text must remain high-contrast in dark themes");
 });
 
 test("public security.txt contains required, current disclosure fields", () => {
