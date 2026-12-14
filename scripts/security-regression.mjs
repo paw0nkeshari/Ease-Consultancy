@@ -99,7 +99,9 @@ test("normal multipart submission still parses and reaches the existing Drive au
 const SECURITY_HEADER_EXPECTATIONS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Referrer-Policy": "no-referrer"
+  "Referrer-Policy": "no-referrer",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
 };
 
 function assertSecurityHeaders(response) {

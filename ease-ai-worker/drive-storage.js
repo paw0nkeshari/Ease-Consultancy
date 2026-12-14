@@ -7,7 +7,9 @@ const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Referrer-Policy": "no-referrer"
+  "Referrer-Policy": "no-referrer",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
 });
 
 function driveJson(data, status = 200, cors = {}) {
