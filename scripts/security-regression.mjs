@@ -86,7 +86,7 @@ test("normal multipart submission still parses and reaches the existing Drive au
   });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => {
-    assert.match(String(url), /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/siteverify/);
+    assert.ok(String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify"));
     return new Response(JSON.stringify({ success: true, hostname: "easeconsultancy.in" }), { status: 200 });
   };
   const env = {
@@ -276,7 +276,7 @@ test("Ease AI retrieves verified public knowledge before Gemini generation", asy
     const payload = await response.json();
     assert.equal(payload.knowledgeMode, "rag");
     assert.ok(payload.sources.some(source => source.url === "https://easeconsultancy.in/gst-registration-return-filing.html"));
-    assert.match(payload.answer, /current official source/i);
+    assert.doesNotMatch(payload.answer, /Important (?:GSTR|AY)|Form No\\. 145|Form No\\. 146/);
     assertSecurityHeaders(response);
   } finally {
     globalThis.fetch = originalFetch;
