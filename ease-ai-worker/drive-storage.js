@@ -646,36 +646,97 @@ async function zipEntryNames(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const minimum = Math.max(0, bytes.length - 65_557);
+  const maxEntries = 1000;
+  const maxEntryUncompressedBytes = 32 * 1024 * 1024;
+  const maxTotalUncompressedBytes = 64 * 1024 * 1024;
+  const maxCompressionRatio = 200;
   let eocd = -1;
   for (let offset = bytes.length - 22; offset >= minimum; offset -= 1) {
     if (view.getUint32(offset, true) === 0x06054b50) { eocd = offset; break; }
   }
   if (eocd < 0) throw new Error("The Office document archive is incomplete.");
+
+  const diskNumber = view.getUint16(eocd + 4, true);
+  const centralDisk = view.getUint16(eocd + 6, true);
+  const entriesOnDisk = view.getUint16(eocd + 8, true);
   const entryCount = view.getUint16(eocd + 10, true);
+  const centralSize = view.getUint32(eocd + 12, true);
   const centralOffset = view.getUint32(eocd + 16, true);
-  if (entryCount === 0xffff || centralOffset === 0xffffffff || centralOffset >= eocd) {
-    throw new Error("The Office document archive uses an unsupported ZIP layout.");
+  if (diskNumber !== 0 || centralDisk !== 0 || entriesOnDisk !== entryCount ||
+      entryCount === 0xffff || entryCount > maxEntries ||
+      centralSize === 0xffffffff || centralOffset === 0xffffffff ||
+      centralOffset + centralSize > eocd) {
+    throw new Error("The Office document archive uses an unsupported or unsafe ZIP layout.");
   }
+
   const names = [];
+  const seenNames = new Set();
+  let totalUncompressedBytes = 0;
   let offset = centralOffset;
+  const centralEnd = centralOffset + centralSize;
   const decoder = new TextDecoder("utf-8", { fatal: false });
   for (let index = 0; index < entryCount; index += 1) {
-    if (offset + 46 > bytes.length || view.getUint32(offset, true) !== 0x02014b50) {
+    if (offset + 46 > centralEnd || view.getUint32(offset, true) !== 0x02014b50) {
       throw new Error("The Office document archive structure is invalid.");
     }
+    const flags = view.getUint16(offset + 8, true);
+    const method = view.getUint16(offset + 10, true);
+    const compressedSize = view.getUint32(offset + 20, true);
+    const uncompressedSize = view.getUint32(offset + 24, true);
     const nameLength = view.getUint16(offset + 28, true);
     const extraLength = view.getUint16(offset + 30, true);
     const commentLength = view.getUint16(offset + 32, true);
+    const externalAttributes = view.getUint32(offset + 38, true);
+    const localHeaderOffset = view.getUint32(offset + 42, true);
     const end = offset + 46 + nameLength + extraLength + commentLength;
-    if (end > bytes.length) throw new Error("The Office document archive is truncated.");
+    if (end > centralEnd || nameLength === 0 || nameLength > 1024 ||
+        compressedSize === 0xffffffff || uncompressedSize === 0xffffffff ||
+        localHeaderOffset === 0xffffffff) {
+      throw new Error("The Office document archive contains an invalid or unsupported entry.");
+    }
+    if ((flags & 0x0001) !== 0) {
+      throw new Error("Encrypted Office document archives are not accepted.");
+    }
+    if (uncompressedSize > maxEntryUncompressedBytes ||
+        totalUncompressedBytes + uncompressedSize > maxTotalUncompressedBytes ||
+        (uncompressedSize > 0 && (compressedSize === 0 || uncompressedSize / compressedSize > maxCompressionRatio))) {
+      throw new Error("The Office document archive exceeds safe expanded-size limits.");
+    }
+    totalUncompressedBytes += uncompressedSize;
+
     const name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLength));
     const parts = name.replace(/\\/g, "/").split("/");
-    if (name.startsWith("/") || parts.includes("..") || name.includes("\\")) {
-      throw new Error("The Office document archive contains an unsafe path.");
+    const lowerName = name.toLowerCase();
+    if (name.startsWith("/") || parts.includes("..") || name.includes("\\") ||
+        name.includes("\\0") || seenNames.has(lowerName)) {
+      throw new Error("The Office document archive contains an unsafe or duplicate path.");
+    }
+    seenNames.add(lowerName);
+
+    const unixMode = (externalAttributes >>> 16) & 0xffff;
+    const fileType = unixMode & 0o170000;
+    if (fileType === 0o120000 ||
+        (fileType !== 0 && fileType !== 0o100000 && fileType !== 0o040000)) {
+      throw new Error("The Office document archive contains an unsupported filesystem entry.");
+    }
+
+    if (localHeaderOffset + 30 > centralOffset ||
+        view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
+      throw new Error("The Office document archive contains an invalid local file header.");
+    }
+    const localNameLength = view.getUint16(localHeaderOffset + 26, true);
+    const localExtraLength = view.getUint16(localHeaderOffset + 28, true);
+    const localNameStart = localHeaderOffset + 30;
+    const localDataStart = localNameStart + localNameLength + localExtraLength;
+    const localName = decoder.decode(bytes.slice(localNameStart, localNameStart + localNameLength));
+    if (localDataStart > centralOffset || localName !== name ||
+        localDataStart + compressedSize > centralOffset) {
+      throw new Error("The Office document archive local entry does not match its directory.");
     }
     names.push(name);
     offset = end;
   }
+  if (offset !== centralEnd) throw new Error("The Office document archive directory size is inconsistent.");
   return names;
 }
 
