@@ -1,0 +1,56 @@
+name: Pull Request Security QA
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-and-security:
+    name: Static and security regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check ease-form-handler.js
+          node --check ease-document-intake.js
+          node --check ease-ai-config.js
+          node --check ease-ai-worker/index.js
+          node --check ease-ai-worker/drive-storage.js
+          node --check scripts/security-regression.mjs
+          node --check ease-ai-assistant.js
+          node --check ease-ai-knowledge.js
+          node --check heading-search-index.js
+          node --check scripts/site-qa.mjs
+          node --check scripts/ai-knowledge-qa.mjs
+          node --check scripts/live-smoke.mjs
+          node --check scripts/layout-audit.mjs
+
+      - name: Run security regression tests
+        run: node scripts/security-regression.mjs
+
+      - name: Validate AI knowledge index
+        run: node scripts/ai-knowledge-qa.mjs
+
+      - name: Validate site links, forms, SEO and public build boundaries
+        run: node scripts/site-qa.mjs
