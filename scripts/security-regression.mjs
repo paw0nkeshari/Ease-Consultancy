@@ -42,6 +42,7 @@ function buildTestZip(entries, options = {}) {
     const localView = new DataView(local.buffer);
     localView.setUint32(0, 0x04034b50, true);
     localView.setUint16(4, 20, true);
+    localView.setUint16(8, options.method || 0, true);
     localView.setUint16(26, name.length, true);
     local.set(name, 30);
     localParts.push(local);
@@ -51,6 +52,7 @@ function buildTestZip(entries, options = {}) {
     centralView.setUint32(0, 0x02014b50, true);
     centralView.setUint16(4, 20, true);
     centralView.setUint16(6, 20, true);
+    centralView.setUint16(10, options.method || 0, true);
     centralView.setUint32(20, options.compressedSize || 0, true);
     centralView.setUint32(24, options.uncompressedSize || 0, true);
     centralView.setUint16(28, name.length, true);
@@ -103,6 +105,21 @@ test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP s
     "unsafe-path.docx"
   );
   await assert.rejects(() => validateDocumentFile(unsafePath), /unsafe or duplicate path/);
+
+  const nullBytePath = namedBlob(
+    buildTestZip(["[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/\u0000outside.xml"]),
+    "null-byte-path.docx"
+  );
+  await assert.rejects(() => validateDocumentFile(nullBytePath), /unsafe or duplicate path/);
+
+  const unsupportedCompression = namedBlob(
+    buildTestZip(
+      ["[Content_Types].xml", "_rels/.rels", "word/document.xml"],
+      { method: 99 }
+    ),
+    "unsupported-compression.docx"
+  );
+  await assert.rejects(() => validateDocumentFile(unsupportedCompression), /invalid or unsupported entry/);
 });
 
 test("official update links stay accessible on the dedicated updates page", () => {

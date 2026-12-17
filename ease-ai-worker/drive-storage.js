@@ -686,15 +686,17 @@ async function zipEntryNames(file) {
     const nameLength = view.getUint16(offset + 28, true);
     const extraLength = view.getUint16(offset + 30, true);
     const commentLength = view.getUint16(offset + 32, true);
+    const diskStart = view.getUint16(offset + 34, true);
     const externalAttributes = view.getUint32(offset + 38, true);
     const localHeaderOffset = view.getUint32(offset + 42, true);
     const end = offset + 46 + nameLength + extraLength + commentLength;
     if (end > centralEnd || nameLength === 0 || nameLength > 1024 ||
         compressedSize === 0xffffffff || uncompressedSize === 0xffffffff ||
-        localHeaderOffset === 0xffffffff) {
+        localHeaderOffset === 0xffffffff || diskStart !== 0 ||
+        ![0, 8].includes(method)) {
       throw new Error("The Office document archive contains an invalid or unsupported entry.");
     }
-    if ((flags & 0x0001) !== 0) {
+    if ((flags & 0x0041) !== 0) {
       throw new Error("Encrypted Office document archives are not accepted.");
     }
     if (uncompressedSize > maxEntryUncompressedBytes ||
@@ -707,8 +709,9 @@ async function zipEntryNames(file) {
     const name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLength));
     const parts = name.replace(/\\/g, "/").split("/");
     const lowerName = name.toLowerCase();
-    if (name.startsWith("/") || parts.includes("..") || name.includes("\\") ||
-        name.includes("\\0") || seenNames.has(lowerName)) {
+    if (name.startsWith("/") || /^[A-Za-z]:/.test(name) ||
+        parts.includes("..") || name.includes("\\") ||
+        name.includes("\u0000") || name.includes(":") || seenNames.has(lowerName)) {
       throw new Error("The Office document archive contains an unsafe or duplicate path.");
     }
     seenNames.add(lowerName);
@@ -724,12 +727,15 @@ async function zipEntryNames(file) {
         view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
       throw new Error("The Office document archive contains an invalid local file header.");
     }
+    const localFlags = view.getUint16(localHeaderOffset + 6, true);
+    const localMethod = view.getUint16(localHeaderOffset + 8, true);
     const localNameLength = view.getUint16(localHeaderOffset + 26, true);
     const localExtraLength = view.getUint16(localHeaderOffset + 28, true);
     const localNameStart = localHeaderOffset + 30;
     const localDataStart = localNameStart + localNameLength + localExtraLength;
     const localName = decoder.decode(bytes.slice(localNameStart, localNameStart + localNameLength));
     if (localDataStart > centralOffset || localName !== name ||
+        localFlags !== flags || localMethod !== method ||
         localDataStart + compressedSize > centralOffset) {
       throw new Error("The Office document archive local entry does not match its directory.");
     }
