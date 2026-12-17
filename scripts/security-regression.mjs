@@ -107,7 +107,7 @@ test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP s
   await assert.rejects(() => validateDocumentFile(unsafePath), /unsafe or duplicate path/);
 
   const nullBytePath = namedBlob(
-    buildTestZip(["[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/\\u0000outside.xml"]),
+    buildTestZip(["[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/\u0000outside.xml"]),
     "null-byte-path.docx"
   );
   await assert.rejects(() => validateDocumentFile(nullBytePath), /unsafe or duplicate path/);
