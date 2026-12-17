@@ -141,6 +141,19 @@ await checkPage("/services.html", [
   ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
+
+await checkPage("/privacy-policy.html", [
+  ["privacy policy title missing", body => /<title[^>]*>Privacy Policy\s*\|\s*Ease Consultancy/i.test(body)],
+  ["private document-storage disclosure missing", body =>
+    /dedicated document-intake form/i.test(body) &&
+    /private Google Drive account controlled by Ease Consultancy/i.test(body)],
+  ["retention policy must not promise an unapproved fixed deletion window", body =>
+    /No fixed deletion period is promised/i.test(body)],
+  ["upload validation limitation must be disclosed accurately", body =>
+    /not antivirus or malware scanning/i.test(body)],
+  ["AI data-processing disclosure missing", body =>
+    /Google Gemini/i.test(body) && /does not intentionally store AI chat transcripts/i.test(body)]
+]);
  
 try {
   const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261214-a11y-v17", "shared theme stylesheet");
@@ -328,6 +341,33 @@ try {
       tokenlessChatResponse.status + ".");
   } else {
     console.log("PASS AI Worker rejects tokenless public chat requests with HTTP 403 before AI generation");
+  }
+
+  const publicDriveConnect = await fetch(WORKER + "/api/drive/connect", {
+    method: "GET",
+    headers: { origin: BASE },
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000)
+  });
+  if (publicDriveConnect.status !== 404) {
+    failures.push("AI Worker public Drive-connect route expected HTTP 404 without the private setup token, received " +
+      publicDriveConnect.status + ".");
+  } else {
+    console.log("PASS AI Worker keeps the Drive-connect setup route private with HTTP 404");
+  }
+
+  const tokenlessUploadForm = new FormData();
+  const tokenlessUpload = await fetch(WORKER + "/api/documents/upload", {
+    method: "POST",
+    headers: { origin: BASE },
+    body: tokenlessUploadForm,
+    signal: AbortSignal.timeout(10000)
+  });
+  if (tokenlessUpload.status !== 403) {
+    failures.push("AI Worker upload Turnstile guard expected HTTP 403 for a tokenless request, received " +
+      tokenlessUpload.status + ".");
+  } else {
+    console.log("PASS AI Worker rejects tokenless document uploads with HTTP 403 before storage");
   }
 
 } catch (error) {
