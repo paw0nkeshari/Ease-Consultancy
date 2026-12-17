@@ -20,3 +20,19 @@ This directory contains the source code for the website's server-side AI and doc
 - Confirm data-retention requirements and approved deletion procedures before enabling automated deletion.
 
 This public source directory intentionally omits account identifiers, private endpoints, OAuth configuration, storage namespace names and internal runbooks.
+
+## Production release and verification
+
+Merging a change to this directory does **not** deploy the Worker automatically. Treat source review, version upload and production activation as separate release stages.
+
+For each production release:
+
+1. Start from an approved commit on the repository's `main` branch and upload the complete ES-module set (including `index.js` and `drive-storage.js`) as a new immutable Worker version.
+2. Use strict binding inheritance from the latest Worker version. Verify that every existing binding is inherited by name and type; never copy secret values into source files, PRs, logs or upload metadata.
+3. Inspect the uploaded version's metadata and binding list before deployment. Activate the new version using a 100% deployment only after the upload and binding checks succeed.
+4. Compare the deployed module source with the reviewed GitHub commit. Verify Worker health and the production smoke checks for Origin, method, content type, request size, Turnstile, private Drive setup and upload rejection.
+5. Re-run the responsive/browser and accessibility checks after the website release. Keep a rollback path through the previous immutable Worker version.
+
+A green GitHub PR is not evidence that the production Worker has been updated. If the Worker source and `main` differ, report the deployment gap and do not mark the affected finding resolved.
+
+The 17 December 2026 security release deployed the Worker sources from GitHub commit `ea5adb6e36f90d0601ec4e4d4862732b83db9866`. All ten existing runtime bindings were inherited, and the deployed `drive-storage.js` was verified against the reviewed source. This is a deployment record, not a promise that future repository changes deploy automatically.
