@@ -141,6 +141,19 @@ await checkPage("/services.html", [
   ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
+
+await checkPage("/privacy-policy.html", [
+  ["privacy policy title missing", body => /<title[^>]*>Privacy Policy\s*\|\s*Ease Consultancy/i.test(body)],
+  ["private document-storage disclosure missing", body =>
+    /dedicated document-intake form/i.test(body) &&
+    /private Google Drive account controlled by Ease Consultancy/i.test(body)],
+  ["retention policy must not promise an unapproved fixed deletion window", body =>
+    /No fixed deletion period is promised/i.test(body)],
+  ["upload validation limitation must be disclosed accurately", body =>
+    /not antivirus or malware scanning/i.test(body)],
+  ["AI data-processing disclosure missing", body =>
+    /Google Gemini/i.test(body) && /does not intentionally store AI chat transcripts/i.test(body)]
+]);
  
 try {
   const { body: themeCss } = await fetchText(BASE + "/ease-theme-system.css?build=20261214-a11y-v17", "shared theme stylesheet");
