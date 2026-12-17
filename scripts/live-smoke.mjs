@@ -49,17 +49,38 @@ if (runFormspreeDeliveryTest) {
 
 
 async function fetchText(url, label) {
-  const response = await fetch(url, {
-    redirect: "follow",
-    headers: {
-      "cache-control": "no-cache, no-store, max-age=0",
-      pragma: "no-cache",
-      "user-agent": "Ease-Consultancy-Live-Smoke/1.0"
-    },
-    signal: AbortSignal.timeout(20000)
-  });
-  if (!response.ok) throw new Error(label + " returned HTTP " + response.status);
-  return { response, body: await response.text() };
+  const maxAttempts = 3;
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(url, {
+        redirect: "follow",
+        headers: {
+          "cache-control": "no-cache, no-store, max-age=0",
+          pragma: "no-cache",
+          "user-agent": "Ease-Consultancy-Live-Smoke/1.0"
+        },
+        signal: AbortSignal.timeout(20000)
+      });
+    } catch (error) {
+      lastError = error;
+      if (attempt === maxAttempts) {
+        throw new Error(label + " request failed after " + maxAttempts + " attempts: " + (error?.message || String(error)));
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+      continue;
+    }
+
+    if (response.ok) return { response, body: await response.text() };
+    lastError = new Error(label + " returned HTTP " + response.status);
+    if (![429, 500, 502, 503, 504].includes(response.status) || attempt === maxAttempts) {
+      throw lastError;
+    }
+    await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+  }
+
+  throw lastError || new Error(label + " request failed.");
 }
 
 async function checkAsset(path, expectedType) {
