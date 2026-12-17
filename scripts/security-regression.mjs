@@ -31,7 +31,7 @@ test("document intake enforces a stream cap before multipart parsing", () => {
   assert.match(driveSource, /MAX_TOTAL_BYTES = 20 \* 1024 \* 1024/);
 });
 
-function buildTestZip(entries) {
+function buildTestZip(entries, options = {}) {
   const encoder = new TextEncoder();
   const localParts = [];
   const centralParts = [];
@@ -51,6 +51,8 @@ function buildTestZip(entries) {
     centralView.setUint32(0, 0x02014b50, true);
     centralView.setUint16(4, 20, true);
     centralView.setUint16(6, 20, true);
+    centralView.setUint32(20, options.compressedSize || 0, true);
+    centralView.setUint32(24, options.uncompressedSize || 0, true);
     centralView.setUint16(28, name.length, true);
     centralView.setUint32(42, localOffset, true);
     central.set(name, 46);
@@ -86,6 +88,21 @@ test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP s
   await assert.rejects(() => validateDocumentFile(macroDocx), /macro-free Word document/);
   const incompleteXlsx = namedBlob(buildTestZip(["[Content_Types].xml", "_rels/.rels"]), "incomplete.xlsx");
   await assert.rejects(() => validateDocumentFile(incompleteXlsx), /valid, macro-free Excel workbook/);
+
+  const zipBomb = namedBlob(
+    buildTestZip(
+      ["[Content_Types].xml", "_rels/.rels", "word/document.xml"],
+      { compressedSize: 1024, uncompressedSize: 80 * 1024 * 1024 }
+    ),
+    "oversized-expansion.docx"
+  );
+  await assert.rejects(() => validateDocumentFile(zipBomb), /safe expanded-size limits/);
+
+  const unsafePath = namedBlob(
+    buildTestZip(["[Content_Types].xml", "_rels/.rels", "word/document.xml", "../outside.txt"]),
+    "unsafe-path.docx"
+  );
+  await assert.rejects(() => validateDocumentFile(unsafePath), /unsafe or duplicate path/);
 });
 
 test("official update links stay accessible on the dedicated updates page", () => {
