@@ -343,6 +343,33 @@ try {
     console.log("PASS AI Worker rejects tokenless public chat requests with HTTP 403 before AI generation");
   }
 
+  const publicDriveConnect = await fetch(WORKER + "/api/drive/connect", {
+    method: "GET",
+    headers: { origin: BASE },
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000)
+  });
+  if (publicDriveConnect.status !== 404) {
+    failures.push("AI Worker public Drive-connect route expected HTTP 404 without the private setup token, received " +
+      publicDriveConnect.status + ".");
+  } else {
+    console.log("PASS AI Worker keeps the Drive-connect setup route private with HTTP 404");
+  }
+
+  const tokenlessUploadForm = new FormData();
+  const tokenlessUpload = await fetch(WORKER + "/api/documents/upload", {
+    method: "POST",
+    headers: { origin: BASE },
+    body: tokenlessUploadForm,
+    signal: AbortSignal.timeout(10000)
+  });
+  if (tokenlessUpload.status !== 403) {
+    failures.push("AI Worker upload Turnstile guard expected HTTP 403 for a tokenless request, received " +
+      tokenlessUpload.status + ".");
+  } else {
+    console.log("PASS AI Worker rejects tokenless document uploads with HTTP 403 before storage");
+  }
+
 } catch (error) {
   if (error && (error.name === "TimeoutError" || error.name === "AbortError" || /abort|timeout/i.test(error.message || ""))) {
     degradedChecks.push("AI chat upstream did not respond within 15 seconds; website fallback is configured at 8 seconds.");
