@@ -133,8 +133,9 @@ await checkPage("/updates.html", [
 
 await checkPage("/Owner%20Profile%20Page.html", [
   ["unpublished owner URL does not redirect to About Us", body =>
-    /<meta[^>]+http-equiv=["']refresh["'][^>]+content=["']0;\\s*url=about\\.html["']/i.test(body) &&
-    /name=["']robots["'][^>]+content=["']noindex,\\s*nofollow["']/i.test(body)]
+    body.includes('http-equiv="refresh"') &&
+    body.includes('content="0; url=about.html"') &&
+    body.includes('name="robots" content="noindex, nofollow"')]
 ]);
 
 await checkPage("/services.html", [

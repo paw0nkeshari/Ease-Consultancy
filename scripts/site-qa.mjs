@@ -179,8 +179,9 @@ function main() {
   const ownerRedirect = htmlMap.get("Owner Profile Page.html");
   if (
     !ownerRedirect ||
-    !/<meta\\b[^>]*http-equiv=["']refresh["'][^>]*content=["']0;\\s*url=about\\.html["']/i.test(ownerRedirect) ||
-    !/name=["']robots["'][^>]*content=["']noindex,\\s*nofollow["']/i.test(ownerRedirect)
+    !ownerRedirect.includes('http-equiv="refresh"') ||
+    !ownerRedirect.includes('content="0; url=about.html"') ||
+    !ownerRedirect.includes('name="robots" content="noindex, nofollow"')
   ) {
     FAILURES.push("Unpublished owner URL must redirect to about.html and remain noindex, nofollow.");
   }
