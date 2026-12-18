@@ -839,7 +839,7 @@ async function handleDriveConnect(request, env) {
     scope: DRIVE_SCOPE,
     access_type: "offline",
     prompt: "consent",
-    include_granted_scopes: "true",
+    include_granted_scopes: "false",
     login_hint: expectedDriveOwner(env),
     state
   });
