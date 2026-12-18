@@ -11,13 +11,13 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-prac
 const PRIORITY = new Set([
   "/", "/services.html", "/contact.html", "/career.html",
   "/consultation-availability.html", "/finance.html",
-  "/Owner%20Profile%20Page.html", "/privacy-policy.html",
+  "/privacy-policy.html",
   "/terms-and-conditions.html", "/15cb-certificate.html",
   "/gst-registration-return-filing.html", "/loan-assistance.html"
 ]);
 const MOBILE_PRIORITY = new Set([
   "/", "/contact.html", "/career.html", "/consultation-availability.html",
-  "/finance.html", "/Owner%20Profile%20Page.html", "/services.html"
+  "/finance.html", "/services.html"
 ]);
 const failures = [];
 const report = {
