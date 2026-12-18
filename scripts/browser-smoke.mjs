@@ -8,7 +8,6 @@ const ROUTES = [
   "/contact.html",
   "/career.html",
   "/consultation-availability.html",
-  "/Owner%20Profile%20Page.html",
   "/Accounting.html",
   "/GST%20Services.html",
   "/Income%20Tax%20Services.html",

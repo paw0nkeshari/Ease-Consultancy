@@ -79,7 +79,7 @@ function main() {
   const allFiles = walk(ROOT);
   const allSet = new Set(allFiles);
   const htmlPages = allFiles.filter(file => /\.html?$/i.test(file)).sort();
-  const indexablePages = htmlPages.filter(file => !["404.html", "thank-you.html"].includes(file));
+  const indexablePages = htmlPages.filter(file => !["404.html", "thank-you.html", "Owner Profile Page.html"].includes(file));
   const indexedFiles = new Set(indexablePages);
   const idMap = new Map();
   const htmlMap = new Map();
@@ -169,11 +169,21 @@ function main() {
     }
   }
 
-  for (const file of ["404.html", "thank-you.html"]) {
+  for (const file of ["404.html", "thank-you.html", "Owner Profile Page.html"]) {
     if (!htmlMap.has(file)) continue;
     if (!/noindex,\s*nofollow/i.test(attr(meta(htmlMap.get(file), "name", "robots"), "content"))) {
       FAILURES.push(file + " should be noindex, nofollow.");
     }
+  }
+
+  const ownerRedirect = htmlMap.get("Owner Profile Page.html");
+  if (
+    !ownerRedirect ||
+    !ownerRedirect.includes('http-equiv="refresh"') ||
+    !ownerRedirect.includes('content="0; url=about.html"') ||
+    !ownerRedirect.includes('name="robots" content="noindex, nofollow"')
+  ) {
+    FAILURES.push("Unpublished owner URL must redirect to about.html and remain noindex, nofollow.");
   }
 
   const sitemap = read("sitemap.xml");

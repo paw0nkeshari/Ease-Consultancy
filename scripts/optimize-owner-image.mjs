@@ -3,7 +3,7 @@ import fs from "node:fs";
 import sharp from "sharp";
 
 const input = "owner.jpeg";
-const htmlPath = "Owner Profile Page.html";
+const htmlPath = "archive/Owner Profile Page.html.txt";
 if (!fs.existsSync(input) || !fs.existsSync(htmlPath)) {
   throw new Error("Required owner portrait source or profile page is missing.");
 }

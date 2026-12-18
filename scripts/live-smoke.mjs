@@ -132,9 +132,10 @@ await checkPage("/updates.html", [
 ]);
 
 await checkPage("/Owner%20Profile%20Page.html", [
-  ["confirmed public contact email missing or inconsistent", body =>
-    body.includes("contect.easeconsultancy@gmail.com") &&
-    !body.includes("pawan@calmconsultancy.in")]
+  ["unpublished owner URL does not redirect to About Us", body =>
+    body.includes('http-equiv="refresh"') &&
+    body.includes('content="0; url=about.html"') &&
+    body.includes('name="robots" content="noindex, nofollow"')]
 ]);
 
 await checkPage("/services.html", [

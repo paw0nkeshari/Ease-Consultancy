@@ -19,3 +19,4 @@ exclude:
   - ease-ai-knowledge.json
   - ease-ai-question-library.csv
   - scripts
+  - archive
