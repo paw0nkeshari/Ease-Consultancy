@@ -16,8 +16,10 @@ This directory contains the source code for the website's server-side AI and doc
 - Treat browser input, retrieved knowledge and generated responses as untrusted data.
 - Run the repository's syntax, regression, secret-scanning and static-analysis workflows before merging changes.
 - A source-code change is not a production deployment. Verify the deployed service and a harmless end-to-end test separately.
-- File-structure checks are not antivirus scanning. Do not describe uploads as malware-scanned unless an approved scanner is actually operating.
+- File-structure checks are not antivirus scanning. New file submissions are kept in a private quarantine folder pending manual malware screening; do not process them before a clean scan.
+- The scheduled retention handler is report-only. It records age-band counts and never deletes or moves customer data.
 - Confirm data-retention requirements and approved deletion procedures before enabling automated deletion.
+- See `docs/SECURE-DOCUMENT-HANDLING.md` for the interim malware-screening process and Cron Trigger setup.
 
 This public source directory intentionally omits account identifiers, private endpoints, OAuth configuration, storage namespace names and internal runbooks.
 
