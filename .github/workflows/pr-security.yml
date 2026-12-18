@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   static-and-security:
-    name: Static and security regression tests
+    name: Pull Request Security QA
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
