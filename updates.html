@@ -680,7 +680,7 @@ body.dark .updates-meta i,body.midnight .updates-meta i,body.theme-midnight .upd
 body.dark .updates-toolbar .update-filter:not(.active),body.midnight .updates-toolbar .update-filter:not(.active),body.theme-midnight .updates-toolbar .update-filter:not(.active){border-color:#65766A;background:#202A26;color:#F3F4F6}
 body.dark .updates-toolbar .update-filter.active,body.midnight .updates-toolbar .update-filter.active,body.theme-midnight .updates-toolbar .update-filter.active{border-color:#477658;background:#294737;color:#fff}
 .updates-status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.updates-window{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:14px;width:100%}
+.updates-window{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:14px;width:100%}
 .updates-window .update-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;min-height:165px;margin:0;padding:13px;background:#FFFCF5;border:1px solid #D8D1C3;border-radius:15px;box-shadow:0 7px 20px rgba(30,38,32,.045);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .updates-window .update-row:hover{transform:translateY(-3px);border-color:#A5B2A4;box-shadow:0 13px 27px rgba(30,38,32,.085)}
 .updates-window .update-badge{display:inline-flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;padding:5px 8px;border-radius:999px;background:#E9EFE9;color:#294737;font-size:8px;font-weight:800;line-height:1.25;letter-spacing:.42px;text-align:center;text-transform:uppercase}
@@ -701,8 +701,8 @@ body.dark .updates-window .update-read,body.midnight .updates-window .update-rea
 .updates-window .update-row[hidden]{display:none!important}
 .updates-section .note{margin-top:22px}
 .updates-footer-note{margin-top:13px!important}
-@media(max-width:1450px){.updates-window{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:1080px){.updates-window{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
 @media(max-width:760px){.updates-section{padding:22px 18px 32px}.updates-head-row{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:18px}.updates-meta{white-space:normal}.updates-window{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.updates-window .update-row{min-height:155px;padding:13px}}
 @media(max-width:480px){.updates-section{padding:20px 14px 28px}.updates-heading h1{font-size:31px}.updates-toolbar{gap:7px}.updates-toolbar .update-filter{padding:7px 11px;font-size:10px}.updates-window{grid-template-columns:minmax(0,1fr)}.updates-window .update-row{min-height:142px;padding:15px}}
 @media(prefers-reduced-motion:reduce){.updates-window .update-row,.updates-toolbar .update-filter{transition:none}.updates-window .update-row:hover{transform:none}}
@@ -738,7 +738,7 @@ body.dark .updates-window .update-read,body.midnight .updates-window .update-rea
 <h1 id="business-compliance-updates">Business &amp; Compliance Updates</h1>
 <p>Selected developments from official government and regulatory sources. Open the original notice and check its scope, effective date and later amendments before acting.</p>
 </div>
-<div class="updates-meta"><i class="fa-regular fa-clock"></i><span>Last checked: 14 Dec 2026</span></div>
+<div class="updates-meta"><i class="fa-regular fa-clock"></i><span>Last checked: 18 Dec 2026</span></div>
 </div>
 <div aria-label="Filter updates" class="updates-toolbar" role="group">
 <button aria-pressed="true" class="update-filter active" data-filter="all" type="button">All</button>
@@ -750,19 +750,31 @@ body.dark .updates-window .update-read,body.midnight .updates-window .update-rea
 </div>
 <p aria-live="polite" class="updates-status" id="updates-status">Showing 13 updates.</p>
 <div class="updates-window" id="updatesWindow">
+<article class="update-row" data-category="SEBI"><span class="update-badge">SEBI</span><div class="update-row-main"><h3 id="sebi-issues-egr-and-bullion-vaulting-framework"><a href="https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1797421603889.pdf" rel="noopener noreferrer" target="_blank">SEBI issues framework and vaulting SOP for Electronic Gold Receipts</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>16 Dec 2026 · Circular HO/47/16/13(18)2026-MRD-POD1/I/27778/2026</div></div><a aria-label="View official update — SEBI circular — Electronic Gold Receipts and bullion vaulting framework" class="update-read" href="https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1797421603889.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
+<article class="update-row" data-category="SEBI"><span class="update-badge">SEBI</span><div class="update-row-main"><h3 id="sebi-revises-periodic-reporting-format-for-credit-rating-agencies"><a href="https://www.sebi.gov.in/legal/circulars/dec-2026/review-of-periodic-reporting-format-for-credit-rating-agencies_106293.html" rel="noopener noreferrer" target="_blank">SEBI revises periodic reporting format for Credit Rating Agencies</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>15 Dec 2026 · Circular HO/17/44/17(3)2026-DDHS-SEC1/I/27915/2026</div></div><a aria-label="View official update — SEBI circular — revised periodic reporting format for Credit Rating Agencies" class="update-read" href="https://www.sebi.gov.in/legal/circulars/dec-2026/review-of-periodic-reporting-format-for-credit-rating-agencies_106293.html" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
+<article class="update-row" data-category="SEBI"><span class="update-badge">SEBI</span><div class="update-row-main"><h3 id="sebi-rationalises-executive-remuneration-disclosures-by-amcs"><a href="https://www.sebi.gov.in/legal/circulars/dec-2026/rationalisation-and-harmonisation-of-disclosures-relating-to-executive-remuneration-by-amcs_106292.html" rel="noopener noreferrer" target="_blank">SEBI rationalises executive-remuneration disclosures by Asset Management Companies</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>15 Dec 2026 · Circular HO/24/13/15(6)2026-IMD-POD-1 I/27906/2026</div></div><a aria-label="View official update — SEBI circular — executive remuneration disclosures by AMCs" class="update-read" href="https://www.sebi.gov.in/legal/circulars/dec-2026/rationalisation-and-harmonisation-of-disclosures-relating-to-executive-remuneration-by-amcs_106292.html" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
+<article class="update-row" data-category="RBI"><span class="update-badge">RBI</span><div class="update-row-main"><h3 id="rbi-amends-branch-authorisation-directions-for-commercial-and-rural-cooperative-banks"><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13787&amp;Mode=0" rel="noopener noreferrer" target="_blank">RBI amends Branch Authorisation Directions for commercial and rural co-operative banks</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>15 Dec 2026 · RBI/2026-27/332 and RBI/2026-27/338 · Effective 01 Apr 2027</div><p class="update-row-meta"><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13793&amp;Mode=0" rel="noopener noreferrer" target="_blank">Also read: Rural Co-operative Banks amendment (RBI/2026-27/338)</a></p></div><a aria-label="View official update — RBI circular — Commercial Banks Branch Authorisation Amendment Directions 2026" class="update-read" href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13787&amp;Mode=0" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
+<article class="update-row" data-category="Income Tax"><span class="update-badge">Income Tax</span><div class="update-row-main"><h3 id="cbdt-rescinds-notification-so-96-e-2009"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-165-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT rescinds 2009 notification S.O. 96(E), preserving prior actions</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>15 Dec 2026 · Income Tax Department listing · Notification 165/2026</div></div><a aria-label="View official update — CBDT Notification 165 of 2026" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-165-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
+<article class="update-row" data-category="Income Tax"><span class="update-badge">Income Tax</span><div class="update-row-main"><h3 id="cbdt-notifies-income-tax-twelfth-amendment-rules-2026"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-167-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT notifies annual reporting rules and Forms 173C/173D for specified foreign companies and data centres</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>14 Dec 2026 · Notification 167/2026 · G.S.R. 1064(E)</div></div><a aria-label="View official update — CBDT Notification 167 of 2026 — Income-tax Twelfth Amendment Rules" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-167-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
+
+
 <article class="update-row" data-category="RBI">
 <span class="update-badge">RBI</span>
 <div class="update-row-main">
-<h3 id="rbi-issues-voluntary-responsible-ai-guidance-for-financial-services"><a href="https://www.rbi.org.in/scripts/notificationuser.aspx/upload/notification/upload/NotificationUser.aspx?Id=13782&amp;Mode=0" rel="noopener noreferrer" target="_blank">RBI issues voluntary responsible AI guidance for financial services</a></h3>
+<h3 id="rbi-issues-voluntary-responsible-ai-guidance-for-financial-services"><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13782&amp;Mode=0" rel="noopener noreferrer" target="_blank">RBI issues guidance on AI, non-resident debt instruments and foreign-exchange reserves</a></h3>
 <div class="update-row-meta"><i class="fa-regular fa-calendar"></i>10 Dec 2026 · RBI/2026-27/327 · RAAI Guidance</div>
+<p class="update-row-meta">04 Dec 2026 · RBI/FMRD/2026-27/481 · Non-resident Investment in Debt Instruments Directions · <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13779&amp;Mode=0" rel="noopener noreferrer" target="_blank">Read RBI Directions</a></p>
+<p class="update-row-meta">03 Dec 2026 · RBI/2026-27/320 · A.P. (DIR Series) Circular 30 · Foreign Exchange Risk Reserve (FERR) amendment · <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13773&amp;Mode=0" rel="noopener noreferrer" target="_blank">Read RBI circular</a></p>
 </div>
-<a aria-label="View official update — read official RBI guidance for the financial sector: responsible adoption of artificial intelligence" class="update-read" href="https://www.rbi.org.in/scripts/notificationuser.aspx/upload/notification/upload/NotificationUser.aspx?Id=13782&amp;Mode=0" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+<a aria-label="View official update — read official RBI guidance for the financial sector: responsible adoption of artificial intelligence" class="update-read" href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13782&amp;Mode=0" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </article>
+<article class="update-row" data-category="Income Tax"><span class="update-badge">Income Tax</span><div class="update-row-main"><h3 id="cbdt-corrects-form-180a-interest-disclosure-wording"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-166-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT corrects Form 180A interest-disclosure wording</a></h3><div class="update-row-meta"><i class="fa-regular fa-calendar"></i>09 Dec 2026 · Notification 166/2026 · G.S.R. 1046(E)</div></div><a aria-label="View official update — CBDT Notification 166 of 2026 — corrigendum to Form 180A" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-166-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
 <article class="update-row" data-category="SEBI">
 <span class="update-badge">SEBI</span>
 <div class="update-row-main">
 <h3 id="sebi-extends-merchant-bankers-sbu-deadline-and-defers-revised-hyr-format"><a href="https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Extension%20of%20timelines%20for%20compliance_p.pdf" rel="noopener noreferrer" target="_blank">SEBI extends Merchant Bankers’ SBU deadline and defers revised HYR format</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>09 Dec 2026 · Circular HO/49/14/15(6)2026-CFD-POD1/I/27406/2026</div>
+<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>09 Dec 2026 · Circular HO/49/14/15(6)2026-CFD-POD1/I/27406/2026 · SBU/HYR timelines</div>
+<p class="update-row-meta">03 Dec 2026 · Circular HO/47/17/12(55)2026 · Additional MII business-continuity and disaster-recovery measures · <a href="https://www.sebi.gov.in/legal/circulars/dec-2026/additional-measures-to-strengthen-business-continuity-plan-bcp-and-disaster-recovery-dr-of-market-infrastructure-institutions-miis-_83903.html" rel="noopener noreferrer" target="_blank">Read MII circular</a></p>
 </div>
 <a aria-label="View official update — read official SEBI circular for registered Merchant Bankers: SBU deadline extension and revised HYR format" class="update-read" href="https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Extension%20of%20timelines%20for%20compliance_p.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </article>
@@ -770,89 +782,42 @@ body.dark .updates-window .update-read,body.midnight .updates-window .update-rea
 <span class="update-badge">Income Tax</span>
 <div class="update-row-main">
 <h3 id="cbdt-designates-authority-for-nssf-account-information-sharing"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-163-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT designates authority for NSSF account information sharing</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>07 Dec 2026 · Notification 163/2026</div>
+<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>07 Dec 2026 · Notification 163/2026 · NSSF account information-sharing authority</div>
+<p class="update-row-meta">04 Dec 2026 · Notification 156/2026 · Form 173B for specified non-resident exemption claims · <a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-156-2026.pdf" rel="noopener noreferrer" target="_blank">Read Notification 156/2026</a></p>
 </div>
 <a aria-label="View official update — read official source: CBDT designates authority for NSSF account information sharing" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-163-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </article>
-<article class="update-row" data-category="Income Tax">
-<span class="update-badge">Income Tax</span>
-<div class="update-row-main">
-<h3 id="cbdt-extends-rule-75-transition-for-specified-treaty-relief-cases"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-162-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT extends Rule 75 transition for specified treaty-relief cases</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>07 Dec 2026 · Notification 162/2026</div>
-</div>
-<a aria-label="View official update — read official source: CBDT extends Rule 75 transition for specified treaty-relief cases" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-162-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
+
 <article class="update-row" data-category="Income Tax">
 <span class="update-badge">Income Tax</span>
 <div class="update-row-main">
 <h3 id="cbdt-revises-rule-75-and-forms-41-and-41a-for-non-residents"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-161-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT revises Rule 75 and Forms 41 and 41A for non-residents</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>07 Dec 2026 · Notification 161/2026</div>
+<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>07 Dec 2026 · Notification 161/2026 · revised Rule 75 and Forms 41/41A</div>
+<p class="update-row-meta">07 Dec 2026 · Notification 162/2026 · Rule 75 transitional relief for specified treaty cases · <a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-162-2026.pdf" rel="noopener noreferrer" target="_blank">Read Notification 162/2026</a></p>
 </div>
 <a aria-label="View official update — read official source: CBDT revises Rule 75 and Forms 41 and 41A for non-residents" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-161-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </article>
-<article class="update-row" data-category="Income Tax">
-<span class="update-badge">Income Tax</span>
-<div class="update-row-main">
-<h3 id="cbdt-notifies-form-173b-for-specified-non-resident-exemption-claims"><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-156-2026.pdf" rel="noopener noreferrer" target="_blank">CBDT notifies Form 173B for specified non-resident exemption claims</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>04 Dec 2026 · Notification 156/2026</div>
-</div>
-<a aria-label="View official update — read official source: CBDT notifies Form 173B for specified non-resident exemption claims" class="update-read" href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-156-2026.pdf" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
-<article class="update-row" data-category="RBI">
-<span class="update-badge">RBI</span>
-<div class="update-row-main">
-<h3 id="rbi-issues-2026-directions-on-non-resident-investment-in-debt-instruments"><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13779&Mode=0" rel="noopener noreferrer" target="_blank">RBI issues 2026 Directions on non-resident investment in debt instruments</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>04 Dec 2026 · RBI/FMRD/2026-27/481</div>
-</div>
-<a aria-label="View official update — read official source: RBI issues 2026 Directions on non-resident investment in debt instruments" class="update-read" href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13779&Mode=0" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
-<article class="update-row" data-category="RBI">
-<span class="update-badge">RBI</span>
-<div class="update-row-main">
-<h3 id="rbi-amends-the-foreign-exchange-risk-reserve-framework"><a href="https://www.rbi.org.in/scripts/notificationuser.aspx/upload/notification/upload/NotificationUser.aspx?Id=13773&amp;Mode=0" rel="noopener noreferrer" target="_blank">RBI amends the Foreign Exchange Risk Reserve framework</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>03 Dec 2026 · A.P. (DIR Series) Circular 30</div>
-</div>
-<a aria-label="View official update — read official source: RBI amends the Foreign Exchange Risk Reserve framework" class="update-read" href="https://www.rbi.org.in/scripts/notificationuser.aspx/upload/notification/upload/NotificationUser.aspx?Id=13773&amp;Mode=0" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
-<article class="update-row" data-category="SEBI">
-<span class="update-badge">SEBI</span>
-<div class="update-row-main">
-<h3 id="sebi-strengthens-business-continuity-and-disaster-recovery-for-miis"><a href="https://www.sebi.gov.in/legal/circulars/dec-2026/additional-measures-to-strengthen-business-continuity-plan-bcp-and-disaster-recovery-dr-of-market-infrastructure-institutions-miis-_83903.html" rel="noopener noreferrer" target="_blank">SEBI strengthens business continuity and disaster recovery for MIIs</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>03 Dec 2026 · Circular HO/47/17/12(55)2026</div>
-</div>
-<a aria-label="View official update — read official source: SEBI strengthens business continuity and disaster recovery for MIIs" class="update-read" href="https://www.sebi.gov.in/legal/circulars/dec-2026/additional-measures-to-strengthen-business-continuity-plan-bcp-and-disaster-recovery-dr-of-market-infrastructure-institutions-miis-_83903.html" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
+
+
+
+
 <article class="update-row" data-category="GST / CBIC">
 <span class="update-badge">GST / CBIC</span>
 <div class="update-row-main">
 <h3 id="gstn-changes-the-ppob-amendment-process-for-eligible-rule-14a-taxpayers"><a href="https://www.gst.gov.in/newsandupdates/read/694" rel="noopener noreferrer" target="_blank">GSTN changes the PPoB amendment process for eligible Rule 14A taxpayers</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>01 Dec 2026 · GSTN Advisory 694</div>
+<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>01 Dec 2026 · GSTN Advisory 694 · Eligible Rule 14A PPoB amendments</div>
+<p class="update-row-meta">01 Dec 2026 · GSTN Advisory 693 · Electronic processing of eligible cancellation applications · <a href="https://www.gst.gov.in/newsandupdates/read/693" rel="noopener noreferrer" target="_blank">Read Advisory 693</a></p>
 </div>
 <a aria-label="View official update — read official source: GSTN changes the PPoB amendment process for eligible Rule 14A taxpayers" class="update-read" href="https://www.gst.gov.in/newsandupdates/read/694" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </article>
+
 <article class="update-row" data-category="GST / CBIC">
 <span class="update-badge">GST / CBIC</span>
 <div class="update-row-main">
-<h3 id="gstn-introduces-electronic-processing-for-eligible-cancellation-applications"><a href="https://www.gst.gov.in/newsandupdates/read/693" rel="noopener noreferrer" target="_blank">GSTN introduces electronic processing for eligible cancellation applications</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>01 Dec 2026 · GSTN Advisory 693</div>
-</div>
-<a aria-label="View official update — read official source: GSTN introduces electronic processing for eligible cancellation applications" class="update-read" href="https://www.gst.gov.in/newsandupdates/read/693" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
-<article class="update-row" data-category="GST / CBIC">
-<span class="update-badge">GST / CBIC</span>
-<div class="update-row-main">
-<h3 id="cgst-second-amendment-rules-2026-notified"><a href="https://taxinformation.cbic.gov.in/" rel="noopener noreferrer" target="_blank">CGST (Second Amendment) Rules, 2026 notified</a></h3>
+<h3 id="cgst-second-amendment-rules-2026-notified"><a href="https://egazette.gov.in/WriteReadData/2026/278173.pdf#page=3" rel="noopener noreferrer" target="_blank">CGST (Second Amendment) Rules, 2026 notified</a></h3>
 <div class="update-row-meta"><i class="fa-regular fa-calendar"></i>25 Nov 2026 · Notification 08/2026-Central Tax</div>
 </div>
-<a aria-label="View official update — read official source: CGST (Second Amendment) Rules, 2026 notified" class="update-read" href="https://taxinformation.cbic.gov.in/" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-</article>
-<article class="update-row" data-category="MCA">
-<span class="update-badge">MCA</span>
-<div class="update-row-main">
-<h3 id="mca-extends-fy-2025-26-aoc-4-and-mgt-7-filing-windows"><a href="https://www.mca.gov.in/bin/dms/getdocument?mds=41zm4eswO3dQoa4liLFfOw%3D%3D&amp;type=open#page=1" rel="noopener noreferrer" target="_blank">MCA extends FY 2025-26 AOC-4 and MGT-7 filing windows</a></h3>
-<div class="update-row-meta"><i class="fa-regular fa-calendar"></i>24 Oct 2026 · General Circular 05/2026</div>
-</div>
-<a aria-label="View official update — read the MCA filing-window extension for FY 2025-26 AOC-4 and MGT-7 forms" class="update-read" href="https://www.mca.gov.in/bin/dms/getdocument?mds=41zm4eswO3dQoa4liLFfOw%3D%3D&amp;type=open#page=1" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+<a aria-label="View official update — read official source: CGST (Second Amendment) Rules, 2026 notified" class="update-read" href="https://egazette.gov.in/WriteReadData/2026/278173.pdf#page=3" rel="noopener noreferrer" target="_blank">View official update <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </article>
 </div>
 <div class="note"><i class="fa-solid fa-circle-info"></i><p><strong>Important:</strong> This page is an information service, not legal, tax or investment advice. Summaries are brief editorial descriptions. The official notification, circular, statute and subsequent amendments prevail. Not every update applies to every taxpayer or business.</p></div>
