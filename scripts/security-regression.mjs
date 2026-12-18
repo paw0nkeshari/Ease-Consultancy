@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { handleDriveDocumentUpload, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
+import { handleDriveDocumentUpload, handleDriveOAuthRoute, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
 import worker from "../ease-ai-worker/index.js";
 
 const workerSource = await readFile(new URL("../ease-ai-worker/index.js", import.meta.url), "utf8");
@@ -29,6 +29,33 @@ test("document intake enforces a stream cap before multipart parsing", () => {
   assert.match(driveSource, /MAX_FILES = 8/);
   assert.match(driveSource, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
   assert.match(driveSource, /MAX_TOTAL_BYTES = 20 \* 1024 \* 1024/);
+});
+
+test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
+  const writes = [];
+  const response = await handleDriveOAuthRoute(
+    new Request("https://worker.test/api/drive/connect", { method: "GET" }),
+    {
+      DRIVE_TOKEN_STORE: {
+        put: async (...args) => { writes.push(args); }
+      },
+      GOOGLE_OAUTH_CLIENT_ID: "test-client-id",
+      DRIVE_OWNER_EMAIL: "storage-owner@example.invalid"
+    }
+  );
+
+  assert.equal(response.status, 302);
+  const authorizationUrl = new URL(response.headers.get("Location"));
+  assert.equal(authorizationUrl.origin, "https://accounts.google.com");
+  assert.equal(authorizationUrl.pathname, "/o/oauth2/v2/auth");
+  assert.equal(
+    authorizationUrl.searchParams.get("scope"),
+    "openid email https://www.googleapis.com/auth/drive.file"
+  );
+  assert.equal(authorizationUrl.searchParams.get("include_granted_scopes"), "false");
+  assert.equal(authorizationUrl.searchParams.get("login_hint"), "storage-owner@example.invalid");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0][2]?.expirationTtl, 600);
 });
 
 function buildTestZip(entries, options = {}) {
