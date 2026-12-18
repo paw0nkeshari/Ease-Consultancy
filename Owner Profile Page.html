@@ -1133,6 +1133,79 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 
 
 <link rel="stylesheet" href="ease-theme-system.css?build=20261214-a11y-v17">
+
+<style id="ease-owner-profile-ux-fix">
+/* Owner profile: use the actual founder portrait at its natural aspect ratio. */
+.hero-inner {
+  grid-template-columns: minmax(0, 1.12fr) minmax(260px, .88fr);
+  gap: clamp(28px, 4vw, 56px);
+}
+.portrait-wrap {
+  max-width: 320px;
+  width: 100%;
+}
+.portrait-card {
+  padding: 10px;
+  border-radius: 24px;
+}
+.portrait-card picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 422 / 592;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--theme-surface-soft, var(--page));
+}
+.portrait-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 422 / 592;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+  background: var(--theme-surface-soft, var(--page));
+}
+.portrait-badge {
+  left: -12px;
+  bottom: 20px;
+  max-width: calc(100% - 8px);
+}
+@media (max-width: 900px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .portrait-wrap {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 720px) {
+  .portrait-wrap {
+    max-width: 280px;
+  }
+  .portrait-card picture {
+    border-radius: 16px;
+  }
+  .portrait-card img {
+    border-radius: inherit;
+  }
+  .portrait-badge {
+    left: 8px;
+    bottom: 16px;
+    max-width: calc(100% - 16px);
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .portrait-wrap {
+    max-width: 260px;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="topbar">
@@ -1176,7 +1249,16 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 </div>
 <div class="portrait-wrap">
 <div class="portrait-card">
-<picture><source type="image/webp" srcset="owner-480.webp 480w, owner-960.webp 960w" sizes="(max-width: 768px) 80vw, 320px"/><img alt="Ease Consultancy services and business dashboard overview graphic" src="owner.jpeg" width="1024" height="1536" decoding="async" fetchpriority="high"/></picture>
+<picture>
+  <img
+    alt="Portrait of Pawan Keshari, Founder and Financial Consultant at Ease Consultancy"
+    src="founder.jpg"
+    width="422"
+    height="592"
+    decoding="async"
+    fetchpriority="high"
+    loading="eager"/>
+</picture>
 </div>
 <div class="portrait-badge">
 <i class="fa-solid fa-shield-halved"></i>
