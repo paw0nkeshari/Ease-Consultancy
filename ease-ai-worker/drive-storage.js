@@ -154,6 +154,163 @@ async function ensureDriveRoot(env, accessToken) {
   return folder.id;
 }
 
+async function ensureNamedDriveChildFolder(env, accessToken, rootId, storageKey, folderName) {
+  let id = await env.DRIVE_TOKEN_STORE.get(storageKey);
+  if (id) return id;
+
+  const query = new URLSearchParams({
+    q: "'" + rootId + "' in parents and name = '" + folderName + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+    pageSize: "10",
+    fields: "files(id,name,mimeType)"
+  });
+  const existing = await driveApi(accessToken, "/files?" + query.toString());
+  let folder = Array.isArray(existing.files)
+    ? existing.files.find(item => item && item.mimeType === "application/vnd.google-apps.folder" && item.name === folderName)
+    : null;
+
+  if (!folder) {
+    folder = await driveApi(accessToken, "/files?fields=id,name,mimeType", {
+      method: "POST",
+      body: { name: folderName, mimeType: "application/vnd.google-apps.folder", parents: [rootId] }
+    });
+  }
+  if (!folder.id) throw new Error("Google Drive could not create the private document-handling folder.");
+  await env.DRIVE_TOKEN_STORE.put(storageKey, folder.id);
+  return folder.id;
+}
+
+async function ensureDriveQuarantineFolder(env, accessToken, rootId) {
+  return ensureNamedDriveChildFolder(
+    env, accessToken, rootId, "drive-quarantine-folder-id", "Pending Malware Scan - Quarantine"
+  );
+}
+
+async function ensureDriveClearedFolder(env, accessToken, rootId) {
+  return ensureNamedDriveChildFolder(
+    env, accessToken, rootId, "drive-cleared-folder-id", "Malware Scan Cleared - Ready for Review"
+  );
+}
+
+const RETENTION_REPORT_KEY = "retention-dry-run:latest";
+const RETENTION_REPORT_TTL_SECONDS = 90 * 24 * 60 * 60;
+const MAX_RETENTION_FOLDERS = 500;
+
+async function listChildFoldersForRetention(accessToken, parentId, limit = MAX_RETENTION_FOLDERS) {
+  const folders = [];
+  let pageToken = "";
+  let truncated = false;
+  let pageCount = 0;
+
+  do {
+    const remaining = limit - folders.length;
+    if (remaining <= 0) {
+      truncated = true;
+      break;
+    }
+    const params = new URLSearchParams({
+      q: "'" + parentId + "' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+      pageSize: String(Math.min(100, remaining)),
+      orderBy: "createdTime",
+      fields: "nextPageToken,files(id,createdTime,mimeType)"
+    });
+    if (pageToken) params.set("pageToken", pageToken);
+    const page = await driveApi(accessToken, "/files?" + params.toString());
+    if (Array.isArray(page.files)) folders.push(...page.files.filter(item =>
+      item && item.id && item.mimeType === "application/vnd.google-apps.folder"
+    ));
+    pageToken = String(page.nextPageToken || "");
+    pageCount += 1;
+    if (pageToken && pageCount >= 5) truncated = true;
+  } while (pageToken && pageCount < 5 && folders.length < limit);
+
+  return { folders, truncated };
+}
+
+/**
+ * Reports age bands for app-created customer submission folders.
+ * This function is deliberately read-only: it never deletes or moves Drive data.
+ */
+export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
+  if (!env.DRIVE_TOKEN_STORE) throw new Error("Drive storage is not configured for the retention report.");
+
+  const accessToken = await driveAccessToken(env);
+  const rootId = await ensureDriveRoot(env, accessToken);
+  const quarantineId = await env.DRIVE_TOKEN_STORE.get("drive-quarantine-folder-id");
+  const clearedId = await env.DRIVE_TOKEN_STORE.get("drive-cleared-folder-id");
+  const rootListing = await listChildFoldersForRetention(accessToken, rootId, MAX_RETENTION_FOLDERS);
+  const submissionFolders = rootListing.folders.filter(folder =>
+    folder.id !== quarantineId && folder.id !== clearedId
+  );
+  let truncated = rootListing.truncated;
+
+  for (const containerId of [quarantineId, clearedId]) {
+    if (!containerId) continue;
+    const remaining = MAX_RETENTION_FOLDERS - submissionFolders.length;
+    if (remaining <= 0) {
+      truncated = true;
+      break;
+    }
+    const nested = await listChildFoldersForRetention(accessToken, containerId, remaining);
+    submissionFolders.push(...nested.folders);
+    truncated = truncated || nested.truncated;
+  }
+
+  const scheduledMillis = Number(scheduledAt);
+  const generatedAt = new Date(Number.isFinite(scheduledMillis) ? scheduledMillis : Date.now());
+  const ageBuckets = { "0-30-days": 0, "31-90-days": 0, "91-180-days": 0, "181-365-days": 0, "366-plus-days": 0 };
+  let unknownCreatedTime = 0;
+  let olderThan90Days = 0;
+  let olderThan180Days = 0;
+  let olderThan365Days = 0;
+
+  for (const folder of submissionFolders) {
+    const created = Date.parse(folder.createdTime || "");
+    if (!Number.isFinite(created)) {
+      unknownCreatedTime += 1;
+      continue;
+    }
+    const ageDays = Math.max(0, Math.floor((generatedAt.getTime() - created) / 86_400_000));
+    if (ageDays <= 30) ageBuckets["0-30-days"] += 1;
+    else if (ageDays <= 90) ageBuckets["31-90-days"] += 1;
+    else if (ageDays <= 180) ageBuckets["91-180-days"] += 1;
+    else if (ageDays <= 365) ageBuckets["181-365-days"] += 1;
+    else ageBuckets["366-plus-days"] += 1;
+    if (ageDays > 90) olderThan90Days += 1;
+    if (ageDays > 180) olderThan180Days += 1;
+    if (ageDays > 365) olderThan365Days += 1;
+  }
+
+  const report = {
+    schemaVersion: 1,
+    generatedAt: generatedAt.toISOString(),
+    mode: "dry-run-only",
+    retentionPolicy: "not-approved",
+    scannedSubmissionFolders: submissionFolders.length,
+    unknownCreatedTime,
+    truncated,
+    ageBuckets,
+    olderThan90Days,
+    olderThan180Days,
+    olderThan365Days,
+    deletionsPerformed: 0,
+    note: "Age bands are for review only. They are not deletion deadlines. No customer data was changed."
+  };
+
+  await env.DRIVE_TOKEN_STORE.put(
+    RETENTION_REPORT_KEY,
+    JSON.stringify(report),
+    { expirationTtl: RETENTION_REPORT_TTL_SECONDS }
+  );
+  console.log(JSON.stringify({
+    event: "retention_dry_run_completed",
+    scannedSubmissionFolders: report.scannedSubmissionFolders,
+    unknownCreatedTime: report.unknownCreatedTime,
+    truncated: report.truncated,
+    deletionsPerformed: 0
+  }));
+  return report;
+}
+
 
 async function sheetsApi(accessToken, path, options = {}) {
   const response = await fetch("https://sheets.googleapis.com/v4" + path, {
@@ -933,6 +1090,10 @@ export async function handleDriveDocumentUpload(request, env, cors) {
 
     const accessToken = await driveAccessToken(env);
     const rootId = await ensureDriveRoot(env, accessToken);
+    const uploadParentId = files.length
+      ? await ensureDriveQuarantineFolder(env, accessToken, rootId)
+      : rootId;
+    if (files.length) await ensureDriveClearedFolder(env, accessToken, rootId);
     const trackingSheetId = await ensureCustomerTrackingSheet(env, accessToken, rootId);
     const sourcePage = safeDriveText(form.get("source_page"), 120);
     const now = new Date();
@@ -942,7 +1103,7 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     const serviceSlug = service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "general-enquiry";
     const folder = await driveApi(accessToken, "/files?fields=id,name,mimeType", {
       method: "POST",
-      body: { name: reference + " - " + serviceSlug, mimeType: "application/vnd.google-apps.folder", parents: [rootId] }
+      body: { name: reference + " - " + serviceSlug, mimeType: "application/vnd.google-apps.folder", parents: [uploadParentId] }
     });
     if (!folder.id) throw new Error("Google Drive could not create a submission folder.");
 
@@ -967,7 +1128,10 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         customer: { name, email, phone },
         message,
         files: uploadedFiles,
-        storage: "Private Google Drive folder owned by " + expectedDriveOwner(env)
+        storage: (files.length
+          ? "Private Google Drive quarantine folder pending manual malware scan; owned by "
+          : "Private Google Drive folder owned by ") + expectedDriveOwner(env),
+        securityStatus: files.length ? "pending_malware_scan" : "no_files_submitted"
       };
       const manifestBlob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
       const manifestResult = await uploadDriveBlob(accessToken, folder.id, "submission-details.json", manifestBlob, "application/json");
@@ -1002,7 +1166,9 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         ...documentLinks,
         folderLink,
         (totalBytes / (1024 * 1024)).toFixed(2),
-        "Received — pending initial review"
+        files.length
+          ? "Pending malware scan — quarantined; do not process"
+          : "Received — no files attached"
       ];
       await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);
 
@@ -1010,7 +1176,10 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         ok: true,
         reference,
         uploadedFiles: uploadedFiles.length,
-        message: "Your document submission has been saved securely. Keep this reference: " + reference + ". Our team will review your enquiry and contact you."
+        securityStatus: files.length ? "pending_malware_scan" : "no_files_submitted",
+        message: files.length
+          ? "Your documents have been received in private storage and are pending security screening. Keep this reference: " + reference + ". Our team will contact you after review."
+          : "Your enquiry has been received. Keep this reference: " + reference + ". Our team will contact you."
       }, 200, cors);
     } catch (error) {
       for (const id of uploadedIds) await deleteDriveFile(accessToken, id);
