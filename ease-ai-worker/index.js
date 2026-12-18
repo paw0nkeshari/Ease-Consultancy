@@ -1,4 +1,4 @@
-import { handleDriveOAuthRoute, handleDriveDocumentUpload } from "./drive-storage.js";
+import { handleDriveOAuthRoute, handleDriveDocumentUpload, runDriveRetentionDryRun } from "./drive-storage.js";
 const MODEL = "gemini-3.5-flash-lite";
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
@@ -453,5 +453,12 @@ export default {
               : "The AI service is temporarily unavailable. Please try again later.";
       return json({ error: publicMessage }, status, cors);
     }
+  },
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      runDriveRetentionDryRun(env, controller.scheduledTime).catch(error => {
+        console.error("Ease Consultancy retention dry-run failed.", error?.message || "Unknown error");
+      })
+    );
   }
 };
