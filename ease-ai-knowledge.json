@@ -557,7 +557,7 @@
   {
     "title": "About Us | Ease Consultancy",
     "url": "about.html",
-    "description": "About Ease Consultancy — our mission, approach, values, story, journey, team and professional approach to accounting, taxation, compliance, finance and business advisory.",
+    "description": "About Ease Consultancy — its mission, four areas of support, four-step working process, guiding principles, team and approach to accounting, taxation, compliance, finance and business advisory.",
     "headings": [
       "Built around your growth.",
       "We consult. We collaborate. We grow.",
@@ -570,15 +570,19 @@
       "A practical partner for businesses at every stage.",
       "From a focused mission to a wider consulting platform.",
       "Why Choose Us",
-      "Milestones that shaped the business."
+      "Four connected areas of support.",
+      "Business strategy",
+      "Human resources",
+      "Finance and taxation",
+      "Compliance and governance"
     ],
     "summary": [
       "Your trusted partner in business, HR, finance and compliance growth strategies — combining practical expertise with a human touch.",
-      "Ease Consultancy was founded to empower startups and enterprises with tailored support across business strategy, human resources, compliance and financial management.",
-      "Ease Consultancy is built to simplify financial, taxation, accounting, compliance and business requirements for individuals, entrepreneurs, startups, SMEs and organisations.",
-      "Make professional financial and compliance information easier to understand, easier to organise and easier to act on.",
-      "We focus on structured documentation, practical explanations, transparent communication and requirements that are relevant to the client's actual situation.",
-      "Accuracy, confidentiality, professionalism, accountability and continuous learning guide how information and client work are handled."
+      "Ease Consultancy organises its work around four support areas: business strategy, human resources, compliance and financial management.",
+      "The working process has four steps: understand the requirement and business context; identify the applicable area; organise documents and information; explain options, risks and next steps.",
+      "Three guiding principles are clear information, documented work and practical action.",
+      "Services are selected around the client's requirement, available information, applicable rules and agreed scope.",
+      "The approach emphasises structured documentation, practical explanations, transparent communication, accuracy, confidentiality and accountability."
     ],
     "sections": [
       {
@@ -594,10 +598,6 @@
         "text": "A practical partner for businesses at every stage. / From a focused mission to a wider consulting platform. — Founded with the mission to empower startups and enterprises alike, Ease Consultancy provides tailored consulting across core domains like Business Strategy, Human Resource, Compliance, and Financial Management. The journey has expanded from a small core consulting team into a broader service platform supporting businesses with financial planning, taxation and related growth needs."
       },
       {
-        "heading": "Milestones that shaped the business.",
-        "text": "Milestones that shaped the business. — A clean view of the milestones already defined in the original About page. Founded with 3 core consultants. Helped 10+ startups structure their HR & legal framework. Expanded to financial planning and taxation services. 50+ satisfied clients served nationwide."
-      },
-      {
         "heading": "People behind Ease Consultancy. / Pawan Keshari",
         "text": "People behind Ease Consultancy. / Pawan Keshari — The team profiles and roles below are retained from the existing page. “Building Ease Consultancy with a focus on practical business solutions, financial awareness, and making professional guidance easier to understand and access.\" Co-founder & Finance Expert “Helping individuals and businesses understand financial matters, improve financial planning, and make more informed decisions.” “Supporting strategic thinking, business planning, and practical approaches that help organisations make better long-term decisions.” “Focused on people management, HR processes, and compliance practices that help businesses build a structured and responsible workplace.” “We don't just consult, we collaborate — your success is our mission.”"
       },
@@ -608,6 +608,10 @@
       {
         "heading": "Frequently Asked Questions / What does Built around your growth. cover?",
         "text": "Frequently Asked Questions / What does Built around your growth. cover? — Quick guidance about Built around your growth.. Exact requirements can vary by case and applicable rules. This page outlines the service scope and related support. Contact us with your specific requirement so we can confirm which parts apply to your situation. It depends on the service and your circumstances. Relevant identity or business details, financial records, agreements, filings and notices may be useful where applicable. We can confirm a focused checklist after understanding your case. Send an enquiry through the contact form or reach us by phone, email or WhatsApp. We can discuss your requirement and confirm the scope, documents, fees and next steps before proceeding. No. Fees and timelines may depend on complexity, document readiness, third-party or portal processing, and applicable statutory…"
+      },
+      {
+        "heading": "Four connected areas of support.",
+        "text": "Four connected areas of support. — Business strategy: business planning, startup guidance, project reports and practical operational support. Human resources: HR documentation, payroll-related processes and people-management support. Finance and taxation: accounting, tax-related work, financial planning and reporting support. Compliance and governance: statutory documentation, filing support and compliance coordination."
       }
     ]
   },
