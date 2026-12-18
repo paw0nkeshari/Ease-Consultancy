@@ -46,9 +46,21 @@ body.dark .hero h1{color:#fff}.hero h1 span{color:var(--blue)}body.dark .hero h1
 .hero-card-icon{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;font-size:27px}
 .hero-card h3{font-size:22px;margin:20px 0 8px;color:var(--navy)}body.dark .hero-card h3{color:#fff}
 .hero-card p{font-size:14px;line-height:1.7}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-.stat{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
-.stat strong{display:block;color:var(--blue);font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+.stats-kicker{margin-top:22px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{min-width:0;min-height:116px;border:1px solid var(--line);border-radius:14px;padding:14px 11px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:var(--page)}
+.stat strong{display:block;color:var(--blue);font-size:27px;line-height:1.1;letter-spacing:-.8px}
+.stat span{display:block;margin-top:7px;font-size:11px;font-weight:800;line-height:1.35;color:var(--ink)}
+.stat small{display:block;margin-top:5px;font-size:10px;line-height:1.45;color:var(--muted)}
+.stats-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.about-focus-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.about-focus-card{min-width:0;padding:22px 19px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 26px rgba(11,31,51,.05)}
+.about-focus-card .focus-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:var(--blueLight);color:var(--blue);font-size:17px;margin-bottom:14px}
+.about-focus-card h3{margin:0 0 8px;color:var(--navy);font-size:16px;line-height:1.35}
+body.dark .about-focus-card h3{color:#fff}
+.about-focus-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+@media(max-width:1000px){.about-focus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.about-focus-grid{grid-template-columns:1fr}}
 
 .section{max-width:1180px;margin:auto;padding:80px 24px}
 .section-head{max-width:730px;margin-bottom:34px}
@@ -734,7 +746,13 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="hero-card-icon"><i class="fa-solid fa-handshake"></i></div>
 <h3 id="we-consult-we-collaborate-we-grow">We consult. We collaborate. We grow.</h3>
 <p>Ease Consultancy was founded to empower startups and enterprises with tailored support across business strategy, human resources, compliance and financial management.</p>
-<div class="stats"><div class="stat"><strong>2024</strong><span>Founded</span></div><div class="stat"><strong>50+</strong><span>Clients served</span></div><div class="stat"><strong>2+</strong><span>Years journey</span></div></div>
+<div class="stats-kicker">Our work at a glance</div>
+<div class="stats" aria-label="Service and workflow facts">
+<div class="stat"><strong>04</strong><span>Core support areas</span><small>Business · HR · Compliance · Finance</small></div>
+<div class="stat"><strong>04</strong><span>Steps in our workflow</span><small>Understand · Identify · Organise · Explain</small></div>
+<div class="stat"><strong>03</strong><span>Guiding principles</span><small>Clear information · Documented work · Practical action</small></div>
+</div>
+<p class="stats-note">These counts describe the service structure and process outlined on this page.</p>
 </div>
 </div>
 </section>
@@ -799,14 +817,32 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 </div>
 </section>
 <section class="section" style="padding-top:0">
-<div class="section-head"><div class="kicker">Our Journey</div><h2 id="milestones-that-shaped-the-business">Milestones that shaped the business.</h2><p>A clean view of the milestones already defined in the original About page.</p></div>
-<div class="timeline-wrap">
-<div class="timeline">
-<div class="timeline-item"><div class="timeline-year">2024</div><p><strong>Founded with 3 core consultants.</strong></p></div>
-<div class="timeline-item"><div class="timeline-year">2024</div><p><strong>Helped 10+ startups structure their HR &amp; legal framework.</strong></p></div>
-<div class="timeline-item"><div class="timeline-year">2025</div><p><strong>Expanded to financial planning and taxation services.</strong></p></div>
-<div class="timeline-item"><div class="timeline-year">2026</div><p><strong>50+ satisfied clients served nationwide.</strong></p></div>
+<div class="section-head">
+<div class="kicker">Areas of support</div>
+<h2 id="four-connected-areas-of-support">Four connected areas of support.</h2>
+<p>Services are selected around the requirement, available information and agreed scope of work.</p>
 </div>
+<div class="about-focus-grid">
+<article class="about-focus-card">
+<div class="focus-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+<h3 id="business-strategy">Business strategy</h3>
+<p>Business planning, startup guidance, project reports and practical operational support.</p>
+</article>
+<article class="about-focus-card">
+<div class="focus-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></div>
+<h3 id="human-resources">Human resources</h3>
+<p>HR documentation, payroll-related processes and people-management support.</p>
+</article>
+<article class="about-focus-card">
+<div class="focus-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+<h3 id="finance-and-taxation">Finance and taxation</h3>
+<p>Accounting, tax-related work, financial planning and reporting support.</p>
+</article>
+<article class="about-focus-card">
+<div class="focus-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+<h3 id="compliance-and-governance">Compliance and governance</h3>
+<p>Statutory documentation, filing support and compliance coordination.</p>
+</article>
 </div>
 </section>
 <section class="section" style="padding-top:0">
