@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   scan:
-    name: Scan complete Git history
+    name: Gitleaks full-history secret scan
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
