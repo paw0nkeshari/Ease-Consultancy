@@ -553,3 +553,20 @@ test("public Drive OAuth connect route is disabled unless explicitly enabled and
   }), { ...base, DRIVE_CONNECT_ENABLED: "true", DRIVE_SETUP_TOKEN: "a-long-test-secret-token" });
   assert.equal(wrongToken.status, 404);
 });
+
+
+test("document submissions with attachments are placed in a private malware quarantine", () => {
+  assert.match(driveSource, /Pending Malware Scan - Quarantine/);
+  assert.match(driveSource, /drive-quarantine-folder-id/);
+  assert.match(driveSource, /Pending malware scan — quarantined; do not process/);
+  assert.match(driveSource, /pending_malware_scan/);
+  assert.match(driveSource, /Malware Scan Cleared - Ready for Review/);
+});
+
+test("scheduled retention reporting is dry-run only and does not delete customer files", () => {
+  assert.match(workerSource, /async scheduled\(controller, env, ctx\)/);
+  assert.match(driveSource, /retention-dry-run:latest/);
+  assert.match(driveSource, /retentionPolicy: "not-approved"/);
+  assert.match(driveSource, /deletionsPerformed: 0/);
+  assert.match(driveSource, /Age bands are for review only/);
+});
