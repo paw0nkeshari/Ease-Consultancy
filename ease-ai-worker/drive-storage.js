@@ -193,7 +193,111 @@ async function ensureDriveClearedFolder(env, accessToken, rootId) {
 
 const RETENTION_REPORT_KEY = "retention-dry-run:latest";
 const RETENTION_REPORT_TTL_SECONDS = 90 * 24 * 60 * 60;
+const RETENTION_HOLD_REGISTER_KEY = "legal-holds:v1";
 const MAX_RETENTION_FOLDERS = 500;
+
+/**
+ * Parses a separately protected, owner-maintained legal-hold register.
+ * A missing, malformed or unreviewed register is never interpreted as "no holds".
+ */
+export function parseRetentionLegalHoldRegister(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === "") {
+    return { status: "missing", reviewedAt: null, folderIds: new Set() };
+  }
+
+  let value;
+  try {
+    value = typeof rawValue === "string" ? JSON.parse(rawValue) : rawValue;
+  } catch (_) {
+    return { status: "invalid", reviewedAt: null, folderIds: new Set() };
+  }
+
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      value.schemaVersion !== 1 ||
+      typeof value.reviewedAt !== "string" ||
+      !Number.isFinite(Date.parse(value.reviewedAt)) ||
+      !Array.isArray(value.folderIds) ||
+      value.folderIds.length > MAX_RETENTION_FOLDERS) {
+    return { status: "invalid", reviewedAt: null, folderIds: new Set() };
+  }
+
+  const folderIds = value.folderIds;
+  if (folderIds.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]{1,256}$/.test(id)) ||
+      new Set(folderIds).size !== folderIds.length) {
+    return { status: "invalid", reviewedAt: null, folderIds: new Set() };
+  }
+
+  return {
+    status: "configured",
+    reviewedAt: value.reviewedAt,
+    folderIds: new Set(folderIds)
+  };
+}
+
+/**
+ * Applies hold exclusions before age-band reporting. This remains report-only:
+ * even a valid register never makes a folder eligible for automatic deletion.
+ */
+export function summarizeRetentionFolders(folders, generatedAt, legalHoldRegister, truncated = false) {
+  const ageBuckets = {
+    "0-30-days": 0,
+    "31-90-days": 0,
+    "91-180-days": 0,
+    "181-365-days": 0,
+    "366-plus-days": 0
+  };
+  let unknownCreatedTime = 0;
+  let olderThan90Days = 0;
+  let olderThan180Days = 0;
+  let olderThan365Days = 0;
+  let legalHoldFoldersExcluded = 0;
+  const scannedFolderIds = new Set(folders.map(folder => String(folder?.id || "")));
+
+  for (const folder of folders) {
+    if (legalHoldRegister.status === "configured" && legalHoldRegister.folderIds.has(folder.id)) {
+      legalHoldFoldersExcluded += 1;
+      continue;
+    }
+    const created = Date.parse(folder.createdTime || "");
+    if (!Number.isFinite(created)) {
+      unknownCreatedTime += 1;
+      continue;
+    }
+    const ageDays = Math.max(0, Math.floor((generatedAt.getTime() - created) / 86_400_000));
+    if (ageDays <= 30) ageBuckets["0-30-days"] += 1;
+    else if (ageDays <= 90) ageBuckets["31-90-days"] += 1;
+    else if (ageDays <= 180) ageBuckets["91-180-days"] += 1;
+    else if (ageDays <= 365) ageBuckets["181-365-days"] += 1;
+    else ageBuckets["366-plus-days"] += 1;
+    if (ageDays > 90) olderThan90Days += 1;
+    if (ageDays > 180) olderThan180Days += 1;
+    if (ageDays > 365) olderThan365Days += 1;
+  }
+
+  const unmatchedLegalHoldEntries = legalHoldRegister.status === "configured"
+    ? [...legalHoldRegister.folderIds].filter(id => !scannedFolderIds.has(id)).length
+    : null;
+  const legalHoldReviewRequired = legalHoldRegister.status !== "configured" ||
+    unmatchedLegalHoldEntries > 0 || truncated || unknownCreatedTime > 0;
+
+  return {
+    scannedSubmissionFolders: folders.length,
+    unknownCreatedTime,
+    ageBuckets,
+    olderThan90Days,
+    olderThan180Days,
+    olderThan365Days,
+    legalHoldRegisterStatus: legalHoldRegister.status,
+    legalHoldRegisterReviewedAt: legalHoldRegister.reviewedAt,
+    registeredLegalHoldFolders: legalHoldRegister.status === "configured" ? legalHoldRegister.folderIds.size : null,
+    legalHoldFoldersExcluded,
+    unmatchedLegalHoldEntries,
+    legalHoldReviewRequired,
+    retentionReviewBlocked: legalHoldReviewRequired,
+    truncated,
+    deletionReady: false
+  };
+}
 
 async function listChildFoldersForRetention(accessToken, parentId, limit = MAX_RETENTION_FOLDERS) {
   const folders = [];
@@ -257,43 +361,20 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
 
   const scheduledMillis = Number(scheduledAt);
   const generatedAt = new Date(Number.isFinite(scheduledMillis) ? scheduledMillis : Date.now());
-  const ageBuckets = { "0-30-days": 0, "31-90-days": 0, "91-180-days": 0, "181-365-days": 0, "366-plus-days": 0 };
-  let unknownCreatedTime = 0;
-  let olderThan90Days = 0;
-  let olderThan180Days = 0;
-  let olderThan365Days = 0;
-
-  for (const folder of submissionFolders) {
-    const created = Date.parse(folder.createdTime || "");
-    if (!Number.isFinite(created)) {
-      unknownCreatedTime += 1;
-      continue;
-    }
-    const ageDays = Math.max(0, Math.floor((generatedAt.getTime() - created) / 86_400_000));
-    if (ageDays <= 30) ageBuckets["0-30-days"] += 1;
-    else if (ageDays <= 90) ageBuckets["31-90-days"] += 1;
-    else if (ageDays <= 180) ageBuckets["91-180-days"] += 1;
-    else if (ageDays <= 365) ageBuckets["181-365-days"] += 1;
-    else ageBuckets["366-plus-days"] += 1;
-    if (ageDays > 90) olderThan90Days += 1;
-    if (ageDays > 180) olderThan180Days += 1;
-    if (ageDays > 365) olderThan365Days += 1;
-  }
+  const legalHoldRegisterValue = env.RETENTION_HOLD_STORE && typeof env.RETENTION_HOLD_STORE.get === "function"
+    ? await env.RETENTION_HOLD_STORE.get(RETENTION_HOLD_REGISTER_KEY)
+    : null;
+  const legalHoldRegister = parseRetentionLegalHoldRegister(legalHoldRegisterValue);
+  const summary = summarizeRetentionFolders(submissionFolders, generatedAt, legalHoldRegister, truncated);
 
   const report = {
     schemaVersion: 1,
     generatedAt: generatedAt.toISOString(),
     mode: "dry-run-only",
     retentionPolicy: "not-approved",
-    scannedSubmissionFolders: submissionFolders.length,
-    unknownCreatedTime,
-    truncated,
-    ageBuckets,
-    olderThan90Days,
-    olderThan180Days,
-    olderThan365Days,
+    ...summary,
     deletionsPerformed: 0,
-    note: "Age bands are for review only. They are not deletion deadlines. No customer data was changed."
+    note: "Age bands are for review only. They are not deletion deadlines. A missing or unverified legal-hold register blocks retention review. No customer data was changed."
   };
 
   await env.DRIVE_TOKEN_STORE.put(
@@ -305,6 +386,9 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
     event: "retention_dry_run_completed",
     scannedSubmissionFolders: report.scannedSubmissionFolders,
     unknownCreatedTime: report.unknownCreatedTime,
+    legalHoldRegisterStatus: report.legalHoldRegisterStatus,
+    legalHoldFoldersExcluded: report.legalHoldFoldersExcluded,
+    legalHoldReviewRequired: report.legalHoldReviewRequired,
     truncated: report.truncated,
     deletionsPerformed: 0
   }));
