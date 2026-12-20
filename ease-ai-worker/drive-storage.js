@@ -536,6 +536,28 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   const isHeader = row => Array.isArray(row) && row[0] === TRACKING_HEADERS[0];
   const alreadyBranded = rows[0]?.[0] === "EASE CONSULTANCY" && isHeader(rows[3]);
   const headerAlreadyMoved = isHeader(rows[3]);
+  const currentHeaderRow = headerAlreadyMoved ? rows[3] : rows[0];
+  const expectedRetentionHeaders = TRACKING_HEADERS.slice(21);
+  const existingRetentionHeaders = expectedRetentionHeaders.map((_, index) =>
+    String(currentHeaderRow?.[21 + index] || "").trim()
+  );
+  const hasExistingRetentionHeaders = existingRetentionHeaders.some(Boolean);
+  if (hasExistingRetentionHeaders &&
+      expectedRetentionHeaders.some((header, index) => existingRetentionHeaders[index] !== header)) {
+    throw new Error("The private register already has different columns after Submission Status. No retention migration was applied; review the sheet before retrying.");
+  }
+  if (!hasExistingRetentionHeaders) {
+    const existingExtraCells = await sheetsApi(
+      accessToken,
+      spreadsheetPath + "/values/" + encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!V5:AB")
+    );
+    const hasExistingExtraData = (existingExtraCells.values || []).some(row =>
+      Array.isArray(row) && row.some(value => String(value ?? "").trim() !== "")
+    );
+    if (hasExistingExtraData) {
+      throw new Error("The private register contains data after Submission Status. No retention migration was applied; review the sheet before retrying.");
+    }
+  }
 
   if (!alreadyBranded && !headerAlreadyMoved) {
     if (!isHeader(rows[0])) {
