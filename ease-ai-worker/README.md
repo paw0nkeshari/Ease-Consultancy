@@ -17,9 +17,10 @@ This directory contains the source code for the website's server-side AI and doc
 - Run the repository's syntax, regression, secret-scanning and static-analysis workflows before merging changes.
 - A source-code change is not a production deployment. Verify the deployed service and a harmless end-to-end test separately.
 - File-structure checks are not antivirus scanning. New file submissions are kept in a private quarantine folder pending manual malware screening; do not process them before a clean scan.
-- The scheduled retention handler is report-only. It records age-band counts and never deletes or moves customer data.
-- Confirm data-retention requirements and approved deletion procedures before enabling automated deletion.
-- See `docs/SECURE-DOCUMENT-HANDLING.md` for the interim malware-screening process and Cron Trigger setup.
+- The scheduled retention handler is report-only. It records age-band counts, excludes folders in a separately maintained legal-hold register, and never deletes or moves customer data.
+- A missing, malformed, or unmatched legal-hold register blocks retention review; it must never be interpreted as an empty hold list.
+- Automated deletion remains disabled. Confirm record-category retention requirements, legal holds, and a successful independent backup/restore drill before any deletion design is considered.
+- See `docs/SECURE-DOCUMENT-HANDLING.md` for malware screening and Cron setup, and `docs/RETENTION-BACKUP-RESTORE.md` for mandatory backup/restore readiness.
 
 This public source directory intentionally omits account identifiers, private endpoints, OAuth configuration, storage namespace names and internal runbooks.
 
