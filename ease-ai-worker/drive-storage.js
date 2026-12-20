@@ -344,6 +344,17 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
 
   const accessToken = await driveAccessToken(env);
   const rootId = await ensureDriveRoot(env, accessToken);
+  let customerRegisterSchemaStatus = "not-checked";
+  try {
+    const migration = await ensureRetentionRegisterSchema(env, accessToken, rootId);
+    customerRegisterSchemaStatus = migration.status;
+  } catch (_) {
+    customerRegisterSchemaStatus = "migration-failed";
+    console.log(JSON.stringify({
+      event: "customer_register_schema_migration_blocked",
+      status: customerRegisterSchemaStatus
+    }));
+  }
   const quarantineId = await env.DRIVE_TOKEN_STORE.get("drive-quarantine-folder-id");
   const clearedId = await env.DRIVE_TOKEN_STORE.get("drive-cleared-folder-id");
   const rootListing = await listChildFoldersForRetention(accessToken, rootId, MAX_RETENTION_FOLDERS);
@@ -377,9 +388,10 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
     generatedAt: generatedAt.toISOString(),
     mode: "dry-run-only",
     retentionPolicy: "not-approved",
+    customerRegisterSchemaStatus,
     ...summary,
     deletionsPerformed: 0,
-    note: "Age bands are for review only. They are not deletion deadlines. A missing or unverified legal-hold register blocks retention review. No customer data was changed."
+    note: "Age bands are for inventory only. The 90-day service-completion review is tracked in the private register. A missing or unverified legal-hold register blocks retention review. This report does not delete or move customer data."
   };
 
   await env.DRIVE_TOKEN_STORE.put(
@@ -1026,6 +1038,39 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
     body: { name: "Ease Consultancy | Client Enquiry Register" }
   });
   return { tab: TRACKING_TAB_TITLE, formattedRows: Math.max(0, rowCount - 4), columns: TRACKING_HEADERS.length, brandApplied: true };
+}
+
+async function ensureRetentionRegisterSchema(env, accessToken, rootId) {
+  let spreadsheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
+  if (!spreadsheetId) {
+    const params = new URLSearchParams({
+      q: "'" + rootId + "' in parents and name = '" + TRACKING_SHEET_TITLE +
+        "' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+      pageSize: "10",
+      fields: "files(id,name,mimeType)"
+    });
+    const listing = await driveApi(accessToken, "/files?" + params.toString());
+    const matches = Array.isArray(listing.files)
+      ? listing.files.filter(file =>
+          file && file.id &&
+          file.name === TRACKING_SHEET_TITLE &&
+          file.mimeType === "application/vnd.google-apps.spreadsheet"
+        )
+      : [];
+    if (matches.length === 0) return { status: "register-not-found" };
+    if (matches.length !== 1) return { status: "register-ambiguous" };
+    spreadsheetId = matches[0].id;
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
+  }
+
+  const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
+  if (schemaVersion === RETENTION_TRACKING_SCHEMA_VERSION) {
+    return { status: "current" };
+  }
+
+  await formatCustomerTrackingSheet(accessToken, spreadsheetId, expectedDriveOwner(env));
+  await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+  return { status: "migrated" };
 }
 
 function limitedBodyResponse(request, maxBytes) {
