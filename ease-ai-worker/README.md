@@ -21,6 +21,7 @@ This directory contains the source code for the website's server-side AI and doc
 - A missing, malformed, or unmatched legal-hold register blocks retention review; it must never be interpreted as an empty hold list.
 - Automated deletion remains disabled. Confirm record-category retention requirements, legal holds, and a successful independent backup/restore drill before any deletion design is considered.
 - See `docs/SECURE-DOCUMENT-HANDLING.md` for malware screening and Cron setup, and `docs/RETENTION-BACKUP-RESTORE.md` for mandatory backup/restore readiness.
+- See `docs/CUSTOMER-DOCUMENT-RETENTION-POLICY.md` for the owner's 90-day post-completion review policy and its current implementation gaps.
 
 This public source directory intentionally omits account identifiers, private endpoints, OAuth configuration, storage namespace names and internal runbooks.
 
