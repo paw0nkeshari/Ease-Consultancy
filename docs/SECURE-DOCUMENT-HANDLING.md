@@ -57,7 +57,7 @@ Only private Google Drive submission-folder IDs belong in `folderIds`. Do not st
 
 The owner must inspect the private register and relevant records before writing it. An empty `folderIds` array is valid only after the owner has explicitly reviewed the relevant records and confirmed there are no active legal holds. Update `reviewedAt` whenever the register is reviewed. Add a folder ID when a hold is placed; remove it only after the responsible owner confirms in writing that the hold has been released. Do not set an automatic expiry for legal holds.
 
-The report counts registered held folders separately and excludes them from age bands. A missing or malformed register, an unmatched hold entry, a truncated scan, or unknown creation dates sets `retentionReviewBlocked` / `legalHoldReviewRequired`. A configured register does **not** approve deletion: `deletionReady` remains `false` and `deletionsPerformed` remains `0`. The reporter is still read-only.
+The report counts registered held folders separately and excludes them from age bands. A missing or malformed register, or an unmatched hold entry, sets `legalHoldReviewRequired` and blocks retention review. A truncated scan or unknown creation dates also blocks retention review. A configured register does **not** approve deletion: `deletionReady` remains `false` and `deletionsPerformed` remains `0`. The reporter is still read-only.
 
 The current production Worker must not be assumed to have this protection until the new `RETENTION_HOLD_STORE` binding and reviewed Worker version are deployed and verified. A PR or a configured-but-unbound namespace is not production activation.
 
