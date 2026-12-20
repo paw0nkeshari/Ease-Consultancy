@@ -39,6 +39,28 @@ The report contains counts by age band (0–30, 31–90, 91–180, 181–365, an
 
 The age bands are reporting categories only. They are **not retention periods** and must not be used as an automatic deletion rule. No customer files, folders, or register rows are deleted or moved by the scheduled handler.
 
+## Legal-hold register
+
+The retention reporter reads a separate, owner-maintained KV register through the Worker binding `RETENTION_HOLD_STORE`. Bind that name to the dedicated namespace `EASE_RETENTION_LEGAL_HOLDS` before deploying the Worker version that contains legal-hold handling. Do not place legal-hold entries in the Drive OAuth-token namespace.
+
+The register key is `legal-holds:v1`. Its value is JSON with this shape:
+
+```json
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-20T03:00:00.000Z",
+  "folderIds": ["PRIVATE_GOOGLE_DRIVE_FOLDER_ID"]
+}
+```
+
+Only private Google Drive submission-folder IDs belong in `folderIds`. Do not store customer names, email addresses, document names, file contents, or private Drive URLs. Keep the register in the private Cloudflare KV namespace; never commit populated values to GitHub or paste them into public tickets.
+
+The owner must inspect the private register and relevant records before writing it. An empty `folderIds` array is valid only after the owner has explicitly reviewed the relevant records and confirmed there are no active legal holds. Update `reviewedAt` whenever the register is reviewed. Add a folder ID when a hold is placed; remove it only after the responsible owner confirms in writing that the hold has been released. Do not set an automatic expiry for legal holds.
+
+The report counts registered held folders separately and excludes them from age bands. A missing or malformed register, an unmatched hold entry, a truncated scan, or unknown creation dates sets `retentionReviewBlocked` / `legalHoldReviewRequired`. A configured register does **not** approve deletion: `deletionReady` remains `false` and `deletionsPerformed` remains `0`. The reporter is still read-only.
+
+The current production Worker must not be assumed to have this protection until the new `RETENTION_HOLD_STORE` binding and reviewed Worker version are deployed and verified. A PR or a configured-but-unbound namespace is not production activation.
+
 ### Enable the daily Cron Trigger after deploying the Worker code
 
 In Cloudflare Dashboard:
