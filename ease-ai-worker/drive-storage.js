@@ -17,8 +17,12 @@ const TRACKING_HEADERS = Object.freeze([
   "Service Required", "Enquiry Details", "Source Page", "Documents Count", "Document Names",
   "Document 1 (Private)", "Document 2 (Private)", "Document 3 (Private)", "Document 4 (Private)",
   "Document 5 (Private)", "Document 6 (Private)", "Document 7 (Private)", "Document 8 (Private)",
-  "Private Drive Folder", "Total Upload Size (MB)", "Submission Status"
+  "Private Drive Folder", "Total Upload Size (MB)", "Submission Status",
+  "Service Status", "Service Completed At (IST)", "Retention Review Due At (IST)",
+  "Owner Retention Review Decision", "Retention Review Status (Auto)",
+  "Next Retention Review Date (IST)", "Owner Review Note (no unnecessary customer details)"
 ]);
+const RETENTION_TRACKING_SCHEMA_VERSION = "retention-review-90-days-v1";
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -432,14 +436,21 @@ async function sheetsApi(accessToken, path, options = {}) {
 
 async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
   const cachedSheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
-  if (cachedSheetId) return cachedSheetId;
+  if (cachedSheetId) {
+    const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
+    if (schemaVersion !== RETENTION_TRACKING_SCHEMA_VERSION) {
+      await formatCustomerTrackingSheet(accessToken, cachedSheetId, expectedDriveOwner(env));
+      await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+    }
+    return cachedSheetId;
+  }
 
   let spreadsheetId = "";
   try {
     const created = await sheetsApi(accessToken, "/spreadsheets", {
       method: "POST",
       body: {
-        properties: { title: TRACKING_SHEET_TITLE },
+        properties: { title: TRACKING_SHEET_TITLE, locale: "en_IN", timeZone: "Asia/Kolkata" },
         sheets: [{
           properties: {
             title: TRACKING_TAB_TITLE,
@@ -461,7 +472,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
       body: {}
     });
 
-    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:U4");
+    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:AB4");
     await sheetsApi(accessToken,
       "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + headerRange + "?valueInputOption=RAW",
       {
@@ -469,8 +480,9 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
         body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
       }
     );
-    await formatCustomerTrackingSheet(accessToken, spreadsheetId);
+    await formatCustomerTrackingSheet(accessToken, spreadsheetId, expectedDriveOwner(env));
     await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
     return spreadsheetId;
   } catch (error) {
     if (spreadsheetId) await deleteDriveFile(accessToken, spreadsheetId);
@@ -479,7 +491,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
 }
 
 async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
-  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:U");
+  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:W");
   const result = await sheetsApi(accessToken,
     "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range +
       ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
@@ -494,16 +506,20 @@ async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
   return result;
 }
 
-async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
+async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmail) {
+  const approvedOwnerEmail = String(ownerEmail || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(approvedOwnerEmail)) {
+    throw new Error("The approved document-storage owner is required to protect retention formula columns.");
+  }
   const spreadsheetPath = "/spreadsheets/" + encodeURIComponent(spreadsheetId);
-  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges,conditionalFormats)");
+  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges,conditionalFormats,protectedRanges(protectedRangeId,range,description))");
   const readSpreadsheet = () => sheetsApi(accessToken, spreadsheetPath + "?fields=" + fields);
   let spreadsheet = await readSpreadsheet();
   const sheet = (spreadsheet.sheets || []).find(item => item.properties?.title === TRACKING_TAB_TITLE);
   if (!sheet) throw new Error("The customer register tab could not be found.");
 
   const sheetId = sheet.properties.sheetId;
-  const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:U4");
+  const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:AB4");
   const current = await sheetsApi(accessToken, spreadsheetPath + "/values/" + headerRange);
   const rows = Array.isArray(current.values) ? current.values : [];
   const isHeader = row => Array.isArray(row) && row[0] === TRACKING_HEADERS[0];
@@ -530,7 +546,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   const brandValues = [
     ["EASE CONSULTANCY"],
     ["CLIENT SUBMISSION REGISTER  |  CUSTOMER ENQUIRY & DOCUMENT INTAKE"],
-    ["PRIVATE INTERNAL RECORD  •  Customer details and private Drive links. Share only with authorised team members."]
+    ["PRIVATE STAFF REGISTER  •  Set Service Status. When Completed, enter the exact completion date/time in IST. The 90-day review date is calculated automatically. Owner review is required; no automatic deletion."]
   ];
   const brandRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:A3");
   await sheetsApi(accessToken, spreadsheetPath + "/values/" + brandRange + "?valueInputOption=RAW", {
@@ -553,22 +569,22 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   const ink = { red: 0.090, green: 0.165, blue: 0.235 };
   const muted = { red: 0.365, green: 0.431, blue: 0.510 };
   const pale = { red: 0.953, green: 0.969, blue: 0.988 };
-  const bodyRange = { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 };
-  const headerRow = { sheetId, startRowIndex: 3, endRowIndex: 4, startColumnIndex: 0, endColumnIndex: 21 };
+  const bodyRange = { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 28 };
+  const headerRow = { sheetId, startRowIndex: 3, endRowIndex: 4, startColumnIndex: 0, endColumnIndex: 28 };
   const requests = [
     {
       updateSheetProperties: {
         properties: {
           sheetId,
-          gridProperties: { frozenRowCount: 4, hideGridlines: true },
+          gridProperties: { frozenRowCount: 4, hideGridlines: true, columnCount: 28 },
           tabColor: navy
         },
-        fields: "gridProperties.frozenRowCount,gridProperties.hideGridlines,tabColor"
+        fields: "gridProperties.frozenRowCount,gridProperties.hideGridlines,gridProperties.columnCount,tabColor"
       }
     },
     {
       repeatCell: {
-        range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 },
+        range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 28 },
         cell: { userEnteredFormat: {
           backgroundColor: navy,
           horizontalAlignment: "LEFT",
@@ -580,7 +596,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     },
     {
       repeatCell: {
-        range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 },
+        range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 28 },
         cell: { userEnteredFormat: {
           backgroundColor: pale,
           horizontalAlignment: "LEFT",
@@ -592,7 +608,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     },
     {
       repeatCell: {
-        range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 },
+        range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 28 },
         cell: { userEnteredFormat: {
           backgroundColor: { red: 0.973, green: 0.976, blue: 0.980 },
           horizontalAlignment: "LEFT",
@@ -633,10 +649,10 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
         innerVertical: { style: "SOLID", color: { red: 0.80, green: 0.86, blue: 0.92 } }
       }
     },
-    { unmergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 } } },
+    { unmergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 28 } } },
     {
       setBasicFilter: {
-        filter: { range: { sheetId, startRowIndex: 3, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 } }
+        filter: { range: { sheetId, startRowIndex: 3, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 28 } }
       }
     },
     {
@@ -731,12 +747,12 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     }
   });
   requests.push(
-    { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
-    { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
-    { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } }
+    { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 28 }, mergeType: "MERGE_ALL" } },
+    { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 28 }, mergeType: "MERGE_ALL" } },
+    { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 28 }, mergeType: "MERGE_ALL" } }
   );
 
-  const widths = [165, 195, 165, 220, 135, 200, 330, 160, 120, 235, 155, 155, 155, 155, 155, 155, 155, 155, 250, 145, 245];
+  const widths = [165, 195, 165, 220, 135, 200, 330, 160, 120, 235, 155, 155, 155, 155, 155, 155, 155, 155, 250, 145, 245, 150, 185, 185, 245, 210, 185, 300];
   widths.forEach((pixelSize, index) => {
     requests.push({
       updateDimensionProperties: {
@@ -794,6 +810,171 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
       fields: "userEnteredFormat(horizontalAlignment,wrapStrategy)"
     }
   });
+
+  // Staff-maintained service status and completion timestamp drive the review date.
+  // Formula columns are protected so staff cannot accidentally overwrite the 90-day calculation.
+  const formulaDueDate = '=ARRAYFORMULA(IF((V5:V="Completed")*(W5:W<>""),W5:W+90,""))';
+  const formulaReviewStatus = '=ARRAYFORMULA(IF(A5:A="","",IF((V5:V="Completed")*(W5:W=""),"Missing completion date",IF(X5:X="","Not scheduled",IF(TODAY()<X5:X,"Not due",IF((Y5:Y="")+(Y5:Y="Not reviewed"),"Pending owner review",IF(Y5:Y="Retain — statutory/business/legal reason",IF((AA5:AA="")+(AB5:AB=""),"Retain — next review/note required","Retain — owner decision"),"Approved — manual action only")))))))';
+  requests.push(
+    {
+      updateSpreadsheetProperties: {
+        properties: { locale: "en_IN", timeZone: "Asia/Kolkata" },
+        fields: "locale,timeZone"
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 21, endColumnIndex: 22 },
+        rule: {
+          condition: { type: "ONE_OF_LIST", values: [
+            { userEnteredValue: "Received" },
+            { userEnteredValue: "In Progress" },
+            { userEnteredValue: "Awaiting Customer" },
+            { userEnteredValue: "Completed" },
+            { userEnteredValue: "On Hold" },
+            { userEnteredValue: "Cancelled" }
+          ] },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "Set the current service-work status. Select Completed only when the work is actually finished."
+        }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 22, endColumnIndex: 23 },
+        rule: {
+          condition: { type: "DATE_IS_VALID" },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "When Service Status is Completed, enter the actual completion date and time in IST. The 90-day review date is calculated automatically."
+        }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 24, endColumnIndex: 25 },
+        rule: {
+          condition: { type: "ONE_OF_LIST", values: [
+            { userEnteredValue: "Not reviewed" },
+            { userEnteredValue: "Retain — statutory/business/legal reason" },
+            { userEnteredValue: "Approved for deletion — manual action only" }
+          ] },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "Owner only: review applicable obligations and legal holds. Approval does not trigger deletion."
+        }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 26, endColumnIndex: 27 },
+        rule: {
+          condition: { type: "DATE_IS_VALID" },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "When retaining a record, enter the next review date."
+        }
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 22, endColumnIndex: 24 },
+        cell: { userEnteredFormat: { numberFormat: { type: "DATE_TIME", pattern: "dd-mmm-yyyy hh:mm" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 26, endColumnIndex: 27 },
+        cell: { userEnteredFormat: { numberFormat: { type: "DATE", pattern: "dd-mmm-yyyy" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 21, endColumnIndex: 22 },
+        cell: { userEnteredFormat: { horizontalAlignment: "CENTER", wrapStrategy: "WRAP" } },
+        fields: "userEnteredFormat(horizontalAlignment,wrapStrategy)"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 24, endColumnIndex: 26 },
+        cell: { userEnteredFormat: { horizontalAlignment: "CENTER", wrapStrategy: "WRAP" } },
+        fields: "userEnteredFormat(horizontalAlignment,wrapStrategy)"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: 5, startColumnIndex: 23, endColumnIndex: 24 },
+        cell: { userEnteredValue: { formulaValue: formulaDueDate } },
+        fields: "userEnteredValue"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: 5, startColumnIndex: 25, endColumnIndex: 26 },
+        cell: { userEnteredValue: { formulaValue: formulaReviewStatus } },
+        fields: "userEnteredValue"
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 25, endColumnIndex: 26 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Pending owner review" }] },
+            format: { backgroundColor: { red: 1, green: 0.953, blue: 0.835 }, textFormat: { foregroundColor: { red: 0.55, green: 0.32, blue: 0.03 }, bold: true } }
+          }
+        }
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 25, endColumnIndex: 26 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Missing completion date" }] },
+            format: { backgroundColor: { red: 0.992, green: 0.89, blue: 0.88 }, textFormat: { foregroundColor: { red: 0.62, green: 0.14, blue: 0.14 }, bold: true } }
+          }
+        }
+      }
+    }
+  );
+
+  const existingProtectedRanges = updatedSheet.protectedRanges || [];
+  const retentionProtectionDescriptions = new Set([
+    "Ease Consultancy system-calculated 90-day review due date",
+    "Ease Consultancy system-calculated retention review status"
+  ]);
+  for (const protectedRange of existingProtectedRanges) {
+    if (retentionProtectionDescriptions.has(protectedRange.description)) {
+      requests.unshift({ deleteProtectedRange: { protectedRangeId: protectedRange.protectedRangeId } });
+    }
+  }
+  requests.push(
+    {
+      addProtectedRange: {
+        protectedRange: {
+          range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 23, endColumnIndex: 24 },
+          description: "Ease Consultancy system-calculated 90-day review due date",
+          editors: { users: [approvedOwnerEmail] }
+        }
+      }
+    },
+    {
+      addProtectedRange: {
+        protectedRange: {
+          range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 25, endColumnIndex: 26 },
+          description: "Ease Consultancy system-calculated retention review status",
+          editors: { users: [approvedOwnerEmail] }
+        }
+      }
+    }
+  );
 
   await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
     method: "POST",
@@ -1253,7 +1434,9 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         (totalBytes / (1024 * 1024)).toFixed(2),
         files.length
           ? "Pending malware scan — quarantined; do not process"
-          : "Received — no files attached"
+          : "Received — no files attached",
+        "Received",
+        ""
       ];
       await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);
 
