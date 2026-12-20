@@ -35,6 +35,7 @@ if (Array.isArray(window.EASE_HEADING_INDEX)) {
   window.EASE_HEADING_INDEX = window.EASE_HEADING_INDEX.filter(item => {
     const file = String(item && item.file || "");
     const href = String(item && item.href || "");
-    return !/owner(?:%20|\\s|[-_])profile(?:%20|\\s|[-_])page\\.html/i.test(file + " " + href);
+    const combined = (file + " " + href).toLowerCase().split("%20").join(" ");
+    return !combined.includes("owner profile page.html");
   });
 }
