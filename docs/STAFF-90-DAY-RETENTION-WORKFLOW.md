@@ -7,14 +7,15 @@
 
 1. Open the private Client Enquiry Register using the authorised business Google account.
 2. Find the correct customer submission using its Submission Reference. Keep all customer details and Drive links inside the private register.
-3. Use column **V — Service Status** to select the current work state:
+3. Before processing any uploaded document, confirm the submission has passed the manual security-screening procedure and its folder has been moved out of **Pending Malware Scan - Quarantine** into **Malware Scan Cleared - Ready for Review**. Never open or process a quarantined upload.
+4. Use column **V — Service Status** to select the current work state:
    - Received
    - In Progress
    - Awaiting Customer
    - Completed
    - On Hold
    - Cancelled
-4. Select **Completed** only after the actual service work is finished.
+5. Select **Completed** only after the actual service work is finished.
 5. When selecting Completed, enter the actual completion date and time in India Standard Time in **column W — Service Completed At (IST)**. Do not use the upload date, download date, folder creation date, or an estimated date.
 6. Check **column X — Retention Review Due At (IST)**. The protected formula calculates 90 calendar days after the date/time in W. Do not edit this formula column.
 7. **Column Z — Retention Review Status (Auto)** shows the current review state:
