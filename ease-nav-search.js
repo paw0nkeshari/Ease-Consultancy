@@ -486,4 +486,66 @@
     link.append(icon, document.createTextNode("Submit Documents"));
     quickLinks.prepend(link);
   });
+
+  // Keep the primary navigation consistent on every page, including older page templates.
+  const normalizePrimaryNavigation = () => {
+    const primaryItems = [
+      { label: "Home", href: "index.html" },
+      { label: "Services", href: "services.html" },
+      { label: "Calculator", href: "finance.html" },
+      { label: "About Us", href: "about.html" },
+      { label: "Business Updates", href: "updates.html" },
+      { label: "Contact Us", href: "contact.html" }
+    ];
+    const activeByPath = {
+      "": "index.html",
+      "index.html": "index.html",
+      "services.html": "services.html",
+      "finance.html": "finance.html",
+      "finance and loan.html.html": "finance.html",
+      "about.html": "about.html",
+      "updates.html": "updates.html",
+      "contact.html": "contact.html",
+      "consultation-availability.html": "contact.html"
+    };
+    const canonicalHrefs = new Set(primaryItems.map(item => item.href));
+    const currentPath = (() => {
+      try {
+        return decodeURIComponent(window.location.pathname).split("/").pop().toLowerCase();
+      } catch {
+        return window.location.pathname.split("/").pop().toLowerCase();
+      }
+    })();
+
+    document.querySelectorAll(".navbar .nav-links").forEach(list => {
+      const previousActive = list.querySelector("a.active[href], a[aria-current='page'][href]");
+      const previousActiveHref = previousActive ? previousActive.getAttribute("href") : "";
+      let activeHref = activeByPath[currentPath] || "";
+      if (!activeHref && canonicalHrefs.has(previousActiveHref)) activeHref = previousActiveHref;
+
+      const submitDocumentsItem = list.querySelector(".ease-submit-documents-item");
+      const searchItem = list.querySelector(".ease-nav-search-item");
+      const modeToggleItem = list.querySelector("#modeToggle")?.closest("li");
+      const utilityItems = [submitDocumentsItem, searchItem, modeToggleItem].filter(Boolean);
+
+      const linkItems = primaryItems.map(item => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.textContent = item.label;
+        if (item.href === activeHref) {
+          link.classList.add("active");
+          link.setAttribute("aria-current", "page");
+        }
+        li.appendChild(link);
+        return li;
+      });
+
+      list.replaceChildren(...linkItems, ...utilityItems);
+      list.dataset.easePrimaryNavigation = "1";
+    });
+  };
+
+  normalizePrimaryNavigation();
+
 })();
