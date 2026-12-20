@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node --check index.js && node --check drive-storage.js"
+    "build": "node --check index.js && node --check drive-storage.js && node --input-type=module -e \"import { readFileSync } from 'node:fs'; JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));\""
   },
   "devDependencies": {
     "wrangler": "4.135.0"
