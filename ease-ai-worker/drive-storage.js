@@ -17,8 +17,12 @@ const TRACKING_HEADERS = Object.freeze([
   "Service Required", "Enquiry Details", "Source Page", "Documents Count", "Document Names",
   "Document 1 (Private)", "Document 2 (Private)", "Document 3 (Private)", "Document 4 (Private)",
   "Document 5 (Private)", "Document 6 (Private)", "Document 7 (Private)", "Document 8 (Private)",
-  "Private Drive Folder", "Total Upload Size (MB)", "Submission Status"
+  "Private Drive Folder", "Total Upload Size (MB)", "Submission Status",
+  "Service Status", "Service Completed At (IST)", "Retention Review Due At (IST)",
+  "Owner Retention Review Decision", "Retention Review Status (Auto)",
+  "Next Retention Review Date (IST)", "Owner Review Note (no unnecessary customer details)"
 ]);
+const RETENTION_TRACKING_SCHEMA_VERSION = "retention-review-90-days-v1";
 const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -193,7 +197,112 @@ async function ensureDriveClearedFolder(env, accessToken, rootId) {
 
 const RETENTION_REPORT_KEY = "retention-dry-run:latest";
 const RETENTION_REPORT_TTL_SECONDS = 90 * 24 * 60 * 60;
+const RETENTION_HOLD_REGISTER_KEY = "legal-holds:v1";
 const MAX_RETENTION_FOLDERS = 500;
+
+/**
+ * Parses a separately protected, owner-maintained legal-hold register.
+ * A missing, malformed or unreviewed register is never interpreted as "no holds".
+ */
+export function parseRetentionLegalHoldRegister(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === "") {
+    return { status: "missing", reviewedAt: null, folderIds: new Set() };
+  }
+
+  let value;
+  try {
+    value = typeof rawValue === "string" ? JSON.parse(rawValue) : rawValue;
+  } catch (_) {
+    return { status: "invalid", reviewedAt: null, folderIds: new Set() };
+  }
+
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      value.schemaVersion !== 1 ||
+      typeof value.reviewedAt !== "string" ||
+      !Number.isFinite(Date.parse(value.reviewedAt)) ||
+      !Array.isArray(value.folderIds) ||
+      value.folderIds.length > MAX_RETENTION_FOLDERS) {
+    return { status: "invalid", reviewedAt: null, folderIds: new Set() };
+  }
+
+  const folderIds = value.folderIds;
+  if (folderIds.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]{1,256}$/.test(id)) ||
+      new Set(folderIds).size !== folderIds.length) {
+    return { status: "invalid", reviewedAt: null, folderIds: new Set() };
+  }
+
+  return {
+    status: "configured",
+    reviewedAt: value.reviewedAt,
+    folderIds: new Set(folderIds)
+  };
+}
+
+/**
+ * Applies hold exclusions before age-band reporting. This remains report-only:
+ * even a valid register never makes a folder eligible for automatic deletion.
+ */
+export function summarizeRetentionFolders(folders, generatedAt, legalHoldRegister, truncated = false) {
+  const ageBuckets = {
+    "0-30-days": 0,
+    "31-90-days": 0,
+    "91-180-days": 0,
+    "181-365-days": 0,
+    "366-plus-days": 0
+  };
+  let unknownCreatedTime = 0;
+  let olderThan90Days = 0;
+  let olderThan180Days = 0;
+  let olderThan365Days = 0;
+  let legalHoldFoldersExcluded = 0;
+  const scannedFolderIds = new Set(folders.map(folder => String(folder?.id || "")));
+
+  for (const folder of folders) {
+    if (legalHoldRegister.status === "configured" && legalHoldRegister.folderIds.has(folder.id)) {
+      legalHoldFoldersExcluded += 1;
+      continue;
+    }
+    const created = Date.parse(folder.createdTime || "");
+    if (!Number.isFinite(created)) {
+      unknownCreatedTime += 1;
+      continue;
+    }
+    const ageDays = Math.max(0, Math.floor((generatedAt.getTime() - created) / 86_400_000));
+    if (ageDays <= 30) ageBuckets["0-30-days"] += 1;
+    else if (ageDays <= 90) ageBuckets["31-90-days"] += 1;
+    else if (ageDays <= 180) ageBuckets["91-180-days"] += 1;
+    else if (ageDays <= 365) ageBuckets["181-365-days"] += 1;
+    else ageBuckets["366-plus-days"] += 1;
+    if (ageDays > 90) olderThan90Days += 1;
+    if (ageDays > 180) olderThan180Days += 1;
+    if (ageDays > 365) olderThan365Days += 1;
+  }
+
+  const unmatchedLegalHoldEntries = legalHoldRegister.status === "configured"
+    ? [...legalHoldRegister.folderIds].filter(id => !scannedFolderIds.has(id)).length
+    : null;
+  const legalHoldReviewRequired = legalHoldRegister.status !== "configured" ||
+    unmatchedLegalHoldEntries > 0;
+  const retentionReviewBlocked = legalHoldReviewRequired || truncated || unknownCreatedTime > 0;
+
+  return {
+    scannedSubmissionFolders: folders.length,
+    unknownCreatedTime,
+    ageBuckets,
+    olderThan90Days,
+    olderThan180Days,
+    olderThan365Days,
+    legalHoldRegisterStatus: legalHoldRegister.status,
+    legalHoldRegisterReviewedAt: legalHoldRegister.reviewedAt,
+    registeredLegalHoldFolders: legalHoldRegister.status === "configured" ? legalHoldRegister.folderIds.size : null,
+    legalHoldFoldersExcluded,
+    unmatchedLegalHoldEntries,
+    legalHoldReviewRequired,
+    retentionReviewBlocked,
+    truncated,
+    deletionReady: false
+  };
+}
 
 async function listChildFoldersForRetention(accessToken, parentId, limit = MAX_RETENTION_FOLDERS) {
   const folders = [];
@@ -235,6 +344,17 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
 
   const accessToken = await driveAccessToken(env);
   const rootId = await ensureDriveRoot(env, accessToken);
+  let customerRegisterSchemaStatus = "not-checked";
+  try {
+    const migration = await ensureRetentionRegisterSchema(env, accessToken, rootId);
+    customerRegisterSchemaStatus = migration.status;
+  } catch (_) {
+    customerRegisterSchemaStatus = "migration-failed";
+    console.log(JSON.stringify({
+      event: "customer_register_schema_migration_blocked",
+      status: customerRegisterSchemaStatus
+    }));
+  }
   const quarantineId = await env.DRIVE_TOKEN_STORE.get("drive-quarantine-folder-id");
   const clearedId = await env.DRIVE_TOKEN_STORE.get("drive-cleared-folder-id");
   const rootListing = await listChildFoldersForRetention(accessToken, rootId, MAX_RETENTION_FOLDERS);
@@ -257,43 +377,21 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
 
   const scheduledMillis = Number(scheduledAt);
   const generatedAt = new Date(Number.isFinite(scheduledMillis) ? scheduledMillis : Date.now());
-  const ageBuckets = { "0-30-days": 0, "31-90-days": 0, "91-180-days": 0, "181-365-days": 0, "366-plus-days": 0 };
-  let unknownCreatedTime = 0;
-  let olderThan90Days = 0;
-  let olderThan180Days = 0;
-  let olderThan365Days = 0;
-
-  for (const folder of submissionFolders) {
-    const created = Date.parse(folder.createdTime || "");
-    if (!Number.isFinite(created)) {
-      unknownCreatedTime += 1;
-      continue;
-    }
-    const ageDays = Math.max(0, Math.floor((generatedAt.getTime() - created) / 86_400_000));
-    if (ageDays <= 30) ageBuckets["0-30-days"] += 1;
-    else if (ageDays <= 90) ageBuckets["31-90-days"] += 1;
-    else if (ageDays <= 180) ageBuckets["91-180-days"] += 1;
-    else if (ageDays <= 365) ageBuckets["181-365-days"] += 1;
-    else ageBuckets["366-plus-days"] += 1;
-    if (ageDays > 90) olderThan90Days += 1;
-    if (ageDays > 180) olderThan180Days += 1;
-    if (ageDays > 365) olderThan365Days += 1;
-  }
+  const legalHoldRegisterValue = env.RETENTION_HOLD_STORE && typeof env.RETENTION_HOLD_STORE.get === "function"
+    ? await env.RETENTION_HOLD_STORE.get(RETENTION_HOLD_REGISTER_KEY)
+    : null;
+  const legalHoldRegister = parseRetentionLegalHoldRegister(legalHoldRegisterValue);
+  const summary = summarizeRetentionFolders(submissionFolders, generatedAt, legalHoldRegister, truncated);
 
   const report = {
     schemaVersion: 1,
     generatedAt: generatedAt.toISOString(),
     mode: "dry-run-only",
     retentionPolicy: "not-approved",
-    scannedSubmissionFolders: submissionFolders.length,
-    unknownCreatedTime,
-    truncated,
-    ageBuckets,
-    olderThan90Days,
-    olderThan180Days,
-    olderThan365Days,
+    customerRegisterSchemaStatus,
+    ...summary,
     deletionsPerformed: 0,
-    note: "Age bands are for review only. They are not deletion deadlines. No customer data was changed."
+    note: "Age bands are for inventory only. The 90-day service-completion review is tracked in the private register. A missing or unverified legal-hold register blocks retention review. This report does not delete or move customer data."
   };
 
   await env.DRIVE_TOKEN_STORE.put(
@@ -305,6 +403,9 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
     event: "retention_dry_run_completed",
     scannedSubmissionFolders: report.scannedSubmissionFolders,
     unknownCreatedTime: report.unknownCreatedTime,
+    legalHoldRegisterStatus: report.legalHoldRegisterStatus,
+    legalHoldFoldersExcluded: report.legalHoldFoldersExcluded,
+    legalHoldReviewRequired: report.legalHoldReviewRequired,
     truncated: report.truncated,
     deletionsPerformed: 0
   }));
@@ -347,18 +448,25 @@ async function sheetsApi(accessToken, path, options = {}) {
 
 async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
   const cachedSheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
-  if (cachedSheetId) return cachedSheetId;
+  if (cachedSheetId) {
+    const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
+    if (schemaVersion !== RETENTION_TRACKING_SCHEMA_VERSION) {
+      await formatCustomerTrackingSheet(accessToken, cachedSheetId, expectedDriveOwner(env));
+      await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+    }
+    return cachedSheetId;
+  }
 
   let spreadsheetId = "";
   try {
     const created = await sheetsApi(accessToken, "/spreadsheets", {
       method: "POST",
       body: {
-        properties: { title: TRACKING_SHEET_TITLE },
+        properties: { title: TRACKING_SHEET_TITLE, locale: "en_IN", timeZone: "Asia/Kolkata" },
         sheets: [{
           properties: {
             title: TRACKING_TAB_TITLE,
-            gridProperties: { frozenRowCount: 4, hideGridlines: true },
+            gridProperties: { frozenRowCount: 4, hideGridlines: true, columnCount: 28 },
             tabColor: { red: 0.04, green: 0.12, blue: 0.20 }
           }
         }]
@@ -376,7 +484,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
       body: {}
     });
 
-    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:U4");
+    const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:AB4");
     await sheetsApi(accessToken,
       "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + headerRange + "?valueInputOption=RAW",
       {
@@ -384,8 +492,9 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
         body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
       }
     );
-    await formatCustomerTrackingSheet(accessToken, spreadsheetId);
+    await formatCustomerTrackingSheet(accessToken, spreadsheetId, expectedDriveOwner(env));
     await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
     return spreadsheetId;
   } catch (error) {
     if (spreadsheetId) await deleteDriveFile(accessToken, spreadsheetId);
@@ -394,7 +503,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
 }
 
 async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
-  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:U");
+  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:W");
   const result = await sheetsApi(accessToken,
     "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range +
       ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
@@ -409,21 +518,58 @@ async function appendCustomerTrackingRow(accessToken, spreadsheetId, row) {
   return result;
 }
 
-async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
+async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmail) {
+  const approvedOwnerEmail = String(ownerEmail || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(approvedOwnerEmail)) {
+    throw new Error("The approved document-storage owner is required to protect retention formula columns.");
+  }
   const spreadsheetPath = "/spreadsheets/" + encodeURIComponent(spreadsheetId);
-  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges,conditionalFormats)");
+  const fields = encodeURIComponent("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),bandedRanges(bandedRangeId,range),merges,conditionalFormats,protectedRanges(protectedRangeId,range,description))");
   const readSpreadsheet = () => sheetsApi(accessToken, spreadsheetPath + "?fields=" + fields);
   let spreadsheet = await readSpreadsheet();
   const sheet = (spreadsheet.sheets || []).find(item => item.properties?.title === TRACKING_TAB_TITLE);
   if (!sheet) throw new Error("The customer register tab could not be found.");
 
   const sheetId = sheet.properties.sheetId;
-  const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:U4");
+  await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
+    method: "POST",
+    body: {
+      requests: [{
+        updateSheetProperties: {
+          properties: { sheetId, gridProperties: { columnCount: 28 } },
+          fields: "gridProperties.columnCount"
+        }
+      }]
+    }
+  });
+  const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:AB4");
   const current = await sheetsApi(accessToken, spreadsheetPath + "/values/" + headerRange);
   const rows = Array.isArray(current.values) ? current.values : [];
   const isHeader = row => Array.isArray(row) && row[0] === TRACKING_HEADERS[0];
   const alreadyBranded = rows[0]?.[0] === "EASE CONSULTANCY" && isHeader(rows[3]);
   const headerAlreadyMoved = isHeader(rows[3]);
+  const currentHeaderRow = headerAlreadyMoved ? rows[3] : rows[0];
+  const expectedRetentionHeaders = TRACKING_HEADERS.slice(21);
+  const existingRetentionHeaders = expectedRetentionHeaders.map((_, index) =>
+    String(currentHeaderRow?.[21 + index] || "").trim()
+  );
+  const hasExistingRetentionHeaders = existingRetentionHeaders.some(Boolean);
+  if (hasExistingRetentionHeaders &&
+      expectedRetentionHeaders.some((header, index) => existingRetentionHeaders[index] !== header)) {
+    throw new Error("The private register already has different columns after Submission Status. No retention migration was applied; review the sheet before retrying.");
+  }
+  if (!hasExistingRetentionHeaders) {
+    const existingExtraCells = await sheetsApi(
+      accessToken,
+      spreadsheetPath + "/values/" + encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!V5:AB")
+    );
+    const hasExistingExtraData = (existingExtraCells.values || []).some(row =>
+      Array.isArray(row) && row.some(value => String(value ?? "").trim() !== "")
+    );
+    if (hasExistingExtraData) {
+      throw new Error("The private register contains data after Submission Status. No retention migration was applied; review the sheet before retrying.");
+    }
+  }
 
   if (!alreadyBranded && !headerAlreadyMoved) {
     if (!isHeader(rows[0])) {
@@ -445,12 +591,17 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   const brandValues = [
     ["EASE CONSULTANCY"],
     ["CLIENT SUBMISSION REGISTER  |  CUSTOMER ENQUIRY & DOCUMENT INTAKE"],
-    ["PRIVATE INTERNAL RECORD  •  Customer details and private Drive links. Share only with authorised team members."]
+    ["PRIVATE STAFF REGISTER  •  Staff: update V (Service Status); when Completed, enter W (actual completion date/time in IST). X calculates +90 days. Owner only: Y:AB review fields. No automatic deletion."]
   ];
   const brandRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:A3");
   await sheetsApi(accessToken, spreadsheetPath + "/values/" + brandRange + "?valueInputOption=RAW", {
     method: "PUT",
     body: { majorDimension: "ROWS", values: brandValues }
+  });
+  const headerWriteRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:AB4");
+  await sheetsApi(accessToken, spreadsheetPath + "/values/" + headerWriteRange + "?valueInputOption=RAW", {
+    method: "PUT",
+    body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
   });
 
   spreadsheet = await readSpreadsheet();
@@ -468,22 +619,22 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
   const ink = { red: 0.090, green: 0.165, blue: 0.235 };
   const muted = { red: 0.365, green: 0.431, blue: 0.510 };
   const pale = { red: 0.953, green: 0.969, blue: 0.988 };
-  const bodyRange = { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 };
-  const headerRow = { sheetId, startRowIndex: 3, endRowIndex: 4, startColumnIndex: 0, endColumnIndex: 21 };
+  const bodyRange = { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 28 };
+  const headerRow = { sheetId, startRowIndex: 3, endRowIndex: 4, startColumnIndex: 0, endColumnIndex: 28 };
   const requests = [
     {
       updateSheetProperties: {
         properties: {
           sheetId,
-          gridProperties: { frozenRowCount: 4, hideGridlines: true },
+          gridProperties: { frozenRowCount: 4, hideGridlines: true, columnCount: 28 },
           tabColor: navy
         },
-        fields: "gridProperties.frozenRowCount,gridProperties.hideGridlines,tabColor"
+        fields: "gridProperties.frozenRowCount,gridProperties.hideGridlines,gridProperties.columnCount,tabColor"
       }
     },
     {
       repeatCell: {
-        range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 },
+        range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 28 },
         cell: { userEnteredFormat: {
           backgroundColor: navy,
           horizontalAlignment: "LEFT",
@@ -495,7 +646,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     },
     {
       repeatCell: {
-        range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 },
+        range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 28 },
         cell: { userEnteredFormat: {
           backgroundColor: pale,
           horizontalAlignment: "LEFT",
@@ -507,7 +658,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     },
     {
       repeatCell: {
-        range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 },
+        range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 28 },
         cell: { userEnteredFormat: {
           backgroundColor: { red: 0.973, green: 0.976, blue: 0.980 },
           horizontalAlignment: "LEFT",
@@ -548,10 +699,10 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
         innerVertical: { style: "SOLID", color: { red: 0.80, green: 0.86, blue: 0.92 } }
       }
     },
-    { unmergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 } } },
+    { unmergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 28 } } },
     {
       setBasicFilter: {
-        filter: { range: { sheetId, startRowIndex: 3, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 21 } }
+        filter: { range: { sheetId, startRowIndex: 3, endRowIndex: rowCount, startColumnIndex: 0, endColumnIndex: 28 } }
       }
     },
     {
@@ -629,8 +780,10 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     requests.unshift({ deleteBanding: { bandedRangeId: banding.bandedRangeId } });
   }
   existingConditionalRules.forEach((rule, index) => {
-    const isStatusRule = (rule.ranges || []).some(range =>
-      range.sheetId === sheetId && range.startColumnIndex === 20 && range.endColumnIndex === 21
+    const isManagedStatusRule = (rule.ranges || []).some(range =>
+      range.sheetId === sheetId &&
+      ((range.startColumnIndex === 20 && range.endColumnIndex === 21) ||
+       (range.startColumnIndex === 25 && range.endColumnIndex === 26))
     );
     if (isStatusRule) requests.unshift({ deleteConditionalFormatRule: { sheetId, index } });
   });
@@ -646,12 +799,12 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     }
   });
   requests.push(
-    { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
-    { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } },
-    { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 21 }, mergeType: "MERGE_ALL" } }
+    { mergeCells: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 28 }, mergeType: "MERGE_ALL" } },
+    { mergeCells: { range: { sheetId, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: 28 }, mergeType: "MERGE_ALL" } },
+    { mergeCells: { range: { sheetId, startRowIndex: 2, endRowIndex: 3, startColumnIndex: 0, endColumnIndex: 28 }, mergeType: "MERGE_ALL" } }
   );
 
-  const widths = [165, 195, 165, 220, 135, 200, 330, 160, 120, 235, 155, 155, 155, 155, 155, 155, 155, 155, 250, 145, 245];
+  const widths = [165, 195, 165, 220, 135, 200, 330, 160, 120, 235, 155, 155, 155, 155, 155, 155, 155, 155, 250, 145, 245, 150, 185, 185, 245, 210, 185, 300];
   widths.forEach((pixelSize, index) => {
     requests.push({
       updateDimensionProperties: {
@@ -710,6 +863,172 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     }
   });
 
+  // Staff-maintained service status and completion timestamp drive the review date.
+  // Formula columns are protected so staff cannot accidentally overwrite the 90-day calculation.
+  const formulaDueDate = '=ARRAYFORMULA(IF((V5:V="Completed")*(W5:W<>""),W5:W+90,""))';
+  const formulaReviewStatus = '=ARRAYFORMULA(IF(A5:A="","",IF((V5:V="Completed")*(W5:W=""),"Missing completion date",IF(X5:X="","Not scheduled",IF(TODAY()<X5:X,"Not due",IF((Y5:Y="")+(Y5:Y="Not reviewed"),"Pending owner review",IF(Y5:Y="Retain — statutory/business/legal reason",IF((AA5:AA="")+(AB5:AB=""),"Retain — next review/note required","Retain — owner decision"),"Approved — manual action only")))))))';
+  requests.push(
+    {
+      updateSpreadsheetProperties: {
+        properties: { locale: "en_IN", timeZone: "Asia/Kolkata" },
+        fields: "locale,timeZone"
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 21, endColumnIndex: 22 },
+        rule: {
+          condition: { type: "ONE_OF_LIST", values: [
+            { userEnteredValue: "Received" },
+            { userEnteredValue: "In Progress" },
+            { userEnteredValue: "Awaiting Customer" },
+            { userEnteredValue: "Completed" },
+            { userEnteredValue: "On Hold" },
+            { userEnteredValue: "Cancelled" }
+          ] },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "Set the current service-work status. Select Completed only when the work is actually finished."
+        }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 22, endColumnIndex: 23 },
+        rule: {
+          condition: { type: "DATE_IS_VALID" },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "When Service Status is Completed, enter the actual completion date and time in IST. The 90-day review date is calculated automatically."
+        }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 24, endColumnIndex: 25 },
+        rule: {
+          condition: { type: "ONE_OF_LIST", values: [
+            { userEnteredValue: "Not reviewed" },
+            { userEnteredValue: "Retain — statutory/business/legal reason" },
+            { userEnteredValue: "Approved for deletion — manual action only" }
+          ] },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "Owner only: review applicable obligations and legal holds. Approval does not trigger deletion."
+        }
+      }
+    },
+    {
+      setDataValidation: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 26, endColumnIndex: 27 },
+        rule: {
+          condition: { type: "DATE_IS_VALID" },
+          strict: true,
+          showCustomUi: true,
+          inputMessage: "When retaining a record, enter the next review date."
+        }
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 22, endColumnIndex: 24 },
+        cell: { userEnteredFormat: { numberFormat: { type: "DATE_TIME", pattern: "dd-mmm-yyyy hh:mm" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 26, endColumnIndex: 27 },
+        cell: { userEnteredFormat: { numberFormat: { type: "DATE", pattern: "dd-mmm-yyyy" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 21, endColumnIndex: 22 },
+        cell: { userEnteredFormat: { horizontalAlignment: "CENTER", wrapStrategy: "WRAP" } },
+        fields: "userEnteredFormat(horizontalAlignment,wrapStrategy)"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 24, endColumnIndex: 26 },
+        cell: { userEnteredFormat: { horizontalAlignment: "CENTER", wrapStrategy: "WRAP" } },
+        fields: "userEnteredFormat(horizontalAlignment,wrapStrategy)"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: 5, startColumnIndex: 23, endColumnIndex: 24 },
+        cell: { userEnteredValue: { formulaValue: formulaDueDate } },
+        fields: "userEnteredValue"
+      }
+    },
+    {
+      repeatCell: {
+        range: { sheetId, startRowIndex: 4, endRowIndex: 5, startColumnIndex: 25, endColumnIndex: 26 },
+        cell: { userEnteredValue: { formulaValue: formulaReviewStatus } },
+        fields: "userEnteredValue"
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 25, endColumnIndex: 26 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Pending owner review" }] },
+            format: { backgroundColor: { red: 1, green: 0.953, blue: 0.835 }, textFormat: { foregroundColor: { red: 0.55, green: 0.32, blue: 0.03 }, bold: true } }
+          }
+        }
+      }
+    },
+    {
+      addConditionalFormatRule: {
+        index: 0,
+        rule: {
+          ranges: [{ sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 25, endColumnIndex: 26 }],
+          booleanRule: {
+            condition: { type: "TEXT_CONTAINS", values: [{ userEnteredValue: "Missing completion date" }] },
+            format: { backgroundColor: { red: 0.992, green: 0.89, blue: 0.88 }, textFormat: { foregroundColor: { red: 0.62, green: 0.14, blue: 0.14 }, bold: true } }
+          }
+        }
+      }
+    }
+  );
+
+  const existingProtectedRanges = updatedSheet.protectedRanges || [];
+  const retentionProtectionDescriptions = new Set([
+    "Ease Consultancy system-calculated 90-day review due date",
+    "Ease Consultancy owner-only retention review fields",
+    "Ease Consultancy system-calculated retention review status"
+  ]);
+  for (const protectedRange of existingProtectedRanges) {
+    if (retentionProtectionDescriptions.has(protectedRange.description)) {
+      requests.unshift({ deleteProtectedRange: { protectedRangeId: protectedRange.protectedRangeId } });
+    }
+  }
+  requests.push(
+    {
+      addProtectedRange: {
+        protectedRange: {
+          range: { sheetId, startRowIndex: 4, startColumnIndex: 23, endColumnIndex: 24 },
+          description: "Ease Consultancy system-calculated 90-day review due date",
+          editors: { users: [approvedOwnerEmail] }
+        }
+      }
+    },
+    {
+      addProtectedRange: {
+        protectedRange: {
+          range: { sheetId, startRowIndex: 4, startColumnIndex: 24, endColumnIndex: 28 },
+          description: "Ease Consultancy owner-only retention review fields",
+          editors: { users: [approvedOwnerEmail] }
+        }
+      }
+    }
+  );
+
   await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
     method: "POST",
     body: { requests }
@@ -719,6 +1038,39 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId) {
     body: { name: "Ease Consultancy | Client Enquiry Register" }
   });
   return { tab: TRACKING_TAB_TITLE, formattedRows: Math.max(0, rowCount - 4), columns: TRACKING_HEADERS.length, brandApplied: true };
+}
+
+async function ensureRetentionRegisterSchema(env, accessToken, rootId) {
+  let spreadsheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
+  if (!spreadsheetId) {
+    const params = new URLSearchParams({
+      q: "'" + rootId + "' in parents and name = '" + TRACKING_SHEET_TITLE +
+        "' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+      pageSize: "10",
+      fields: "files(id,name,mimeType)"
+    });
+    const listing = await driveApi(accessToken, "/files?" + params.toString());
+    const matches = Array.isArray(listing.files)
+      ? listing.files.filter(file =>
+          file && file.id &&
+          file.name === TRACKING_SHEET_TITLE &&
+          file.mimeType === "application/vnd.google-apps.spreadsheet"
+        )
+      : [];
+    if (matches.length === 0) return { status: "register-not-found" };
+    if (matches.length !== 1) return { status: "register-ambiguous" };
+    spreadsheetId = matches[0].id;
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
+  }
+
+  const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
+  if (schemaVersion === RETENTION_TRACKING_SCHEMA_VERSION) {
+    return { status: "current" };
+  }
+
+  await formatCustomerTrackingSheet(accessToken, spreadsheetId, expectedDriveOwner(env));
+  await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+  return { status: "migrated" };
 }
 
 function limitedBodyResponse(request, maxBytes) {
@@ -1168,7 +1520,9 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         (totalBytes / (1024 * 1024)).toFixed(2),
         files.length
           ? "Pending malware scan — quarantined; do not process"
-          : "Received — no files attached"
+          : "Received — no files attached",
+        "Received",
+        ""
       ];
       await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);
 

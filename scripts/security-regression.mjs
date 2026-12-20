@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { handleDriveDocumentUpload, handleDriveOAuthRoute, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
+import { handleDriveDocumentUpload, handleDriveOAuthRoute, parseRetentionLegalHoldRegister, summarizeRetentionFolders, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
 import worker from "../ease-ai-worker/index.js";
 
 const workerSource = await readFile(new URL("../ease-ai-worker/index.js", import.meta.url), "utf8");
@@ -15,6 +15,7 @@ const homepageSource = await readFile(new URL("../index.html", import.meta.url),
 const updatesPageSource = await readFile(new URL("../updates.html", import.meta.url), "utf8");
 const serviceGuideSource = await readFile(new URL("../ease-enquiry-context.js", import.meta.url), "utf8");
 const themeCssSource = await readFile(new URL("../ease-theme-system.css", import.meta.url), "utf8");
+const retentionStaffGuideSource = await readFile(new URL("../docs/STAFF-90-DAY-RETENTION-WORKFLOW.md", import.meta.url), "utf8");
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
   assert.match(workerSource, /const limit = 18_000/);
@@ -29,6 +30,35 @@ test("document intake enforces a stream cap before multipart parsing", () => {
   assert.match(driveSource, /MAX_FILES = 8/);
   assert.match(driveSource, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
   assert.match(driveSource, /MAX_TOTAL_BYTES = 20 \* 1024 \* 1024/);
+});
+
+test("private customer register supports 90-day review after staff marks service completed", () => {
+  for (const header of [
+    "Service Status",
+    "Service Completed At (IST)",
+    "Retention Review Due At (IST)",
+    "Owner Retention Review Decision",
+    "Retention Review Status (Auto)",
+    "Next Retention Review Date (IST)",
+    "Owner Review Note (no unnecessary customer details)"
+  ]) {
+    assert.ok(driveSource.includes(header), "missing register field: " + header);
+  }
+  assert.match(driveSource, /customer-tracking-schema-version/);
+  assert.match(driveSource, /A4:AB4/);
+  assert.match(driveSource, /A4:W/);
+  assert.match(driveSource, /ARRAYFORMULA/);
+  assert.match(driveSource, /W5:W\+90/);
+  assert.match(driveSource, /Pending owner review/);
+  assert.match(driveSource, /Missing completion date/);
+  assert.match(driveSource, /Approved — manual action only/);
+  assert.match(driveSource, /DATE_IS_VALID/);
+  assert.match(driveSource, /addProtectedRange/);
+  assert.match(driveSource, /Asia\/Kolkata/);
+  assert.match(driveSource, /deletionsPerformed: 0/);
+  assert.match(driveSource, /No retention migration was applied/);
+  assert.match(retentionStaffGuideSource, /never open or process a quarantined upload/i);
+  assert.match(retentionStaffGuideSource, /manual action only/);
 });
 
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
@@ -566,7 +596,80 @@ test("document submissions with attachments are placed in a private malware quar
 test("scheduled retention reporting is dry-run only and does not delete customer files", () => {
   assert.match(workerSource, /async scheduled\(controller, env, ctx\)/);
   assert.match(driveSource, /retention-dry-run:latest/);
+  assert.match(driveSource, /RETENTION_HOLD_STORE/);
+  assert.match(driveSource, /ensureRetentionRegisterSchema\(env, accessToken, rootId\)/);
+  assert.match(driveSource, /register-not-found/);
+  assert.match(driveSource, /register-ambiguous/);
+  assert.match(driveSource, /customerRegisterSchemaStatus/);
   assert.match(driveSource, /retentionPolicy: "not-approved"/);
   assert.match(driveSource, /deletionsPerformed: 0/);
-  assert.match(driveSource, /Age bands are for review only/);
+  assert.match(driveSource, /deletionReady: false/);
+  assert.match(driveSource, /Age bands are for inventory only/);
+});
+
+test("legal-hold register fails closed when missing, malformed or incomplete", () => {
+  assert.equal(parseRetentionLegalHoldRegister(null).status, "missing");
+  assert.equal(parseRetentionLegalHoldRegister("{bad-json").status, "invalid");
+  assert.equal(parseRetentionLegalHoldRegister(JSON.stringify({
+    schemaVersion: 2, reviewedAt: "2026-12-20T00:00:00.000Z", folderIds: []
+  })).status, "invalid");
+  assert.equal(parseRetentionLegalHoldRegister(JSON.stringify({
+    schemaVersion: 1, reviewedAt: "not-a-date", folderIds: []
+  })).status, "invalid");
+  assert.equal(parseRetentionLegalHoldRegister(JSON.stringify({
+    schemaVersion: 1, reviewedAt: "2026-12-20T00:00:00.000Z", folderIds: ["folder_123", "folder_123"]
+  })).status, "invalid");
+});
+
+test("retention summary excludes legal-hold folders and never marks deletion ready", () => {
+  const reviewedAt = "2026-12-20T03:00:00.000Z";
+  const register = parseRetentionLegalHoldRegister(JSON.stringify({
+    schemaVersion: 1, reviewedAt, folderIds: ["held_folder_123"]
+  }));
+  const summary = summarizeRetentionFolders([
+    { id: "held_folder_123", createdTime: "2020-01-01T00:00:00.000Z" },
+    { id: "active_folder_456", createdTime: "2026-12-19T00:00:00.000Z" }
+  ], new Date("2026-12-20T03:00:00.000Z"), register, false);
+
+  assert.equal(summary.legalHoldRegisterStatus, "configured");
+  assert.equal(summary.legalHoldRegisterReviewedAt, reviewedAt);
+  assert.equal(summary.legalHoldFoldersExcluded, 1);
+  assert.equal(summary.unmatchedLegalHoldEntries, 0);
+  assert.equal(summary.scannedSubmissionFolders, 2);
+  assert.equal(summary.ageBuckets["0-30-days"], 1);
+  assert.equal(summary.ageBuckets["366-plus-days"], 0);
+  assert.equal(summary.olderThan90Days, 0);
+  assert.equal(summary.legalHoldReviewRequired, false);
+  assert.equal(summary.deletionReady, false);
+});
+
+test("missing or unmatched legal-hold entries block retention review", () => {
+  const folders = [{ id: "submission_123", createdTime: "2026-12-19T00:00:00.000Z" }];
+  const missing = summarizeRetentionFolders(
+    folders, new Date("2026-12-20T03:00:00.000Z"),
+    parseRetentionLegalHoldRegister(null), false
+  );
+  assert.equal(missing.legalHoldReviewRequired, true);
+  assert.equal(missing.retentionReviewBlocked, true);
+  assert.equal(missing.deletionReady, false);
+
+  const unmatched = summarizeRetentionFolders(
+    folders, new Date("2026-12-20T03:00:00.000Z"),
+    parseRetentionLegalHoldRegister(JSON.stringify({
+      schemaVersion: 1, reviewedAt: "2026-12-20T00:00:00.000Z", folderIds: ["not_in_scanned_tree"]
+    })), false
+  );
+  assert.equal(unmatched.unmatchedLegalHoldEntries, 1);
+  assert.equal(unmatched.legalHoldReviewRequired, true);
+  assert.equal(unmatched.deletionReady, false);
+
+  const reviewedEmpty = parseRetentionLegalHoldRegister(JSON.stringify({
+    schemaVersion: 1, reviewedAt: "2026-12-20T00:00:00.000Z", folderIds: []
+  }));
+  const truncated = summarizeRetentionFolders(
+    folders, new Date("2026-12-20T03:00:00.000Z"), reviewedEmpty, true
+  );
+  assert.equal(truncated.legalHoldReviewRequired, false);
+  assert.equal(truncated.retentionReviewBlocked, true);
+  assert.equal(truncated.deletionReady, false);
 });
