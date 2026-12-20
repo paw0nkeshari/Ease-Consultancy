@@ -628,4 +628,14 @@ test("missing or unmatched legal-hold entries block retention review", () => {
   assert.equal(unmatched.unmatchedLegalHoldEntries, 1);
   assert.equal(unmatched.legalHoldReviewRequired, true);
   assert.equal(unmatched.deletionReady, false);
+
+  const reviewedEmpty = parseRetentionLegalHoldRegister(JSON.stringify({
+    schemaVersion: 1, reviewedAt: "2026-12-20T00:00:00.000Z", folderIds: []
+  }));
+  const truncated = summarizeRetentionFolders(
+    folders, new Date("2026-12-20T03:00:00.000Z"), reviewedEmpty, true
+  );
+  assert.equal(truncated.legalHoldReviewRequired, false);
+  assert.equal(truncated.retentionReviewBlocked, true);
+  assert.equal(truncated.deletionReady, false);
 });
