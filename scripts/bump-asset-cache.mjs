@@ -32,13 +32,13 @@ const primaryNavigationItems = [
 const primaryNavigationHrefs = new Set(primaryNavigationItems.map(([, href]) => href));
 
 function normalizePrimaryNavigation(html, filePath) {
-  const navListPattern = /<ul\\b(?=[^>]*\\bid=["']navLinks["'])[^>]*>[\\s\\S]*?<\\/ul>/i;
+  const navListPattern = /<ul\b(?=[^>]*\bid=["']navLinks["'])[^>]*>[\s\S]*?<\/ul>/i;
   return html.replace(navListPattern, listMarkup => {
-    const openingTag = listMarkup.match(/^<ul\\b[^>]*>/i)?.[0];
+    const openingTag = listMarkup.match(/^<ul\b[^>]*>/i)?.[0];
     if (!openingTag) return listMarkup;
 
     const activeMatch = listMarkup.match(
-      /<a\\b(?=[^>]*(?:\\bclass=["'][^"']*\\bactive\\b|aria-current=["']page["']))(?=[^>]*\\bhref=["']([^"']+)["'])[^>]*>/i
+      /<a\b(?=[^>]*(?:\bclass=["'][^"']*\bactive\b|aria-current=["']page["']))(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/i
     );
     const currentPage = path.posix.basename(filePath).toLowerCase();
     const pageActiveMap = {
@@ -54,10 +54,10 @@ function normalizePrimaryNavigation(html, filePath) {
     let activeHref = pageActiveMap[currentPage] || (activeMatch?.[1] || "").trim();
     if (!primaryNavigationHrefs.has(activeHref)) activeHref = "";
 
-    const submitItem = listMarkup.match(/<li\\b[^>]*class=["'][^"']*ease-submit-documents-item[^"']*["'][^>]*>[\\s\\S]*?<\\/li>/i)?.[0] || "";
-    const searchItem = listMarkup.match(/<li\\b[^>]*class=["'][^"']*ease-nav-search-item[^"']*["'][^>]*>[\\s\\S]*?<\\/li>/i)?.[0] || "";
+    const submitItem = listMarkup.match(/<li\b[^>]*class=["'][^"']*ease-submit-documents-item[^"']*["'][^>]*>[\s\S]*?<\/li>/i)?.[0] || "";
+    const searchItem = listMarkup.match(/<li\b[^>]*class=["'][^"']*ease-nav-search-item[^"']*["'][^>]*>[\s\S]*?<\/li>/i)?.[0] || "";
     const modeToggleItem = listMarkup.match(
-      /<li\\b[^>]*>(?:(?!<li\\b)[\\s\\S])*?id=["']modeToggle["'](?:(?!<li\\b)[\\s\\S])*?<\\/li>/i
+      /<li\b[^>]*>(?:(?!<li\b)[\s\S])*?id=["']modeToggle["'](?:(?!<li\b)[\s\S])*?<\/li>/i
     )?.[0] || "";
 
     const navItems = primaryNavigationItems.map(([label, href]) => {
@@ -65,7 +65,7 @@ function normalizePrimaryNavigation(html, filePath) {
       return '<li><a' + active + ' href="' + href + '">' + label + "</a></li>";
     });
     const utilityItems = [submitItem, searchItem, modeToggleItem].filter(Boolean);
-    return openingTag + "\\n" + navItems.concat(utilityItems).join("\\n") + "\\n</ul>";
+    return openingTag + "\n" + navItems.concat(utilityItems).join("\n") + "\n</ul>";
   });
 }
 
