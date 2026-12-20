@@ -26,3 +26,15 @@ if (Array.isArray(window.EASE_HEADING_INDEX)) {
     {heading:"Startup & Business Advisory",file:"index.html",title:"Ease Consultancy | Accounting, Taxation & Financial Advisory",level:"H3",href:"index.html#quick-startup-business"}
   );
 }
+
+/* The former owner-profile route now redirects to About Us; keep it out of public search. */
+if (window.EASE_HEADING_TITLES) {
+  delete window.EASE_HEADING_TITLES["Owner Profile Page.html"];
+}
+if (Array.isArray(window.EASE_HEADING_INDEX)) {
+  window.EASE_HEADING_INDEX = window.EASE_HEADING_INDEX.filter(item => {
+    const file = String(item && item.file || "");
+    const href = String(item && item.href || "");
+    return !/owner(?:%20|\\s|[-_])profile(?:%20|\\s|[-_])page\\.html/i.test(file + " " + href);
+  });
+}
