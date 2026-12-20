@@ -29,13 +29,13 @@
 
 ## Owner-only fields
 
-The owner controls columns **Y:AB**:
+The owner edits columns **Y, AA and AB**. Column **Z** is a system-calculated status field and is protected:
 
 - **Y — Owner Retention Review Decision:** Not reviewed; Retain — statutory/business/legal reason; or Approved for deletion — manual action only.
 - **AA — Next Retention Review Date (IST):** required when a record must be retained for a further period.
 - **AB — Owner Review Note:** brief, non-sensitive reason/category only. Do not repeat customer names, phone numbers, email addresses, document names, Drive links, or document contents.
 
-Columns X and Z contain system formulas. The proposed Worker protects X and Y:AB so ordinary staff editors cannot alter the calculated due date or owner-only decisions.
+Columns X and Z contain system formulas and are protected. The proposed Worker also protects Y, AA and AB so ordinary staff editors cannot alter owner-only decisions or notes.
 
 ## Existing submissions
 
