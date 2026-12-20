@@ -454,7 +454,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
         sheets: [{
           properties: {
             title: TRACKING_TAB_TITLE,
-            gridProperties: { frozenRowCount: 4, hideGridlines: true },
+            gridProperties: { frozenRowCount: 4, hideGridlines: true, columnCount: 28 },
             tabColor: { red: 0.04, green: 0.12, blue: 0.20 }
           }
         }]
@@ -519,6 +519,17 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   if (!sheet) throw new Error("The customer register tab could not be found.");
 
   const sheetId = sheet.properties.sheetId;
+  await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
+    method: "POST",
+    body: {
+      requests: [{
+        updateSheetProperties: {
+          properties: { sheetId, gridProperties: { columnCount: 28 } },
+          fields: "gridProperties.columnCount"
+        }
+      }]
+    }
+  });
   const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:AB4");
   const current = await sheetsApi(accessToken, spreadsheetPath + "/values/" + headerRange);
   const rows = Array.isArray(current.values) ? current.values : [];
@@ -955,7 +966,8 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   const existingProtectedRanges = updatedSheet.protectedRanges || [];
   const retentionProtectionDescriptions = new Set([
     "Ease Consultancy system-calculated 90-day review due date",
-    "Ease Consultancy owner-only retention review fields"
+    "Ease Consultancy owner-only retention review fields",
+    "Ease Consultancy system-calculated retention review status"
   ]);
   for (const protectedRange of existingProtectedRanges) {
     if (retentionProtectionDescriptions.has(protectedRange.description)) {
