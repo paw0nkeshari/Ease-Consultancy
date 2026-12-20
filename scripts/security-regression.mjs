@@ -181,7 +181,10 @@ test("upload validation rejects legacy Office formats and checks DOCX/XLSX ZIP s
 
 test("official update links stay accessible on the dedicated updates page", () => {
   const links = [...updatesPageSource.matchAll(/<a\s+aria-label="([^"]+)"\s+class="update-read"/g)];
-  assert.equal(links.length, 13, "dedicated updates page must retain all 13 official update cards");
+  assert.ok(links.length >= 13, `dedicated updates page must retain at least 13 official update cards; found ${links.length}`);
+  const visibleCount = updatesPageSource.match(/<p aria-live="polite" class="updates-status" id="updates-status">Showing (\d+) updates\.<\/p>/);
+  assert.ok(visibleCount, "dedicated updates page must expose its visible update count");
+  assert.equal(Number(visibleCount[1]), links.length, "visible update count must match the number of official update cards");
   for (const [, accessibleName] of links) assert.match(accessibleName, /^View official update\b/);
   assert.match(updatesPageSource, />View official update\s*<i/);
   assert.match(homepageSource, /href="updates\.html"/, "homepage navigation must link to the dedicated updates page");
