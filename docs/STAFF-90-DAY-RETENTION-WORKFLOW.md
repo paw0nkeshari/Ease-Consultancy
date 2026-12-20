@@ -16,9 +16,9 @@
    - On Hold
    - Cancelled
 5. Select **Completed** only after the actual service work is finished.
-5. When selecting Completed, enter the actual completion date and time in India Standard Time in **column W — Service Completed At (IST)**. Do not use the upload date, download date, folder creation date, or an estimated date.
-6. Check **column X — Retention Review Due At (IST)**. The protected formula calculates 90 calendar days after the date/time in W. Do not edit this formula column.
-7. **Column Z — Retention Review Status (Auto)** shows the current review state:
+6. When selecting Completed, enter the actual completion date and time in India Standard Time in **column W — Service Completed At (IST)**. Do not use the upload date, download date, folder creation date, or an estimated date.
+7. Check **column X — Retention Review Due At (IST)**. The protected formula calculates 90 calendar days after the date/time in W. Do not edit this formula column.
+8. **Column Z — Retention Review Status (Auto)** shows the current review state:
    - `Missing completion date`: V is Completed, but W is blank. Enter the actual completion timestamp.
    - `Not scheduled`: service is not completed, or no completion timestamp is entered.
    - `Not due`: the 90-day review date has not arrived.
@@ -39,7 +39,9 @@ Columns X and Z contain system formulas and are protected. The proposed Worker a
 
 ## Existing submissions
 
-When the schema migration is deployed, existing rows receive the new columns but the system does not guess historical service-completion dates. Review old records individually. Enter a date only when the actual completion date is known and can be supported. Otherwise leave them unscheduled and ask the owner to review.
+After deployment, the next daily retention run attempts a non-destructive migration of the existing private register. It proceeds only if exactly one matching spreadsheet is found under the approved private Drive root. If there is no matching register or more than one match, the Worker reports the status and does not create a duplicate or overwrite a sheet. A new submission can also trigger the same migration.
+
+Existing rows receive the new columns without being rewritten. The system does not guess historical service-completion dates. Review old records individually. Enter a date only when the actual completion date is known and can be supported. Otherwise leave them unscheduled and ask the owner to review.
 
 ## Important safeguards
 
@@ -52,4 +54,4 @@ When the schema migration is deployed, existing rows receive the new columns but
 
 ## Rollout note
 
-This guide describes the proposed workflow in the review branch. It does not mean the production register has already been modified. The Worker must be merged and deployed; then the next submission triggers the non-destructive schema migration. The owner must verify the actual private Sheet before staff begin using the new columns.
+This guide describes the proposed workflow in the review branch. It does not mean the production register has already been modified. The Worker must be merged and deployed; the next scheduled retention run or new submission attempts the non-destructive schema migration. The owner must verify the actual private Sheet, review the active legal-hold register, and confirm the calculated due date with a dummy-only row before staff begin using the new columns.
