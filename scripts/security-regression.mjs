@@ -31,6 +31,32 @@ test("document intake enforces a stream cap before multipart parsing", () => {
   assert.match(driveSource, /MAX_TOTAL_BYTES = 20 \* 1024 \* 1024/);
 });
 
+test("private customer register supports 90-day review after staff marks service completed", () => {
+  for (const header of [
+    "Service Status",
+    "Service Completed At (IST)",
+    "Retention Review Due At (IST)",
+    "Owner Retention Review Decision",
+    "Retention Review Status (Auto)",
+    "Next Retention Review Date (IST)",
+    "Owner Review Note (no unnecessary customer details)"
+  ]) {
+    assert.ok(driveSource.includes(header), "missing register field: " + header);
+  }
+  assert.match(driveSource, /customer-tracking-schema-version/);
+  assert.match(driveSource, /A4:AB4/);
+  assert.match(driveSource, /A4:W/);
+  assert.match(driveSource, /ARRAYFORMULA/);
+  assert.match(driveSource, /W5:W\+90/);
+  assert.match(driveSource, /Pending owner review/);
+  assert.match(driveSource, /Missing completion date/);
+  assert.match(driveSource, /Approved — manual action only/);
+  assert.match(driveSource, /DATE_IS_VALID/);
+  assert.match(driveSource, /addProtectedRange/);
+  assert.match(driveSource, /Asia\/Kolkata/);
+  assert.match(driveSource, /deletionsPerformed: 0/);
+});
+
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
   const writes = [];
   const response = await handleDriveOAuthRoute(
