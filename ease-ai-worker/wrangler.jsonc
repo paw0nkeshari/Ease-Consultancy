@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ease-consultancy-ai",
+  "main": "index.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "previews": {
+    "vars": {
+      "ALLOWED_ORIGINS": "https://preview.invalid"
+    }
+  }
+}
