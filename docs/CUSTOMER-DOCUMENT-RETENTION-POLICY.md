@@ -2,7 +2,7 @@
 
 **Policy decision recorded:** 20 December 2026  
 **Chosen review period:** 90 calendar days after the related service is marked completed.  
-**Operational status:** Policy preference documented; automatic tracking and deletion are not active.
+**Operational status:** Policy documented. A staff-operated register workflow is implemented in the open review branch; it is not live until the branch is merged and the Worker is deployed. Deletion remains disabled.
 
 ## 1. When the 90-day period starts
 
@@ -23,14 +23,19 @@ The operational register needs these staff-maintained fields for each submission
 
 | Field | Required value |
 |---|---|
-| Service Status | Current operational state; use `Completed` only when the service is actually finished |
-| Service Completed At (IST) | Exact completion date/time entered by authorised staff |
-| Retention Review Due At (IST) | Service completion timestamp plus 90 calendar days |
-| Retention Review Status | `Not due`, `Pending owner review`, `Retain — legal/statutory/business reason`, or `Approved for deletion` |
+| Service Status (private register column V) | Staff selects the current work state; use `Completed` only when the service is actually finished |
+| Service Completed At (IST) (column W) | Staff manually enters the actual completion date and time in IST when marking the service Completed |
+| Retention Review Due At (IST) (protected column X) | Formula-calculated as the completion timestamp plus 90 calendar days |
+| Owner Retention Review Decision (owner-only column Y) | `Not reviewed`, `Retain — statutory/business/legal reason`, or `Approved for deletion — manual action only` |
+| Retention Review Status (protected column Z) | Automatically shows missing completion date, not scheduled, not due, pending owner review, retain follow-up needed, retained, or approved for manual action |
+| Next Retention Review Date (owner-only column AA) | Required when the owner chooses to retain the record for a further period |
+| Owner Review Note (owner-only column AB) | Brief non-sensitive reason/category; do not repeat customer details or document contents |
 
-Do not derive the completion date from Drive folder metadata. Do not put customer names, email addresses, document names, private links, or file contents in the Cloudflare legal-hold register.
+The register keeps the existing Submission Status column U separate from the new service-work status in V. Staff updates V and W. The owner controls Y:AB. Formula columns X and Z are protected. The spreadsheet is set to India locale and Asia/Kolkata time zone.
 
-**Implementation gap:** The currently deployed intake flow records submission details and an operational submission status, but it does not yet capture a verified service-completion timestamp or calculate a 90-day review date. Until a reviewed release adds and verifies those fields, staff must not treat the 90-day period as automatically tracked by the Worker. The current Worker age-band report uses Drive folder creation dates for inventory only; those age bands are not this policy.
+The Worker will add these columns and formulas to the existing private register the first time a new submission is processed after the reviewed Worker version is deployed. This migration updates headers and formatting without rewriting existing customer rows. Existing records will need staff/owner review; the system must not guess completion dates from upload dates or folder creation times.
+
+**Important limitation:** Staff manually enter the exact completion timestamp in W; the system does not automatically timestamp a staff click. The 90-day due date and review-status columns calculate automatically after that timestamp is entered. This is a private Google Sheet workflow, not a separate staff portal. Until the reviewed PR is merged, deployed, and confirmed against the private register, these controls are not live. The current Worker age-band report still uses Drive folder creation dates for inventory only; those age bands are not this policy.
 
 ## 3. Review at day 90
 
@@ -72,10 +77,10 @@ The current Worker must remain report-only. Keep `deletionReady: false`, `deleti
 |---|---|
 | Customer upload to private Google Drive | Existing intake capability |
 | Staff processing within the service workflow | Operational business process |
-| Service-completion timestamp captured by Worker | Not implemented/verified |
-| 90-day due date calculated from completion | Not implemented/verified |
-| Day-90 owner review workflow | Policy defined; operational workflow not automated |
+| Service-completion timestamp | Staff-entered in IST in the proposed private register; not auto-captured |
+| 90-day due date | Formula included in the review branch; not production verified |
+| Day-90 owner review workflow | Owner-only decision, next-review date and note fields included in the review branch; not production verified |
 | Legal-hold code path | In review branch; not deployed |
 | Automatic deletion | Disabled |
 
-This policy documents the owner's selected 90-day review period. It does not claim that the currently deployed website or Worker enforces that period. Any implementation must be reviewed, tested, and separately deployed before being described as live.
+This policy documents the owner's selected 90-day review period. The proposed code is still in an open draft PR and is not active in production. After merge and Worker deployment, the first new submission triggers a non-destructive register schema migration; production verification must confirm the columns, formulas, protections, and a dummy-only calculation before staff use it. It must not be described as live before that verification.
