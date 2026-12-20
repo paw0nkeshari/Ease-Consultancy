@@ -697,6 +697,18 @@ body.dark .updates-window .update-badge,body.midnight .updates-window .update-ba
 body.dark .updates-window .update-row-meta,body.midnight .updates-window .update-row-meta,body.theme-midnight .updates-window .update-row-meta{color:#C1CDC6}
 .updates-window .update-read{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;margin-top:auto;padding-top:9px;border-top:1px solid #DED8CC;color:#294737;font-size:9px;font-weight:800;text-decoration:none}
 .updates-window .update-read i{flex:0 0 auto}
+/* WCAG 2.2 target size: make the secondary circular links and card actions comfortably tappable. */
+.updates-window .update-row-main p.update-row-meta a,
+.updates-window .update-read{
+ display:inline-flex;
+ align-items:center;
+ min-height:24px;
+ padding-block:6px;
+ line-height:1.4;
+}
+.updates-window .update-row-main p.update-row-meta a{
+ padding-inline:3px;
+}
 .updates-window .update-read:hover{text-decoration:underline}
 body.dark .updates-window .update-read,body.midnight .updates-window .update-read,body.theme-midnight .updates-window .update-read{border-color:#43564A;color:#B7D8C0}
 .updates-window .update-row[hidden]{display:none!important}
