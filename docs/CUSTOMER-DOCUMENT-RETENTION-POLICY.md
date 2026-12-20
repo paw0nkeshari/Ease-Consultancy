@@ -31,7 +31,7 @@ The operational register needs these staff-maintained fields for each submission
 | Next Retention Review Date (owner-only column AA) | Required when the owner chooses to retain the record for a further period |
 | Owner Review Note (owner-only column AB) | Brief non-sensitive reason/category; do not repeat customer details or document contents |
 
-The register keeps the existing Submission Status column U separate from the new service-work status in V. Staff updates V and W. The owner controls Y:AB. Formula columns X and Z are protected. The spreadsheet is set to India locale and Asia/Kolkata time zone.
+The register keeps the existing Submission Status column U separate from the new service-work status in V. Staff updates V and W. The owner edits Y, AA and AB; Z is a protected automatic status formula. Formula columns X and Z are protected. The spreadsheet is set to India locale and Asia/Kolkata time zone.
 
 The Worker will add these columns and formulas to the existing private register the first time a new submission is processed after the reviewed Worker version is deployed. This migration updates headers and formatting without rewriting existing customer rows. Existing records will need staff/owner review; the system must not guess completion dates from upload dates or folder creation times.
 
