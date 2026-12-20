@@ -15,6 +15,7 @@ const homepageSource = await readFile(new URL("../index.html", import.meta.url),
 const updatesPageSource = await readFile(new URL("../updates.html", import.meta.url), "utf8");
 const serviceGuideSource = await readFile(new URL("../ease-enquiry-context.js", import.meta.url), "utf8");
 const themeCssSource = await readFile(new URL("../ease-theme-system.css", import.meta.url), "utf8");
+const retentionStaffGuideSource = await readFile(new URL("../docs/STAFF-90-DAY-RETENTION-WORKFLOW.md", import.meta.url), "utf8");
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
   assert.match(workerSource, /const limit = 18_000/);
@@ -55,6 +56,9 @@ test("private customer register supports 90-day review after staff marks service
   assert.match(driveSource, /addProtectedRange/);
   assert.match(driveSource, /Asia\/Kolkata/);
   assert.match(driveSource, /deletionsPerformed: 0/);
+  assert.match(driveSource, /No retention migration was applied/);
+  assert.match(retentionStaffGuideSource, /never open or process a quarantined upload/i);
+  assert.match(retentionStaffGuideSource, /manual action only/);
 });
 
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
