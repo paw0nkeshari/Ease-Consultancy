@@ -546,12 +546,17 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   const brandValues = [
     ["EASE CONSULTANCY"],
     ["CLIENT SUBMISSION REGISTER  |  CUSTOMER ENQUIRY & DOCUMENT INTAKE"],
-    ["PRIVATE STAFF REGISTER  •  Set Service Status. When Completed, enter the exact completion date/time in IST. The 90-day review date is calculated automatically. Owner review is required; no automatic deletion."]
+    ["PRIVATE STAFF REGISTER  •  Staff: update V (Service Status); when Completed, enter W (actual completion date/time in IST). X calculates +90 days. Owner only: Y:AB review fields. No automatic deletion."]
   ];
   const brandRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:A3");
   await sheetsApi(accessToken, spreadsheetPath + "/values/" + brandRange + "?valueInputOption=RAW", {
     method: "PUT",
     body: { majorDimension: "ROWS", values: brandValues }
+  });
+  const headerWriteRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:AB4");
+  await sheetsApi(accessToken, spreadsheetPath + "/values/" + headerWriteRange + "?valueInputOption=RAW", {
+    method: "PUT",
+    body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
   });
 
   spreadsheet = await readSpreadsheet();
@@ -730,8 +735,10 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
     requests.unshift({ deleteBanding: { bandedRangeId: banding.bandedRangeId } });
   }
   existingConditionalRules.forEach((rule, index) => {
-    const isStatusRule = (rule.ranges || []).some(range =>
-      range.sheetId === sheetId && range.startColumnIndex === 20 && range.endColumnIndex === 21
+    const isManagedStatusRule = (rule.ranges || []).some(range =>
+      range.sheetId === sheetId &&
+      ((range.startColumnIndex === 20 && range.endColumnIndex === 21) ||
+       (range.startColumnIndex === 25 && range.endColumnIndex === 26))
     );
     if (isStatusRule) requests.unshift({ deleteConditionalFormatRule: { sheetId, index } });
   });
@@ -948,7 +955,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   const existingProtectedRanges = updatedSheet.protectedRanges || [];
   const retentionProtectionDescriptions = new Set([
     "Ease Consultancy system-calculated 90-day review due date",
-    "Ease Consultancy system-calculated retention review status"
+    "Ease Consultancy owner-only retention review fields"
   ]);
   for (const protectedRange of existingProtectedRanges) {
     if (retentionProtectionDescriptions.has(protectedRange.description)) {
@@ -959,7 +966,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
     {
       addProtectedRange: {
         protectedRange: {
-          range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 23, endColumnIndex: 24 },
+          range: { sheetId, startRowIndex: 4, startColumnIndex: 23, endColumnIndex: 24 },
           description: "Ease Consultancy system-calculated 90-day review due date",
           editors: { users: [approvedOwnerEmail] }
         }
@@ -968,8 +975,8 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
     {
       addProtectedRange: {
         protectedRange: {
-          range: { sheetId, startRowIndex: 4, endRowIndex: rowCount, startColumnIndex: 25, endColumnIndex: 26 },
-          description: "Ease Consultancy system-calculated retention review status",
+          range: { sheetId, startRowIndex: 4, startColumnIndex: 24, endColumnIndex: 28 },
+          description: "Ease Consultancy owner-only retention review fields",
           editors: { users: [approvedOwnerEmail] }
         }
       }
