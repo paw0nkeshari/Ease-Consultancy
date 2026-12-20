@@ -597,6 +597,10 @@ test("scheduled retention reporting is dry-run only and does not delete customer
   assert.match(workerSource, /async scheduled\(controller, env, ctx\)/);
   assert.match(driveSource, /retention-dry-run:latest/);
   assert.match(driveSource, /RETENTION_HOLD_STORE/);
+  assert.match(driveSource, /ensureRetentionRegisterSchema\(env, accessToken, rootId\)/);
+  assert.match(driveSource, /register-not-found/);
+  assert.match(driveSource, /register-ambiguous/);
+  assert.match(driveSource, /customerRegisterSchemaStatus/);
   assert.match(driveSource, /retentionPolicy: "not-approved"/);
   assert.match(driveSource, /deletionsPerformed: 0/);
   assert.match(driveSource, /deletionReady: false/);
