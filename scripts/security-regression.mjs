@@ -600,7 +600,7 @@ test("scheduled retention reporting is dry-run only and does not delete customer
   assert.match(driveSource, /retentionPolicy: "not-approved"/);
   assert.match(driveSource, /deletionsPerformed: 0/);
   assert.match(driveSource, /deletionReady: false/);
-  assert.match(driveSource, /Age bands are for review only/);
+  assert.match(driveSource, /Age bands are for inventory only/);
 });
 
 test("legal-hold register fails closed when missing, malformed or incomplete", () => {
