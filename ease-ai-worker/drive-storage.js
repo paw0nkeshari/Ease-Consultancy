@@ -278,7 +278,8 @@ export function summarizeRetentionFolders(folders, generatedAt, legalHoldRegiste
     ? [...legalHoldRegister.folderIds].filter(id => !scannedFolderIds.has(id)).length
     : null;
   const legalHoldReviewRequired = legalHoldRegister.status !== "configured" ||
-    unmatchedLegalHoldEntries > 0 || truncated || unknownCreatedTime > 0;
+    unmatchedLegalHoldEntries > 0;
+  const retentionReviewBlocked = legalHoldReviewRequired || truncated || unknownCreatedTime > 0;
 
   return {
     scannedSubmissionFolders: folders.length,
@@ -293,7 +294,7 @@ export function summarizeRetentionFolders(folders, generatedAt, legalHoldRegiste
     legalHoldFoldersExcluded,
     unmatchedLegalHoldEntries,
     legalHoldReviewRequired,
-    retentionReviewBlocked: legalHoldReviewRequired,
+    retentionReviewBlocked,
     truncated,
     deletionReady: false
   };
