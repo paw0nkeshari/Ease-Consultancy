@@ -1,0 +1,11 @@
+{
+  "name": "ease-consultancy-ai-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check index.js && node --check drive-storage.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.135.0"
+  }
+}
