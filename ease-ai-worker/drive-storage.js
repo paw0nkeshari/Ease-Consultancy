@@ -785,7 +785,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
       ((range.startColumnIndex === 20 && range.endColumnIndex === 21) ||
        (range.startColumnIndex === 25 && range.endColumnIndex === 26))
     );
-    if (isStatusRule) requests.unshift({ deleteConditionalFormatRule: { sheetId, index } });
+    if (isManagedStatusRule) requests.unshift({ deleteConditionalFormatRule: { sheetId, index } });
   });
   requests.push({
     addBanding: {

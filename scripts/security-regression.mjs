@@ -61,6 +61,12 @@ test("private customer register supports 90-day review after staff marks service
   assert.match(retentionStaffGuideSource, /manual action only/);
 });
 
+test("retention formatter checks the managed conditional-format rule flag", () => {
+  assert.ok(driveSource.includes("const isManagedStatusRule ="));
+  assert.ok(driveSource.includes("if (isManagedStatusRule) requests.unshift"));
+  assert.ok(!driveSource.includes("if (isStatusRule) requests.unshift"));
+});
+
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
   const writes = [];
   const response = await handleDriveOAuthRoute(
