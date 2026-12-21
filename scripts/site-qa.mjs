@@ -5,6 +5,12 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
 const FAILURES = [];
+const PUBLIC_EMAILS = [
+  "query@easeconsultancy.in",
+  "contact@easeconsultancy.in",
+  "info@easeconsultancy.in"
+];
+const RETIRED_PUBLIC_EMAIL = "contect.easeconsultancy@gmail.com";
 const WARNINGS = [];
 
 function walk(dir, prefix = "") {
@@ -129,6 +135,10 @@ function main() {
 
   for (const file of indexablePages) {
     const html = htmlMap.get(file);
+    if (html.includes(RETIRED_PUBLIC_EMAIL)) FAILURES.push(file + " still exposes the retired Gmail address.");
+    for (const email of PUBLIC_EMAILS) {
+      if (!html.includes("mailto:" + email)) FAILURES.push(file + " is missing the published email route: " + email);
+    }
     if (!/<main\b/i.test(html)) FAILURES.push(file + " is missing the main content landmark.");
     const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     if (!titleMatch || !titleMatch[1].replace(/<[^>]+>/g, "").trim()) FAILURES.push(file + " is missing a page title.");
