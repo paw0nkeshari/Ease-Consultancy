@@ -58,6 +58,10 @@
     .contact-item:last-child{border-bottom:0}
     .contact-icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:var(--blueLight);color:var(--blue);flex:0 0 auto}
     .contact-item strong{display:block;font-size:13px;margin-bottom:3px}.contact-item span,.contact-item a{font-size:13px;color:var(--muted);text-decoration:none;line-height:1.5}
+    .contact-email-list{display:grid;gap:7px;margin-top:7px}
+    .contact-email-list div{display:grid;gap:2px}
+    .contact-email-list a{color:var(--blue);font-weight:700;overflow-wrap:anywhere}
+    .contact-email-list a:hover{text-decoration:underline}
     .contact-direct{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
     .contact-direct-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;border:1px solid #b6d7bd;border-radius:12px;background:#eaf5ec;color:#205a32;text-decoration:none;font-size:13px;font-weight:800;transition:transform .2s,box-shadow .2s}
     .contact-direct-whatsapp:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(32,90,50,.12)}
@@ -823,9 +827,15 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
 <div><strong>Phone</strong><a href="tel:+919935479764">+91 9935479764</a></div>
 </div>
-<div class="contact-item">
-<div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
-<div><strong>Email</strong><a href="mailto:contect.easeconsultancy@gmail.com">contect.easeconsultancy@gmail.com</a></div>
+<div class="contact-item" id="emailAddresses">
+<div class="contact-icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
+<div><strong>Email addresses</strong>
+<div class="contact-email-list">
+<div><span>Service queries</span><a href="mailto:query@easeconsultancy.in">query@easeconsultancy.in</a></div>
+<div><span>General contact</span><a href="mailto:contact@easeconsultancy.in">contact@easeconsultancy.in</a></div>
+<div><span>Information</span><a href="mailto:info@easeconsultancy.in">info@easeconsultancy.in</a></div>
+</div>
+</div>
 </div>
 </div>
 <div class="contact-direct" aria-label="Direct contact">
@@ -911,7 +921,9 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div aria-hidden="true" class="ease-contact-panel" id="ease-contact-panel">
 <a class="ease-contact-btn ease-call" href="tel:+919935479764"><i class="fa-solid fa-phone"></i><span>Call Us</span></a>
 <a class="ease-contact-btn ease-whatsapp" href="https://wa.me/919935479764" rel="noopener noreferrer" target="_blank"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp Us</span></a>
-<a class="ease-contact-btn ease-email" href="mailto:contect.easeconsultancy@gmail.com"><i class="fa-solid fa-envelope"></i><span>Email Us</span></a>
+<a class="ease-contact-btn ease-email" href="mailto:query@easeconsultancy.in" aria-label="Email Service queries" title="Service queries"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Query</span></a>
+<a class="ease-contact-btn ease-email" href="mailto:contact@easeconsultancy.in" aria-label="Email General contact" title="General contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span></a>
+<a class="ease-contact-btn ease-email" href="mailto:info@easeconsultancy.in" aria-label="Email Information" title="Information"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Info</span></a>
 <a class="ease-contact-btn ease-enquiry" href="contact.html#contactForm"><i class="fa-solid fa-pen-to-square"></i><span>Send Enquiry</span></a>
 </div>
 <button aria-controls="ease-contact-panel" aria-expanded="false" aria-label="Open contact options" class="ease-contact-toggle" id="ease-contact-toggle" type="button"><i class="fa-solid fa-comment-dots"></i></button>
