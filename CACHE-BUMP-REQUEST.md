@@ -1,9 +1,9 @@
-# Asset cache bump request — 14 December 2026
+# Asset cache bump request — 21 December 2026
 
-The shared browser assistant was corrected for exact tax and compliance fallback routing. The currently published HTML still references the previous cached assistant asset key.
+The shared navigation script now removes the retired “About Owner” menu entry from older page headers. Existing HTML pages still reference the previous navigation-script cache key.
 
-On merging this request to `main`, the asset-cache workflow should update all HTML references to the assistant script. The new key is defined in `scripts/bump-asset-cache.mjs`.
+On merging this request to `main`, the asset-cache workflow should update all HTML references to the new navigation script key defined in `scripts/bump-asset-cache.mjs`.
 
-Requested trigger commit message: `chore(cache): publish corrected Self AI fallback [bump-asset-cache]`
+Only the `ease-nav-search.js` asset version should change. Existing theme, assistant, document-intake and form-handler asset versions must remain unchanged.
 
-No other asset versions should be changed by this request.
+Requested trigger commit message: `chore(cache): publish consistent site navigation [bump-asset-cache]`
