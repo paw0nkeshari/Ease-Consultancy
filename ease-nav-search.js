@@ -91,6 +91,26 @@
 
   enhancePageAccessibility();
 
+  // Keep the primary navigation consistent by removing the retired About Owner
+  // entry from older page headers. The About Us page remains the team destination.
+  const removeLegacyOwnerNavigation = () => {
+    document.querySelectorAll(".navbar .nav-links a").forEach(link => {
+      const label = String(link.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("en-IN");
+      let href = String(link.getAttribute("href") || "").trim();
+      try { href = decodeURIComponent(href); } catch (_) {}
+      href = href.toLocaleLowerCase("en-IN").split(/[?#]/, 1)[0];
+      const legacyProfileTarget =
+        href === "owner profile page.html" || href.endsWith("/owner profile page.html");
+
+      if (label !== "about owner" && !legacyProfileTarget) return;
+      const item = link.closest("li");
+      if (item) item.remove();
+      else link.remove();
+    });
+  };
+
+  removeLegacyOwnerNavigation();
+
   const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
