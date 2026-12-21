@@ -62,9 +62,9 @@ test("private customer register supports 90-day review after staff marks service
 });
 
 test("retention formatter checks the managed conditional-format rule flag", () => {
-  assert.match(driveSource, /const isManagedStatusRule =/);
-  assert.match(driveSource, /if \\(isManagedStatusRule\\) requests\\.unshift/);
-  assert.doesNotMatch(driveSource, /if \\(isStatusRule\\) requests\\.unshift/);
+  assert.ok(driveSource.includes("const isManagedStatusRule ="));
+  assert.ok(driveSource.includes("if (isManagedStatusRule) requests.unshift"));
+  assert.ok(!driveSource.includes("if (isStatusRule) requests.unshift"));
 });
 
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
