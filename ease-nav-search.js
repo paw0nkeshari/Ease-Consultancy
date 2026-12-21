@@ -95,7 +95,7 @@
   // entry from older page headers. The About Us page remains the team destination.
   const removeLegacyOwnerNavigation = () => {
     document.querySelectorAll(".navbar .nav-links a").forEach(link => {
-      const label = String(link.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("en-IN");
+      const label = String(link.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-IN");
       let href = String(link.getAttribute("href") || "").trim();
       try { href = decodeURIComponent(href); } catch (_) {}
       href = href.toLocaleLowerCase("en-IN").split(/[?#]/, 1)[0];
