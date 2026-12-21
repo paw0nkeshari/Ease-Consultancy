@@ -1,9 +1,11 @@
-# Asset cache bump request — 21 December 2026
+# Asset cache refresh request — 21 December 2026
 
-The shared navigation controller and heading-search index must use a matching cache key. The navigation controller now removes the retired “About Owner” entry from older page headers.
+The shared primary navigation controller has been expanded to standardise the main menu across legacy page templates. Some clients may still hold the earlier script under the v1 cache key, so both paired assets must receive a fresh v2 key.
 
-On merging this request to `main`, update both `ease-nav-search.js` and `heading-search-index.js` references across the existing HTML pages to the matching key defined in `scripts/bump-asset-cache.mjs`.
+Update only these paired browser assets:
+- `ease-nav-search.js`
+- `heading-search-index.js`
 
-Do not alter theme stylesheet, assistant, document-intake or form-handler versions or move page styles as part of this navigation cache refresh.
+Both assets must use the exact same key: `nav-search-20261221-sitewide-menu-v2`.
 
-Requested trigger commit message: `chore(cache): publish consistent site navigation [bump-asset-cache]`
+Do not change theme stylesheet, assistant, document-intake, form-handler versions, or other page styles as part of this refresh.

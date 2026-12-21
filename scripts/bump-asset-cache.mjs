@@ -9,10 +9,10 @@ const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261214-self-ai-compliance-v4",
   "ease-theme-system.css": "20261214-a11y-v17",
-  "ease-nav-search.js": "nav-search-20261221-no-owner-menu-v1",
+  "ease-nav-search.js": "nav-search-20261221-sitewide-menu-v2",
   "ease-document-intake.js": "20261212-doc-intake-v2",
   "ease-form-handler.js": "20261214-success-popup-v1",
-  "heading-search-index.js": "nav-search-20261221-no-owner-menu-v1"
+  "heading-search-index.js": "nav-search-20261221-sitewide-menu-v2"
 };
 const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-nav-search[.]js|heading-search-index[.]js|ease-document-intake[.]js|ease-form-handler[.]js)(?:[?][^"']*)?\2`, "g");
 let scanned = 0;
