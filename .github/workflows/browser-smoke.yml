@@ -12,7 +12,7 @@ jobs:
   chromium-smoke:
     name: Test desktop, tablet and mobile layouts
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -53,6 +53,14 @@ jobs:
 
       - name: Audit spacing and responsive layout across every sitemap page
         run: node scripts/layout-audit.mjs
+
+      - name: Upload responsive layout findings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: responsive-layout-audit-${{ github.sha }}
+          path: artifacts/layout-audit-report.json
+          if-no-files-found: ignore
 
       - name: Run WCAG 2.2 AA accessibility audit across sitemap pages and themes
         run: node scripts/accessibility-audit.mjs

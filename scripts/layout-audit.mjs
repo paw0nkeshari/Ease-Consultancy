@@ -1,13 +1,20 @@
+import fs from "node:fs";
+import path from "node:path";
 import { chromium } from "playwright";
 
 const BASE = "https://easeconsultancy.in";
 const VIEWPORTS = [
-  { name: "mobile", width: 390, height: 844 },
-  { name: "desktop", width: 1440, height: 900 }
+  { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
+  { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
+  { name: "tablet-portrait", width: 768, height: 1024, touch: true, mobile: false },
+  { name: "tablet-landscape", width: 1024, height: 768, touch: true, mobile: false },
+  { name: "desktop", width: 1440, height: 900, touch: false, mobile: false }
 ];
 const failures = [];
 const spacingWarnings = [];
 const accessibilityWarnings = [];
+const pageResults = [];
+const tapTargetWarnings = [];
 let pageCount = 0;
 
 const sitemapResponse = await fetch(BASE + "/sitemap.xml", {
@@ -32,9 +39,9 @@ try {
   for (const viewport of VIEWPORTS) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
-      deviceScaleFactor: viewport.name === "mobile" ? 2 : 1,
-      isMobile: viewport.name === "mobile",
-      hasTouch: viewport.name === "mobile"
+      deviceScaleFactor: viewport.mobile ? 2 : 1,
+      isMobile: viewport.mobile,
+      hasTouch: viewport.touch
     });
     const page = await context.newPage();
     page.setDefaultNavigationTimeout(30000);
@@ -120,13 +127,58 @@ try {
           failures.push(viewport.name + " " + route + " horizontal overflow: " +
             metrics.documentWidth + "px document on " + metrics.width + "px viewport.");
         }
+        let navigationState = null;
         if (metrics.searchExists) {
           const input = page.locator("#easeNavSearchInput").first();
-          if (viewport.name === "mobile" && !(await input.isVisible())) {
+          if ((viewport.mobile || viewport.name.startsWith("tablet")) && !(await input.isVisible())) {
             const menu = page.locator("#menuBtn").first();
             if (await menu.count() && await menu.isVisible()) {
               await menu.click();
               await page.waitForTimeout(60);
+            }
+          }
+          navigationState = await page.evaluate(() => {
+            const nav = document.getElementById("navLinks");
+            if (!nav) return { present: false, labels: [], ownerItems: [], targets: [] };
+            const anchors = [...nav.querySelectorAll("a")];
+            const labels = anchors.map(link => (link.textContent || "").trim().toLocaleLowerCase()).filter(Boolean);
+            const ownerItems = anchors
+              .filter(link => /about owner|owner profile/i.test((link.textContent || "") + " " + (link.getAttribute("href") || "")))
+              .map(link => ({ label: (link.textContent || "").trim(), href: link.getAttribute("href") || "" }));
+            const visible = element => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+            };
+            const targets = [...nav.querySelectorAll("a, button, input, [role='button']")]
+              .filter(visible)
+              .map(element => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  label: (element.getAttribute("aria-label") || element.textContent || element.getAttribute("placeholder") || "").trim().slice(0, 80),
+                  width: Math.round(rect.width * 10) / 10,
+                  height: Math.round(rect.height * 10) / 10,
+                  tag: element.tagName.toLowerCase()
+                };
+              });
+            return { present: true, labels, ownerItems, targets };
+          });
+          if (!navigationState.present) {
+            failures.push(viewport.name + " " + route + " primary navigation container is missing.");
+          } else {
+            const requiredLabels = ["home", "services", "calculator", "about us", "business updates"];
+            const missingLabels = requiredLabels.filter(label => !navigationState.labels.includes(label));
+            if (missingLabels.length) {
+              failures.push(viewport.name + " " + route + " primary navigation is missing: " + missingLabels.join(", "));
+            }
+            if (navigationState.ownerItems.length) {
+              failures.push(viewport.name + " " + route + " obsolete owner link remains in primary navigation: " + JSON.stringify(navigationState.ownerItems));
+            }
+            if (viewport.touch) {
+              const undersized = navigationState.targets.filter(target => target.width < 24 || target.height < 24);
+              for (const target of undersized) {
+                tapTargetWarnings.push(viewport.name + " " + route + " navigation target below 24x24 CSS px: " + JSON.stringify(target));
+              }
             }
           }
           if (!(await input.isVisible())) {
@@ -184,6 +236,18 @@ try {
             " has a card grid with less than 10px gap.");
         }
 
+        pageResults.push({
+          route,
+          viewport: viewport.name,
+          viewportWidth: metrics.width,
+          documentWidth: metrics.documentWidth,
+          hasMain: metrics.hasMain,
+          sectionCount: metrics.sectionCount,
+          cardCount: metrics.cardCount,
+          searchVisible: metrics.searchVisible,
+          navigationLabels: navigationState?.labels || [],
+          ownerNavigationItems: navigationState?.ownerItems || []
+        });
         pageCount++;
         console.log("PASS", viewport.name, route,
           "width=" + metrics.documentWidth + "/" + metrics.width,
@@ -199,15 +263,42 @@ try {
   await browser.close();
 }
 
+const report = {
+  generatedAt: new Date().toISOString(),
+  base: BASE,
+  target: "Responsive layout, navigation consistency, touch targets and spacing",
+  viewports: VIEWPORTS,
+  sitemapPages: routes.length,
+  pageViewportChecks: pageCount,
+  failures,
+  spacingWarnings,
+  accessibilityWarnings,
+  tapTargetWarnings,
+  pages: pageResults
+};
+fs.mkdirSync(path.join(process.cwd(), "artifacts"), { recursive: true });
+fs.writeFileSync(
+  path.join(process.cwd(), "artifacts", "layout-audit-report.json"),
+  JSON.stringify(report, null, 2)
+);
+
 console.log("\nFull-page layout audit");
+console.log("Viewport matrix:", VIEWPORTS.map(item => item.name + " " + item.width + "px").join(", "));
 console.log("Sitemap pages:", routes.length);
 console.log("Page/viewport checks completed:", pageCount);
 console.log("Horizontal overflow / navigation-search failures / JavaScript errors:", failures.length);
 console.log("Spacing warnings:", spacingWarnings.length);
 console.log("Accessibility warnings:", accessibilityWarnings.length);
+console.log("Navigation touch-target warnings:", tapTargetWarnings.length);
+console.log("Machine-readable report: artifacts/layout-audit-report.json");
 if (accessibilityWarnings.length) {
   console.warn("\\nAccessibility review items:");
   for (const warning of accessibilityWarnings) console.warn(" - " + warning);
+}
+if (tapTargetWarnings.length) {
+  console.warn("\\nNavigation touch-target review items:");
+  for (const warning of tapTargetWarnings.slice(0, 40)) console.warn(" - " + warning);
+  if (tapTargetWarnings.length > 40) console.warn(" - ... and " + (tapTargetWarnings.length - 40) + " more.");
 }
 if (spacingWarnings.length) {
   console.warn("\nSpacing review items:");
