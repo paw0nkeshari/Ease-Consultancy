@@ -91,25 +91,106 @@
 
   enhancePageAccessibility();
 
-  // Keep the primary navigation consistent by removing the retired About Owner
-  // entry from older page headers. The About Us page remains the team destination.
-  const removeLegacyOwnerNavigation = () => {
-    document.querySelectorAll(".navbar .nav-links a").forEach(link => {
-      const label = String(link.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("en-IN");
-      let href = String(link.getAttribute("href") || "").trim();
-      try { href = decodeURIComponent(href); } catch (_) {}
-      href = href.toLocaleLowerCase("en-IN").split(/[?#]/, 1)[0];
-      const legacyProfileTarget =
-        href === "owner profile page.html" || href.endsWith("/owner profile page.html");
+  // Standardise primary navigation links on every page using the shared controller.
+  // Keep document submission, heading search and theme controls in their existing positions.
+  const normalizePrimaryNavigation = () => {
+    const nav = document.querySelector("nav.navbar");
+    const navLinks = nav && nav.querySelector(".nav-links");
+    if (!nav || !navLinks) return;
 
-      if (label !== "about owner" && !legacyProfileTarget) return;
-      const item = link.closest("li");
-      if (item) item.remove();
-      else link.remove();
+    nav.setAttribute("aria-label", "Primary navigation");
+    const items = [
+      { key: "home", label: "Home", href: "index.html" },
+      { key: "services", label: "Services", href: "services.html" },
+      { key: "calculator", label: "Calculator", href: "finance.html" },
+      { key: "about", label: "About Us", href: "about.html" },
+      { key: "updates", label: "Business Updates", href: "updates.html" }
+    ];
+    const isList = /^(UL|OL)$/i.test(navLinks.tagName);
+    const records = new Map();
+
+    const identifyLink = link => {
+      const label = String(link.textContent || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLocaleLowerCase("en-IN");
+      let pathname = "";
+      const rawHref = String(link.getAttribute("href") || "").trim();
+      try {
+        pathname = decodeURIComponent(new URL(rawHref, window.location.href).pathname)
+          .replace(/^\/+/, "")
+          .toLocaleLowerCase("en-IN");
+      } catch (_) {
+        pathname = rawHref.split(/[?#]/, 1)[0].replace(/^\/+/, "").toLocaleLowerCase("en-IN");
+      }
+      return items.find(item =>
+        label === item.label.toLocaleLowerCase("en-IN") ||
+        pathname === item.href.toLocaleLowerCase("en-IN") ||
+        (item.key === "home" && pathname === "")
+      ) || null;
+    };
+
+    [...navLinks.children].forEach(node => {
+      if (node.matches(".ease-submit-documents-item, .ease-nav-search-item") ||
+          node.querySelector(".ease-submit-documents-item, .ease-nav-search-item")) return;
+
+      const link = node.matches("a") ? node : node.querySelector(":scope > a");
+      if (!link) return;
+
+      const item = identifyLink(link);
+      const nodeToKeep = node.tagName.toLowerCase() === "li" && link.parentElement === node
+        ? node
+        : link;
+      if (!item || records.has(item.key)) {
+        nodeToKeep.remove();
+        return;
+      }
+
+      link.textContent = item.label;
+      link.setAttribute("href", item.href);
+      records.set(item.key, { node: nodeToKeep, link });
+    });
+
+    items.forEach(item => {
+      if (records.has(item.key)) return;
+      const link = document.createElement("a");
+      link.href = item.href;
+      link.textContent = item.label;
+      const node = isList ? document.createElement("li") : link;
+      if (isList) node.appendChild(link);
+      records.set(item.key, { node, link });
+    });
+
+    const supportStart = [...navLinks.children].find(node =>
+      node.matches(".ease-submit-documents-item, .ease-nav-search-item") ||
+      node.querySelector(".ease-submit-documents-item, .ease-nav-search-item, .mode-toggle")
+    ) || null;
+
+    items.forEach(item => {
+      const record = records.get(item.key);
+      navLinks.insertBefore(record.node, supportStart);
+    });
+
+    let currentFile = window.location.pathname.split("/").pop() || "index.html";
+    try { currentFile = decodeURIComponent(currentFile); } catch (_) {}
+    currentFile = currentFile.toLocaleLowerCase("en-IN");
+    const activeKey = currentFile === "" || currentFile === "index.html" ? "home"
+      : currentFile === "services.html" ? "services"
+      : currentFile === "finance.html" ? "calculator"
+      : currentFile === "about.html" ? "about"
+      : currentFile === "updates.html" ? "updates"
+      : "services";
+
+    items.forEach(item => {
+      const link = records.get(item.key).link;
+      const active = item.key === activeKey;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     });
   };
 
-  removeLegacyOwnerNavigation();
+  normalizePrimaryNavigation();
 
   const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
