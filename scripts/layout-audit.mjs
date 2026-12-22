@@ -27,7 +27,7 @@ const routes = [...sitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)]
   .map(match => match[1].trim())
   .filter(Boolean)
   .map(value => new URL(value))
-  .filter(url => url.origin === BASE)
+  .filter(url => url.origin === BASE || url.hostname === "easeconsultancy.in")
   .map(url => url.pathname)
   .filter(path => path !== "/404.html" && path !== "/thank-you.html");
 
