@@ -348,11 +348,15 @@ export async function runDriveRetentionDryRun(env, scheduledAt = Date.now()) {
   try {
     const migration = await ensureRetentionRegisterSchema(env, accessToken, rootId);
     customerRegisterSchemaStatus = migration.status;
-  } catch (_) {
+  } catch (error) {
     customerRegisterSchemaStatus = "migration-failed";
-    console.log(JSON.stringify({
+    console.error(JSON.stringify({
       event: "customer_register_schema_migration_blocked",
-      status: customerRegisterSchemaStatus
+      status: customerRegisterSchemaStatus,
+      failureCode: String(error?.code || "register_migration_failed").slice(0, 100),
+      providerStatus: String(error?.providerStatus || "").slice(0, 80),
+      providerReasons: Array.isArray(error?.providerReasons) ? error.providerReasons.slice(0, 3) : [],
+      operation: String(error?.operation || "").slice(0, 100)
     }));
   }
   const quarantineId = await env.DRIVE_TOKEN_STORE.get("drive-quarantine-folder-id");
@@ -439,15 +443,36 @@ async function sheetsApi(accessToken, path, options = {}) {
       httpStatus: response.status,
       code: failureCode
     }));
-    const safeProviderDetail = providerMessage.replace(/[\\r\\n\\t]+/g, " ").slice(0, 180);
+    const providerStatus = String(data?.error?.status || "").slice(0, 80);
+    const providerReasons = Array.isArray(data?.error?.errors)
+      ? [...new Set(data.error.errors.map(item => String(item?.reason || "").trim()).filter(Boolean))].slice(0, 3)
+      : [];
+    const operation = (options.method || "GET").toUpperCase() + " " + (
+      path.includes(":batchUpdate") ? "spreadsheet.batchUpdate" :
+      path.includes("/values/") ? "spreadsheet.values" :
+      path.includes("/spreadsheets?") ? "spreadsheet.create" :
+      path.includes("/spreadsheets/") ? "spreadsheet.get" :
+      "sheets.request"
+    );
+    console.error(JSON.stringify({
+      event: "google_sheets_api_error",
+      httpStatus: response.status,
+      providerStatus: providerStatus || "unspecified",
+      providerReasons,
+      failureCode,
+      operation
+    }));
     const error = new Error((apiDisabled
       ? "Google Sheets API is not enabled for the customer register."
       : permissionDenied
         ? "The existing Google authorisation cannot access the customer register."
         : "Google Sheets could not update the customer register.") +
-      " HTTP " + response.status + (safeProviderDetail ? ": " + safeProviderDetail : ""));
+      " HTTP " + response.status + (providerStatus ? " (" + providerStatus + ")" : ""));
     error.status = 503;
     error.code = failureCode;
+    error.providerStatus = providerStatus;
+    error.providerReasons = providerReasons;
+    error.operation = operation;
     error.publicMessage = apiDisabled
       ? "Google Sheets API is not enabled for the document register. Enable Google Sheets API in the Ease Consultancy storage project, then retry. Your details and selected files remain in this form."
       : permissionDenied
@@ -1563,7 +1588,10 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     console.error(JSON.stringify({
       event: "document_upload_failed",
       httpStatus: status,
-      code: failureCode
+      code: failureCode,
+      providerStatus: String(error?.providerStatus || "").slice(0, 80),
+      providerReasons: Array.isArray(error?.providerReasons) ? error.providerReasons.slice(0, 3) : [],
+      operation: String(error?.operation || "").slice(0, 100)
     }));
     return driveJson({
       error: error.publicMessage || (status === 413 ? "The submission is larger than the 20 MB total limit." :
