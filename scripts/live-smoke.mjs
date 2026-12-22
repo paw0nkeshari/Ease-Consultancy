@@ -197,7 +197,7 @@ try {
 }
 
 
-await checkAsset("/ease-privacy-consent.js?build=20261222-privacy-choice-v1", "javascript");
+await checkAsset("/ease-privacy-consent.js?build=20261222-privacy-choice-v2", "javascript");
 await checkAsset("/owner-480.webp", "image/webp");
 await checkAsset("/owner-960.webp", "image/webp");
 
