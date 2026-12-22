@@ -380,6 +380,7 @@
     if (dateInput && !dateInput.min) dateInput.min = istToday();
 
     let sending = false;
+    let serverProvidedErrorMessage = "";
     form.addEventListener("submit", async event => {
       if (sending) {
         event.preventDefault();
@@ -440,10 +441,15 @@
           const serverMessage = Array.isArray(result.errors) && result.errors.length
             ? result.errors.map(item => item.message).filter(Boolean).slice(0, 2).join(" ")
             : String(result.error || "");
+          if (isDocumentIntake && serverMessage) {
+            serverProvidedErrorMessage = serverMessage.replace(/[\\u0000-\\u001f\\u007f]+/g, " ").trim().slice(0, 420);
+          }
           throw new Error(serverMessage || "The form provider did not confirm receipt.");
         }
         if (isDocumentIntake && result.ok !== true) {
-          throw new Error(String(result.error || "The private document store did not confirm that your submission was saved."));
+          serverProvidedErrorMessage = String(result.error || "The private document store did not confirm that your submission was saved.")
+            .replace(/[\\u0000-\\u001f\\u007f]+/g, " ").trim().slice(0, 420);
+          throw new Error(serverProvidedErrorMessage);
         }
 
         form.reset();
@@ -460,7 +466,9 @@
       } catch (error) {
         const message = error && error.name === "AbortError"
           ? "We could not confirm the submission before the upload time limit. Your details and selected files are still in the form; please try again or contact us by phone or WhatsApp."
-          : "We could not confirm receipt of your request. Your details and selected files are still in the form; please try again or use another contact method.";
+          : isDocumentIntake && serverProvidedErrorMessage
+            ? serverProvidedErrorMessage
+            : "We could not confirm receipt of your request. Your details and selected files are still in the form; please try again or use another contact method.";
         setStatus(status, message, "error");
       } finally {
         window.clearTimeout(timeoutId);
