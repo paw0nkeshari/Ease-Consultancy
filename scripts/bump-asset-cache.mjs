@@ -63,15 +63,19 @@ function walk(directory) {
       return "";
     });
 
+    // Keep the standalone 404 canvas dark and independent from the shared theme cascade.
+    // Its privacy-consent asset is still versioned by the common replacement above.
+    const isStandalone404 = path.basename(filePath).toLowerCase() === "404.html";
     const relativeThemePath = path.relative(path.dirname(filePath), path.join(root, "ease-theme-system.css")).split(path.sep).join("/") || "ease-theme-system.css";
-    const themeLink = '<link rel="stylesheet" href="' + relativeThemePath + '?build=' +
+    const themeLink = isStandalone404 ? "" :
+      '<link rel="stylesheet" href="' + relativeThemePath + "?build=" +
       versions["ease-theme-system.css"] + '">';
 
     const headWithStyles = after.slice(0, headClose) +
       (bodyStyles.length ? "\n" + bodyStyles.join("\n") + "\n" : "\n") +
-      themeLink + "\n" + after.slice(headClose, bodyOpenEnd + 1);
+      (themeLink ? themeLink + "\n" : "") + after.slice(headClose, bodyOpenEnd + 1);
     after = headWithStyles + cleanBodyContent + after.slice(bodyClose);
-    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length + 1;
+    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length + (themeLink ? 1 : 0);
     if (after !== before) {
       fs.writeFileSync(filePath, after);
       changed += 1;
