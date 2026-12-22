@@ -67,6 +67,15 @@ test("retention formatter checks the managed conditional-format rule flag", () =
   assert.ok(!driveSource.includes("if (isStatusRule) requests.unshift"));
 });
 
+test("document intake surfaces safe Worker errors and records privacy-preserving diagnostics", () => {
+  assert.match(formHandlerSource, /serverProvidedErrorMessage/);
+  assert.match(formHandlerSource, /isDocumentIntake && serverProvidedErrorMessage/);
+  assert.match(driveSource, /event: "customer_register_api_error"/);
+  assert.match(driveSource, /event: "document_upload_failed"/);
+  assert.match(driveSource, /google_sheets_api_disabled/);
+  assert.match(driveSource, /google_sheets_access_denied/);
+});
+
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
   const writes = [];
   const response = await handleDriveOAuthRoute(
