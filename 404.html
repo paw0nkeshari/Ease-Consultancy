@@ -1,65 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="robots" content="noindex, nofollow"/>
-<meta name="theme-color" content="#0b1f33"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
-
-<title>Page Not Found | Ease Consultancy</title>
-<meta name="description" content="The page you requested could not be found. Return to Ease Consultancy or explore our services."/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#071b17">
+<title>Connection Lost · Page Not Found | Ease Consultancy</title>
+<meta name="description" content="This Ease Consultancy page could not be found. Return to the homepage or explore our services.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?build=20261222-favicon-v1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--forest:#0b1f33;--forest-dark:#102d47;--cream:#f6f8fb;--gold:#c89b3c;--ink:#17202a;--muted:#64748b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top right,rgba(178,138,69,.15),transparent 35%),var(--cream);font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
-main{width:min(100%,760px);padding:clamp(28px,6vw,60px);text-align:center;background:#fff;border:1px solid rgba(178,138,69,.42);border-radius:24px;box-shadow:0 24px 70px rgba(11,31,51,.12)}
-.brand{margin:0 auto 26px;color:var(--forest);font-family:"Playfair Display",Georgia,serif;font-size:clamp(22px,4vw,30px);font-weight:700;letter-spacing:.08em}
-.rule{width:110px;height:3px;margin:0 auto 28px;background:var(--gold)}
-.code{margin:0;color:var(--gold);font-family:Georgia,serif;font-size:clamp(76px,18vw,140px);line-height:.9}
-h1{margin:22px 0 10px;color:var(--forest-dark);font-family:Georgia,serif;font-size:clamp(26px,5vw,38px)}
-p{max-width:520px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
-.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
-a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid var(--gold);border-radius:10px;color:var(--forest);font-weight:700;text-decoration:none}
-a.primary{background:var(--forest);border-color:var(--forest);color:#fff}
-a:focus-visible{outline:3px solid rgba(178,138,69,.45);outline-offset:3px}
-small{display:block;margin-top:28px;color:#858a83;font-size:12px}
+:root{color-scheme:dark;--bg:#071b17;--panel:#0d2922;--ink:#f5f2e8;--muted:#bac8bc;--gold:#d4b36a;--line:rgba(212,179,106,.27);--green:#8db69a}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:clamp(18px,4vw,48px);background:radial-gradient(ellipse at 78% 12%,rgba(40,108,81,.24),transparent 35%),radial-gradient(ellipse at 12% 88%,rgba(20,74,58,.28),transparent 42%),var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif}
+.shell{width:min(1120px,100%);border:1px solid var(--line);border-radius:30px;background:linear-gradient(145deg,rgba(13,41,34,.97),rgba(7,27,23,.98));box-shadow:0 32px 100px rgba(0,0,0,.42);overflow:hidden;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px clamp(22px,4vw,44px);border-bottom:1px solid rgba(212,179,106,.15)}
+.brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:800;letter-spacing:.13em}
+.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#315f45,#173a2b);border:1px solid rgba(212,179,106,.5);color:#fff;font-family:Georgia,serif;font-size:21px}
+.status{display:inline-flex;align-items:center;gap:9px;color:#cfdbd0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#d4b36a;box-shadow:0 0 0 5px rgba(212,179,106,.12)}
+.content{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:clamp(18px,4vw,54px);padding:clamp(28px,6vw,72px) clamp(22px,5vw,64px)}
+.eyebrow{margin:0 0 18px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.code{margin:0;color:transparent;-webkit-text-stroke:1.5px rgba(212,179,106,.8);font-size:clamp(82px,15vw,164px);font-weight:800;letter-spacing:-.09em;line-height:.82}
+h1{margin:24px 0 12px;max-width:560px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,4.6vw,52px);font-weight:600;line-height:1.08;letter-spacing:-.025em}
+.description{max-width:490px;margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
+.actions a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 18px;border:1px solid rgba(212,179,106,.56);border-radius:12px;color:var(--ink);font-size:13px;font-weight:800;text-decoration:none;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.actions a:hover{transform:translateY(-2px);border-color:var(--gold);background:rgba(212,179,106,.09)}
+.actions a.primary{background:var(--gold);border-color:var(--gold);color:#14251d}
+a:focus-visible{outline:3px solid #f1d894;outline-offset:4px}
+.art{position:relative;min-width:0;min-height:340px;display:grid;place-items:center}
+.art:before,.art:after{content:"";position:absolute;border:1px solid rgba(141,182,154,.15);border-radius:50%;width:min(100%,410px);aspect-ratio:1}
+.art:after{width:min(78%,320px);border-style:dashed;animation:orbit 42s linear infinite}
+.signal{position:relative;width:min(100%,390px);z-index:1;filter:drop-shadow(0 25px 34px rgba(0,0,0,.3))}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+.signal-line{stroke-dasharray:7 9;animation:dash 5s linear infinite}
+.art-label{position:absolute;right:2%;bottom:3%;padding:10px 13px;border:1px solid rgba(212,179,106,.25);border-radius:12px;background:rgba(8,29,24,.88);color:#c8d5ca;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(22px,4vw,44px);border-top:1px solid rgba(212,179,106,.15);color:#9fb1a3;font-size:11px}
+.foot nav{display:flex;flex-wrap:wrap;gap:18px}.foot a{color:#d9e4da;text-decoration:none}.foot a:hover{text-decoration:underline}
+@keyframes pulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes dash{to{stroke-dashoffset:-64}}@keyframes orbit{to{transform:rotate(360deg)}}
+@media(max-width:760px){.top{align-items:flex-start;flex-direction:column}.content{grid-template-columns:1fr;padding-top:34px}.art{min-height:260px;grid-row:1}.signal{width:min(82%,330px)}.code{font-size:clamp(78px,22vw,122px)}.foot{align-items:flex-start;flex-direction:column}}
+@media(max-width:420px){body{padding:10px}.shell{border-radius:21px}.actions{display:grid}.actions a{width:100%}.art{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<link rel="stylesheet" href="ease-theme-system.css?build=20261214-a11y-v17">
 </head>
 <body>
-<main>
-<div class="brand">EASE CONSULTANCY</div>
-<div class="rule"></div>
+<main class="shell" aria-labelledby="error-title">
+<header class="top">
+<div class="brand"><span class="mark" aria-hidden="true">E</span><span>EASE CONSULTANCY</span></div>
+<div class="status"><span class="status-dot" aria-hidden="true"></span> Route status · disconnected</div>
+</header>
+<section class="content">
+<div>
+<p class="eyebrow">Network response · 404</p>
 <p class="code" aria-hidden="true">404</p>
-<h1>This page could not be found.</h1>
-<p>The link may be outdated, or the page may have moved. You can return to the homepage or browse our current services.</p>
-<div class="actions">
-<a class="primary" href="/">Go to Homepage</a>
-<a href="/services.html">Explore Services</a>
-<a href="/contact.html">Contact Us</a>
+<h1 id="error-title">Connection lost.<br>Destination not found.</h1>
+<p class="description">We couldn't find a page at this address. The link may be outdated, incomplete, or the page may have moved. Your connection is fine — this particular route is not available.</p>
+<nav class="actions" aria-label="Ways to continue">
+<a class="primary" href="/">Return to homepage <span aria-hidden="true">→</span></a>
+<a href="/services.html">Explore services</a>
+<a href="/contact.html">Contact Ease</a>
+</nav>
 </div>
-<small>Accounting · Taxation · Audit · Business &amp; Financial Advisory</small>
+<div class="art">
+<svg class="signal" viewBox="0 0 420 360" role="img" aria-labelledby="signal-title signal-desc">
+<title id="signal-title">Disconnected network route</title>
+<desc id="signal-desc">A network globe with one route separated from its destination node.</desc>
+<defs><radialGradient id="globe" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#2f7556" stop-opacity=".72"/><stop offset="1" stop-color="#0d2b22" stop-opacity=".2"/></radialGradient><linearGradient id="route" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4b36a"/><stop offset="1" stop-color="#8db69a"/></linearGradient></defs>
+<circle cx="210" cy="174" r="134" fill="url(#globe)" stroke="#6b9e7d" stroke-opacity=".45"/>
+<ellipse cx="210" cy="174" rx="134" ry="48" fill="none" stroke="#8db69a" stroke-opacity=".35"/>
+<ellipse cx="210" cy="174" rx="72" ry="134" fill="none" stroke="#8db69a" stroke-opacity=".3"/>
+<path d="M80 174h260M210 40c-40 38-59 82-59 134s19 96 59 134M210 40c40 38 59 82 59 134s-19 96-59 134" fill="none" stroke="#8db69a" stroke-opacity=".22"/>
+<path d="M54 93L123 128L172 111M248 242L294 264L360 221" fill="none" stroke="url(#route)" stroke-width="3" stroke-linecap="round"/>
+<path class="signal-line" d="M172 111L198 126M224 140L248 153" fill="none" stroke="#d4b36a" stroke-width="3" stroke-linecap="round"/>
+<path d="M198 126l8 9m-8-9l10-4M224 140l-7-8m7 8l-10 4" fill="none" stroke="#d4b36a" stroke-width="2" stroke-linecap="round"/>
+<g class="pulse"><circle cx="172" cy="111" r="8" fill="#d4b36a"/><circle cx="172" cy="111" r="17" fill="none" stroke="#d4b36a" stroke-opacity=".6"/></g>
+<g class="pulse"><circle cx="248" cy="153" r="7" fill="#8db69a"/><circle cx="248" cy="153" r="16" fill="none" stroke="#8db69a" stroke-opacity=".6"/></g>
+<circle cx="54" cy="93" r="5" fill="#d4b36a"/><circle cx="360" cy="221" r="5" fill="#8db69a"/>
+<g transform="translate(282 80)"><rect width="76" height="34" rx="17" fill="#0b211b" stroke="#d4b36a" stroke-opacity=".7"/><text x="38" y="22" fill="#ead7a9" font-size="12" font-family="system-ui" text-anchor="middle" font-weight="700">NO ROUTE</text></g>
+</svg>
+<span class="art-label">Signal unavailable · Page route</span>
+</div>
+</section>
+<footer class="foot">
+<span>Accounting · Taxation · Audit · Business &amp; Financial Advisory</span>
+<nav aria-label="Legal links"><a href="/privacy-policy.html">Privacy</a><a href="/terms-and-conditions.html">Terms</a></nav>
+</footer>
 </main>
+<script src="/ease-privacy-consent.js?build=20261222-privacy-choice-v1" async></script>
 </body>
 </html>

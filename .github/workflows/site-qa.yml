@@ -33,6 +33,8 @@ jobs:
           node --check ease-ai-worker/index.js
           node --check ease-ai-worker/drive-storage.js
           node --check scripts/security-regression.mjs
+          node --check ease-privacy-consent.js
+          node --check ease-nav-search.js
           node --check ease-ai-assistant.js
           node --check ease-ai-knowledge.js
           node --check heading-search-index.js

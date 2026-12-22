@@ -95,12 +95,23 @@ function main() {
   if (!allSet.has("robots.txt")) FAILURES.push("robots.txt is missing.");
   if (!allSet.has("404.html")) FAILURES.push("Custom 404.html is missing.");
   if (!allSet.has("thank-you.html")) FAILURES.push("Form thank-you fallback page is missing.");
+  if (!allSet.has("favicon.svg")) FAILURES.push("Site-wide SVG favicon is missing.");
+  if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
 
   for (const file of htmlPages) {
     const html = read(file);
     if (html.includes("<section <div")) FAILURES.push(file + " contains a malformed section opening tag.");
+    if (indexablePages.includes(file) || ["404.html", "thank-you.html"].includes(file)) {
+      const hasIcon = tags(html, "link").some(tag => attr(tag, "rel").toLowerCase().split(/\s+/).includes("icon"));
+      if (!hasIcon) FAILURES.push(file + " is missing the site favicon link.");
+    }
+    for (const imageTag of html.match(/<img\b[^>]*>/gi) || []) {
+      if (!/\balt\s*=\s*(?:"[^"]*"|'[^']*')/i.test(imageTag)) {
+        FAILURES.push(file + " contains an image without an alt attribute: " + imageTag.slice(0, 140));
+      }
+    }
     htmlMap.set(file, html);
     const ids = [...html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2]).filter(id => !/[${}]/.test(id));
     const idSet = new Set();
@@ -138,6 +149,10 @@ function main() {
     if (html.includes(RETIRED_PUBLIC_EMAIL)) FAILURES.push(file + " still exposes the retired Gmail address.");
     for (const email of PUBLIC_EMAILS) {
       if (!html.includes("mailto:" + email)) FAILURES.push(file + " is missing the published email route: " + email);
+    }
+    if (!html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") &&
+        !html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1")) {
+      FAILURES.push(file + " is missing the site-wide privacy choices script.");
     }
     if (!/<main\b/i.test(html)) FAILURES.push(file + " is missing the main content landmark.");
     const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
@@ -222,6 +237,21 @@ function main() {
   }
 
   const robots = read("robots.txt");
+  const privacyNotice = read("ease-privacy-consent.js");
+  const sharedNavigation = read("ease-nav-search.js");
+  if (!privacyNotice.includes('["ease", "privacy", "choice"]') ||
+      !privacyNotice.includes("Cloudflare Web Analytics is cookieless") ||
+      !privacyNotice.includes("Essential only")) {
+    FAILURES.push("Privacy-choice notice is missing its essential-storage explanation or preference control.");
+  }
+  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1")) {
+    FAILURES.push("Shared navigation does not load the cache-busted privacy-choice notice.");
+  }
+  const errorPage = htmlMap.get("404.html") || "";
+  if (!/Connection lost/i.test(errorPage) || !/Destination not found/i.test(errorPage) ||
+      !/ease-privacy-consent\.js/i.test(errorPage)) {
+    FAILURES.push("Custom 404 page is missing the lost-connection experience or privacy choices.");
+  }
   if (!/Sitemap:\s*https:\/\/easeconsultancy\.in\/sitemap\.xml/i.test(robots)) {
     FAILURES.push("robots.txt does not declare the canonical sitemap URL.");
   }
@@ -229,7 +259,7 @@ function main() {
   for (const required of [
     "README.md", "SECURITY.md", "ease-ai-knowledge.json",
     "ease-ai-question-library.csv", "AI-SETUP-GUIDE.md",
-    "SITE-MAINTENANCE-NOTES.md", "VALIDATION-REPORT.txt", "scripts"
+    "SITE-MAINTENANCE-NOTES.md", "VALIDATION-REPORT.txt", "scripts", "owner.jpeg"
   ]) {
     if (!read("_config.yml").includes("- " + required)) {
       FAILURES.push("_config.yml must exclude " + required + " from the public Pages build.");

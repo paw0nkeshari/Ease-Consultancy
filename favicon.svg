@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Ease Consultancy</title>
+<rect width="64" height="64" rx="15" fill="#183b2a"/>
+<path d="M18 15h29v7H26v7h18v7H26v7h21v7H18z" fill="#f7f2e6"/>
+<path d="M45 14h5v8h-5z" fill="#caa75e"/>
+<circle cx="48" cy="49" r="4" fill="#caa75e"/>
+</svg>

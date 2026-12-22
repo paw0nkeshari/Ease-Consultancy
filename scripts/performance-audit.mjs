@@ -1,0 +1,146 @@
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
+const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html"];
+const VIEWPORTS = [
+  { name: "mobile", width: 390, height: 844, mobile: true },
+  { name: "desktop", width: 1440, height: 900, mobile: false }
+];
+const results = [];
+const failures = [];
+const warnings = [];
+const browser = await chromium.launch({ headless: true });
+
+try {
+  for (const viewport of VIEWPORTS) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.mobile ? 2 : 1,
+      isMobile: viewport.mobile,
+      hasTouch: viewport.mobile
+    });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      window.__EASE_LCP_MS = 0;
+      try {
+        const observer = new PerformanceObserver(list => {
+          const entries = list.getEntries();
+          if (entries.length) window.__EASE_LCP_MS = entries[entries.length - 1].startTime;
+        });
+        observer.observe({ type: "largest-contentful-paint", buffered: true });
+      } catch (_) {}
+    });
+    page.setDefaultNavigationTimeout(30000);
+
+    for (const route of ROUTES) {
+      const response = await page.goto(BASE + route, { waitUntil: "load" });
+      if (!response || !response.ok()) {
+        failures.push(viewport.name + " " + route + " returned HTTP " + (response ? response.status() : "no response"));
+        continue;
+      }
+      await page.waitForTimeout(500);
+      await page.waitForFunction(() => document.querySelector("#ease-privacy-launcher"), null, { timeout: 10000 }).catch(() => {});
+      const state = await page.evaluate(() => {
+        const navigation = performance.getEntriesByType("navigation")[0];
+        const resources = performance.getEntriesByType("resource");
+        const images = [...document.images];
+        return {
+          title: document.title,
+          viewportWidth: window.innerWidth,
+          documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+          domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
+          loadEventMs: navigation ? Math.round(navigation.loadEventEnd) : null,
+          firstContentfulPaintMs: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime || 0),
+          lcpMs: Math.round(window.__EASE_LCP_MS || 0),
+          transferredBytes: resources.reduce((sum, item) => sum + (item.transferSize || 0), 0),
+          resourceCount: resources.length,
+          imageCount: images.length,
+          brokenImages: images.filter(image => image.complete && image.naturalWidth === 0).map(image => image.currentSrc || image.src),
+          missingImageAlt: images.filter(image => !image.hasAttribute("alt")).map(image => image.currentSrc || image.src),
+          privacyLauncher: Boolean(document.querySelector("#ease-privacy-launcher")),
+          privacyBanner: Boolean(document.querySelector("#ease-privacy-banner")),
+          privacyLauncherOverlapsContact: (() => {
+            const launcher = document.querySelector("#ease-privacy-launcher");
+            const contact = document.querySelector("#ease-contact-cta");
+            if (!launcher || !contact) return false;
+            const a = launcher.getBoundingClientRect();
+            const b = contact.getBoundingClientRect();
+            return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+          })()
+        };
+      });
+      const item = { viewport: viewport.name, route, ...state };
+      results.push(item);
+      if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
+      if (state.brokenImages.length) failures.push(viewport.name + " " + route + " broken images: " + state.brokenImages.join(", "));
+      if (!state.privacyLauncher) failures.push(viewport.name + " " + route + " is missing the Privacy choices control");
+      if (state.privacyLauncherOverlapsContact) failures.push(viewport.name + " " + route + " privacy launcher overlaps the floating contact actions");
+      if (state.missingImageAlt.length) warnings.push(viewport.name + " " + route + " images missing alt: " + state.missingImageAlt.length);
+      if (state.lcpMs > 5000) warnings.push(viewport.name + " " + route + " LCP exceeds 5 seconds: " + state.lcpMs + "ms");
+      if (state.loadEventMs > 12000) warnings.push(viewport.name + " " + route + " load event exceeds 12 seconds: " + state.loadEventMs + "ms");
+      console.log("PERF", viewport.name, route, JSON.stringify({
+        dcl: state.domContentLoadedMs, load: state.loadEventMs, fcp: state.firstContentfulPaintMs,
+        lcp: state.lcpMs, transferredBytes: state.transferredBytes, resources: state.resourceCount,
+        images: state.imageCount
+      }));
+
+      if (route === "/Auditing.html" && viewport.name === "mobile") {
+        const launcher = page.locator("#ease-privacy-launcher");
+        const banner = page.locator("#ease-privacy-banner");
+        await launcher.click();
+        const intersects = await page.evaluate(() => {
+          const privacy = document.querySelector("#ease-privacy-banner");
+          const contact = document.querySelector("#ease-contact-cta");
+          if (!privacy || !contact) return false;
+          const a = privacy.getBoundingClientRect();
+          const b = contact.getBoundingClientRect();
+          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        });
+        if (intersects) failures.push("Mobile Auditing page privacy notice overlaps the floating enquiry/contact group");
+        await launcher.click();
+        console.log("PRIVACY notice/contact CTA collision check", intersects ? "FAIL" : "PASS");
+      }
+
+      if (route === "/" && viewport.name === "mobile") {
+        const banner = page.locator("#ease-privacy-banner");
+        const launcher = page.locator("#ease-privacy-launcher");
+        if (!(await banner.isVisible().catch(() => false))) failures.push("Privacy notice did not open for a first-time visitor");
+        await page.locator("[data-ease-privacy-essential]").click();
+        const stored = await page.evaluate(() => localStorage.getItem(["ease", "privacy", "choice"].join("-")));
+        if (stored !== "essential-only") failures.push("Essential-only privacy choice was not stored");
+        if (await banner.isVisible().catch(() => false)) failures.push("Privacy notice remained open after the choice was saved");
+        await launcher.click();
+        if (!(await banner.isVisible().catch(() => false))) failures.push("Privacy choices control did not reopen the notice");
+        console.log("PRIVACY choice banner open/save/reopen journey checked");
+      }
+    }
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+
+fs.mkdirSync(path.join(process.cwd(), "artifacts"), { recursive: true });
+const report = {
+  generatedAt: new Date().toISOString(),
+  base: BASE,
+  routeCount: ROUTES.length,
+  viewportCount: VIEWPORTS.length,
+  results,
+  warnings,
+  failures
+};
+fs.writeFileSync(path.join(process.cwd(), "artifacts", "performance-report.json"), JSON.stringify(report, null, 2));
+console.log("PERFORMANCE SUMMARY", JSON.stringify({
+  pages: results.length,
+  warnings: warnings.length,
+  failures: failures.length,
+  averageLoadMs: results.length ? Math.round(results.reduce((sum, item) => sum + (item.loadEventMs || 0), 0) / results.length) : null,
+  averageLcpMs: results.length ? Math.round(results.reduce((sum, item) => sum + (item.lcpMs || 0), 0) / results.length) : null
+}));
+if (failures.length) {
+  for (const failure of failures) console.error(" - " + failure);
+  process.exitCode = 1;
+}
