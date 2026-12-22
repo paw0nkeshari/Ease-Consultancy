@@ -24,6 +24,7 @@
     "body.dark #ease-privacy-banner,body.midnight #ease-privacy-banner,body.theme-midnight #ease-privacy-banner{color:#f2f4ee;background:#17231c;border-color:#687d6b}",
     "body.dark #ease-privacy-banner h2,body.midnight #ease-privacy-banner h2,body.theme-midnight #ease-privacy-banner h2{color:#f5f2e8}",
     "body.dark #ease-privacy-banner p,body.midnight #ease-privacy-banner p,body.theme-midnight #ease-privacy-banner p{color:#d0d9d0}",
+    "body.dark #ease-privacy-banner .ease-privacy-kicker,body.midnight #ease-privacy-banner .ease-privacy-kicker,body.theme-midnight #ease-privacy-banner .ease-privacy-kicker{color:#e8c97f}",
     "body.dark #ease-privacy-banner a,body.midnight #ease-privacy-banner a,body.theme-midnight #ease-privacy-banner a{color:#edf2e9;border-color:#9eae9f}",
     "body.dark #ease-privacy-launcher,body.midnight #ease-privacy-launcher,body.theme-midnight #ease-privacy-launcher{background:#294737;border-color:#7c987f}",
     "@media(max-width:640px){#ease-privacy-banner{left:10px;right:10px;bottom:12px;width:auto;max-height:min(48vh,340px);overflow-y:auto;grid-template-columns:1fr;gap:10px;padding:14px}#ease-privacy-banner .ease-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ease-privacy-banner button,#ease-privacy-banner a{width:100%;min-height:42px;padding:8px 9px;white-space:normal}#ease-privacy-launcher{left:12px;right:auto;bottom:12px}body.ease-privacy-open #ease-contact-cta{display:none!important;pointer-events:none!important}}",
