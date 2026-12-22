@@ -417,6 +417,7 @@
       }
 
       sending = true;
+      serverProvidedErrorMessage = "";
       form.setAttribute("aria-busy", "true");
       if (button) {
         button.disabled = true;
@@ -442,13 +443,13 @@
             ? result.errors.map(item => item.message).filter(Boolean).slice(0, 2).join(" ")
             : String(result.error || "");
           if (isDocumentIntake && serverMessage) {
-            serverProvidedErrorMessage = serverMessage.replace(/[\\u0000-\\u001f\\u007f]+/g, " ").trim().slice(0, 420);
+            serverProvidedErrorMessage = serverMessage.replace(/[\x00-\x1F\x7F]+/g, " ").trim().slice(0, 420);
           }
           throw new Error(serverMessage || "The form provider did not confirm receipt.");
         }
         if (isDocumentIntake && result.ok !== true) {
           serverProvidedErrorMessage = String(result.error || "The private document store did not confirm that your submission was saved.")
-            .replace(/[\\u0000-\\u001f\\u007f]+/g, " ").trim().slice(0, 420);
+            .replace(/[\x00-\x1F\x7F]+/g, " ").trim().slice(0, 420);
           throw new Error(serverProvidedErrorMessage);
         }
 
