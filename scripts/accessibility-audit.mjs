@@ -33,7 +33,7 @@ const report = {
 const sitemap = fs.readFileSync(path.join(process.cwd(), "sitemap.xml"), "utf8");
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)]
   .map(match => new URL(match[1].replaceAll("&amp;", "&")))
-  .filter(url => url.origin === BASE && (url.pathname === "/" || /\.html?$/i.test(url.pathname)))
+  .filter(url => (url.origin === BASE || url.hostname === "easeconsultancy.in") && (url.pathname === "/" || /\.html?$/i.test(url.pathname)))
   .map(url => url.pathname)
   .filter((route, index, all) => all.indexOf(route) === index)
   .sort((a, b) => a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b));
