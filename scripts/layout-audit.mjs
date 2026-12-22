@@ -67,7 +67,7 @@ try {
       // Turnstile rejects localhost because its production site key is bound
       // to easeconsultancy.in. Ignore only that known host restriction in the
       // local PR preview; every other browser JavaScript error remains fatal.
-      if (IS_LOCAL_PREVIEW && /\\[Cloudflare Turnstile\\] Error: 110200\\b/i.test(message)) {
+      if (IS_LOCAL_PREVIEW && /\[Cloudflare Turnstile\] Error: 110200\b/i.test(message)) {
         console.log("INFO " + viewport.name + " local preview Turnstile host restriction ignored (110200)");
         return;
       }
