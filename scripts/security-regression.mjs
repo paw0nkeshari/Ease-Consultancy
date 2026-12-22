@@ -77,7 +77,7 @@ test("document intake surfaces safe Worker errors and records privacy-preserving
   assert.match(driveSource, /providerStatus/);
   assert.match(driveSource, /providerReasons/);
   assert.match(driveSource, /google_sheets_api_disabled/);
-  assert.match(driveSource, /google_sheets_access_denied/);
+  assert.match(driveSource, /google_sheets_access_denied/);\n  assert.match(driveSource, /providerStatus === "PERMISSION_DENIED"/);
 });
 
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
