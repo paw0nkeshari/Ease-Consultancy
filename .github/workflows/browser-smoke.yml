@@ -62,6 +62,17 @@ jobs:
           path: artifacts/layout-audit-report.json
           if-no-files-found: ignore
 
+      - name: Measure live page performance and privacy-choice journeys
+        run: node scripts/performance-audit.mjs
+
+      - name: Upload performance report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: performance-audit-${{ github.sha }}
+          path: artifacts/performance-report.json
+          if-no-files-found: ignore
+
       - name: Run WCAG 2.2 AA accessibility audit across sitemap pages and themes
         run: node scripts/accessibility-audit.mjs
 

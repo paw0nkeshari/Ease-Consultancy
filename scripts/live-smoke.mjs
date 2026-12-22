@@ -122,6 +122,24 @@ await checkPage("/", [
   ["homepage still contains the regulatory feed or its card grid", body => !/id=["\'](?:daily-updates-title|updatesWindow)["\']/i.test(body) && /href=["\']updates\.html["\']/i.test(body)]
 ]);
 
+try {
+  const iconResponse = await fetch(BASE + "/favicon.svg", { redirect: "follow", signal: AbortSignal.timeout(12000) });
+  const iconType = iconResponse.headers.get("content-type") || "";
+  if (!iconResponse.ok || !iconType.includes("svg")) failures.push("Site favicon must return an SVG asset; received HTTP " + iconResponse.status + " " + iconType);
+  else console.log("PASS SVG favicon", iconResponse.status, iconType);
+  const missingRoute = await fetch(BASE + "/__ease-404-status-verification-20261222__", {
+    redirect: "manual",
+    headers: { "cache-control": "no-cache, no-store, max-age=0" },
+    signal: AbortSignal.timeout(15000)
+  });
+  const missingHtml = await missingRoute.text();
+  if (missingRoute.status !== 404 || !/Connection lost/i.test(missingHtml) || !/Destination not found/i.test(missingHtml)) {
+    failures.push("Custom 404 must return HTTP 404 and show the lost-connection recovery page; received HTTP " + missingRoute.status + ".");
+  } else console.log("PASS custom 404 returns HTTP 404 and displays the disconnected-route design");
+} catch (error) {
+  failures.push("Favicon / custom 404 verification failed: " + (error?.message || String(error)));
+}
+
 await checkPage("/updates.html", [
   ["page title missing", body => /<title[^>]*>Business\s*&amp;\s*Compliance Updates/i.test(body)],
   ["last-checked date missing or stale", body => { const dateMatch = body.match(/Last checked:\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/i); if (!dateMatch) return false; const checkedAt = Date.parse(dateMatch[1] + " 12:00:00 UTC"); const ageDays = (Date.now() - checkedAt) / 86_400_000; return Number.isFinite(checkedAt) && ageDays >= -1 && ageDays <= 8; }],
@@ -179,8 +197,25 @@ try {
 }
 
 
+await checkAsset("/ease-privacy-consent.js?build=20261222-privacy-choice-v1", "javascript");
 await checkAsset("/owner-480.webp", "image/webp");
 await checkAsset("/owner-960.webp", "image/webp");
+
+try {
+  const response = await fetch(BASE + "/owner.jpeg", {
+    redirect: "manual",
+    headers: { "cache-control": "no-cache, no-store, max-age=0" },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (response.status !== 404) {
+    failures.push("Unoptimized owner.jpeg must not be published; expected HTTP 404, received " + response.status);
+  } else {
+    console.log("PASS unoptimized 2 MB owner JPEG is excluded from the public build");
+  }
+} catch (error) {
+  failures.push("Unoptimized image exclusion check failed: " + (error?.message || String(error)));
+}
+
 
 try {
   const { body: headingIndexScript } = await fetchText(BASE + "/heading-search-index.js", "heading search index");
