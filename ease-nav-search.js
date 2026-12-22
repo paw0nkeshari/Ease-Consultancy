@@ -597,7 +597,7 @@
   window.__EASE_PRIVACY_NOTICE_LOADER__ = true;
   if (document.querySelector('script[data-ease-privacy-notice="true"]')) return;
   const script = document.createElement("script");
-  script.src = "/ease-privacy-consent.js?build=20261222-privacy-choice-v1";
+  script.src = "/ease-privacy-consent.js?build=20261222-privacy-choice-v2";
   script.async = true;
   script.dataset.easePrivacyNotice = "true";
   document.head.appendChild(script);
