@@ -14,6 +14,7 @@
     "#ease-privacy-launcher:focus-visible,#ease-privacy-banner button:focus-visible,#ease-privacy-banner a:focus-visible{outline:3px solid #d4b46d;outline-offset:3px}",
     "#ease-privacy-banner{position:fixed;z-index:100030;left:18px;right:auto;bottom:72px;width:min(560px,calc(100% - 36px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;color:#202a23;background:#fffdf8;border:1px solid #b9a16e;border-radius:18px;box-shadow:0 18px 55px rgba(0,0,0,.24);font:14px/1.55 system-ui,sans-serif;pointer-events:none}",
     "#ease-privacy-banner[hidden]{display:none!important}",
+    "body.ease-privacy-open #ease-contact-cta{display:none!important;pointer-events:none!important}",
     "",
     "#ease-privacy-banner h2{margin:0 0 5px;color:#203d2d;font-size:16px;line-height:1.3}",
     "#ease-privacy-banner p{margin:0;color:#46534a;font-size:13px}",
@@ -27,7 +28,7 @@
     "body.dark #ease-privacy-banner .ease-privacy-kicker,body.midnight #ease-privacy-banner .ease-privacy-kicker,body.theme-midnight #ease-privacy-banner .ease-privacy-kicker{color:#e8c97f}",
     "body.dark #ease-privacy-banner a,body.midnight #ease-privacy-banner a,body.theme-midnight #ease-privacy-banner a{color:#edf2e9;border-color:#9eae9f}",
     "body.dark #ease-privacy-launcher,body.midnight #ease-privacy-launcher,body.theme-midnight #ease-privacy-launcher{background:#294737;border-color:#7c987f}",
-    "@media(max-width:640px){#ease-privacy-banner{left:10px;right:10px;bottom:72px;width:auto;max-height:min(48vh,340px);overflow-y:auto;grid-template-columns:1fr;gap:10px;padding:14px}#ease-privacy-banner .ease-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ease-privacy-banner button,#ease-privacy-banner a{width:100%;min-height:42px;padding:8px 9px;white-space:normal}#ease-privacy-launcher{left:12px;right:auto;bottom:12px}body.ease-privacy-open #ease-contact-cta{display:none!important;pointer-events:none!important}}",
+    "@media(max-width:640px){#ease-privacy-banner{left:10px;right:10px;bottom:72px;width:auto;max-height:min(48vh,340px);overflow-y:auto;grid-template-columns:1fr;gap:10px;padding:14px}#ease-privacy-banner .ease-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ease-privacy-banner button,#ease-privacy-banner a{width:100%;min-height:42px;padding:8px 9px;white-space:normal}#ease-privacy-launcher{left:12px;right:auto;bottom:12px}}",
     "@media(prefers-reduced-motion:reduce){#ease-privacy-banner,#ease-privacy-launcher{scroll-behavior:auto}}"
   ].join("\n");
   document.head.appendChild(style);
