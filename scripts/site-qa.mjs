@@ -363,9 +363,9 @@ function main() {
     if (!breadcrumb || !Array.isArray(breadcrumb.itemListElement) || breadcrumb.itemListElement.length !== 3) FAILURES.push(file + " is missing its three-level BreadcrumbList structured data.");
     else if (breadcrumb.itemListElement[2]?.name !== breadcrumbName) FAILURES.push(file + " breadcrumb name does not match its service category.");
     if (!service || service.url !== canonicalUrl || service.provider?.["@id"] !== "https://easeconsultancy.in/#organization") FAILURES.push(file + " Service structured data is missing or does not reference the site Organization.");
-    if (!sitemapXml.includes("<loc>" + canonicalUrl + "</loc><lastmod>2026-12-11</lastmod>")) FAILURES.push(file + " sitemap entry is missing its last-modified date.");
+    if (!sitemapXml.includes("<loc>" + canonicalUrl + "</loc><lastmod>2026-12-22</lastmod>")) FAILURES.push(file + " sitemap entry is missing its last-modified date.");
   }
-  if (!sitemapXml.includes("<loc>https://easeconsultancy.in/</loc><lastmod>2026-12-14</lastmod>")) FAILURES.push("Homepage sitemap last-modified date is missing.");
+  if (!sitemapXml.includes("<loc>https://easeconsultancy.in/</loc><lastmod>2026-12-22</lastmod>")) FAILURES.push("Homepage sitemap last-modified date is missing.");
   const relatedTargets = [
     "cloud-accounting.html","cash-flow-forecasting.html","gst-registration-return-filing.html","gst-audit-annual-return.html","e-invoice-e-way-bill.html",
     "income-tax-return-filing-itr.html","advance-tax-planning.html","tds-returns-filing.html","income-tax-representation.html",
