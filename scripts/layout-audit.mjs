@@ -47,6 +47,20 @@ try {
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(5000);
 
+    // Each new viewport context starts without a saved privacy preference.
+    // Exercise the first-visit choice once, then test navigation on all pages
+    // with the visitor's saved "Essential only" preference in place.
+    await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    const privacyChoice = page.locator("#ease-privacy-banner [data-ease-privacy-essential]");
+    await privacyChoice.waitFor({ state: "visible", timeout: 10000 });
+    await privacyChoice.click();
+    await page.waitForFunction(() => {
+      const banner = document.getElementById("ease-privacy-banner");
+      return Boolean(banner && banner.hidden &&
+        localStorage.getItem("ease-privacy-choice") === "essential-only");
+    }, null, { timeout: 5000 });
+    console.log("PASS " + viewport.name + " first-visit privacy choice saved and dismissed");
+
     page.on("pageerror", error => {
       failures.push(viewport.name + " " + page.url() + " JavaScript error: " + error.message);
     });
