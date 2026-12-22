@@ -428,6 +428,17 @@ async function sheetsApi(accessToken, path, options = {}) {
     const apiDisabled = /has not been used in project|API.*disabled|has been disabled|not enabled|accessnotconfigured/i.test(providerMessage);
     const permissionDenied = response.status === 401 ||
       /insufficient.*scope|insufficient.*permission|permission denied|unauthorized|access denied/i.test(providerMessage);
+    const failureCode = apiDisabled
+      ? "google_sheets_api_disabled"
+      : permissionDenied
+        ? "google_sheets_access_denied"
+        : "google_sheets_api_error";
+    console.error(JSON.stringify({
+      event: "customer_register_api_error",
+      provider: "google-sheets",
+      httpStatus: response.status,
+      code: failureCode
+    }));
     const safeProviderDetail = providerMessage.replace(/[\\r\\n\\t]+/g, " ").slice(0, 180);
     const error = new Error((apiDisabled
       ? "Google Sheets API is not enabled for the customer register."
@@ -436,6 +447,7 @@ async function sheetsApi(accessToken, path, options = {}) {
         : "Google Sheets could not update the customer register.") +
       " HTTP " + response.status + (safeProviderDetail ? ": " + safeProviderDetail : ""));
     error.status = 503;
+    error.code = failureCode;
     error.publicMessage = apiDisabled
       ? "Google Sheets API is not enabled for the document register. Enable Google Sheets API in the Ease Consultancy storage project, then retry. Your details and selected files remain in this form."
       : permissionDenied
@@ -1542,6 +1554,17 @@ export async function handleDriveDocumentUpload(request, env, cors) {
     }
   } catch (error) {
     const status = error.status === 413 ? 413 : error.status === 400 ? 400 : error.status === 503 ? 503 : 502;
+    const failureCode = String(error.code || (
+      status === 413 ? "submission_too_large" :
+      status === 400 ? "submission_validation_failed" :
+      status === 503 ? "customer_register_unavailable" :
+      "drive_upload_failed"
+    ));
+    console.error(JSON.stringify({
+      event: "document_upload_failed",
+      httpStatus: status,
+      code: failureCode
+    }));
     return driveJson({
       error: error.publicMessage || (status === 413 ? "The submission is larger than the 20 MB total limit." :
         status === 400 ? safeDriveText(error.message, 220) :
