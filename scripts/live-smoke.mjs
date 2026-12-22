@@ -136,6 +136,16 @@ try {
   if (missingRoute.status !== 404 || !/Connection lost/i.test(missingHtml) || !/Destination not found/i.test(missingHtml)) {
     failures.push("Custom 404 must return HTTP 404 and show the lost-connection recovery page; received HTTP " + missingRoute.status + ".");
   } else console.log("PASS custom 404 returns HTTP 404 and displays the disconnected-route design");
+  const { body: standalone404 } = await fetchText(BASE + "/404.html", "standalone custom 404 page");
+  if (/href=["\'][^"\']*ease-theme-system[.]css/i.test(standalone404)) {
+    failures.push("Standalone 404 page must not load the shared theme stylesheet.");
+  }
+  if (!standalone404.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+    failures.push("Standalone 404 page is missing the current privacy-consent asset version.");
+  }
+  if (!standalone404.includes("--bg:#071b17") || !/Connection lost[.]<br>Destination not found[.]/i.test(standalone404)) {
+    failures.push("Standalone 404 page lost its self-contained dark canvas or recovery message.");
+  } else console.log("PASS standalone 404 preserves its dark canvas and loads privacy v2");
 } catch (error) {
   failures.push("Favicon / custom 404 verification failed: " + (error?.message || String(error)));
 }
