@@ -519,7 +519,11 @@ async function recordTrackingFormattingDeferred(env, error) {
     providerStatus: String(error?.providerStatus || "").slice(0, 80),
     operation: String(error?.operation || "spreadsheet.formatting").slice(0, 120)
   }));
-  await env.DRIVE_TOKEN_STORE.put(TRACKING_FORMAT_RETRY_KEY, "1", { expirationTtl: 1800 });
+  try {
+    await env.DRIVE_TOKEN_STORE.put(TRACKING_FORMAT_RETRY_KEY, "1", { expirationTtl: 1800 });
+  } catch (_) {
+    // A diagnostic backoff flag is best-effort; it must not block a verified register.
+  }
 }
 
 async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
@@ -1184,6 +1188,9 @@ async function ensureRetentionRegisterSchema(env, accessToken, rootId) {
     spreadsheetId = matches[0].id;
     await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
   }
+
+  const formattingDeferred = await env.DRIVE_TOKEN_STORE.get(TRACKING_FORMAT_RETRY_KEY);
+  if (formattingDeferred) return { status: "formatting-deferred" };
 
   const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
   if (schemaVersion === RETENTION_TRACKING_SCHEMA_VERSION) {
