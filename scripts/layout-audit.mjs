@@ -3,7 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
-const IS_LOCAL_PREVIEW = /^https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\/?$/i.test(BASE);
+const IS_LOCAL_PREVIEW = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/?$/i.test(BASE);
 const VIEWPORTS = [
   { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
   { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
