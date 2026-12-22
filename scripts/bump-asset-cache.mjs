@@ -72,7 +72,7 @@ function walk(directory) {
       versions["ease-theme-system.css"] + '">';
 
     const headWithStyles = after.slice(0, headClose) +
-      (bodyStyles.length ? "\n" + bodyStyles.join("\n") + "\n" : "\n") +
+      (bodyStyles.length ? "\n" + bodyStyles.join("\n") + "\n" : (themeLink ? "\n" : "")) +
       (themeLink ? themeLink + "\n" : "") + after.slice(headClose, bodyOpenEnd + 1);
     after = headWithStyles + cleanBodyContent + after.slice(bodyClose);
     fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length + (themeLink ? 1 : 0);
