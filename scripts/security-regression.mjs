@@ -79,6 +79,12 @@ test("document intake surfaces safe Worker errors and records privacy-preserving
   assert.match(driveSource, /google_sheets_api_disabled/);
   assert.match(driveSource, /google_sheets_access_denied/);
   assert.match(driveSource, /providerStatus === "PERMISSION_DENIED"/);
+  assert.match(driveSource, /providerFieldViolations/);
+  assert.match(driveSource, /customer-register.final-formatting/);
+  assert.match(driveSource, /TRACKING_UPLOAD_SCHEMA_VERSION/);
+  assert.match(driveSource, /customer_register_formatting_deferred/);
+  assert.match(driveSource, /Styling and retention protections must not block a valid enquiry row/);
+  assert.match(driveSource, /customer-tracking-formatting-deferred-v1/);
 });
 
 test("Drive OAuth requests only the narrow Drive scope without inheriting previous grants", async () => {
