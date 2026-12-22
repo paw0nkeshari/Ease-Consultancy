@@ -12,6 +12,7 @@ const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 const TRACKING_SHEET_TITLE = "Ease Consultancy | Client Enquiry Register";
 const TRACKING_TAB_TITLE = "Client Submissions";
+const TRACKING_SHEET_LOCALE = "en";
 const TRACKING_HEADERS = Object.freeze([
   "Submitted At (IST)", "Submission Reference", "Customer Name", "Email", "Mobile",
   "Service Required", "Enquiry Details", "Source Page", "Documents Count", "Document Names",
@@ -564,7 +565,7 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
     const created = await sheetsApi(accessToken, "/spreadsheets", {
       method: "POST",
       body: {
-        properties: { title: TRACKING_SHEET_TITLE, locale: "en_IN", timeZone: "Asia/Kolkata" },
+        properties: { title: TRACKING_SHEET_TITLE, locale: TRACKING_SHEET_LOCALE, timeZone: "Asia/Kolkata" },
         sheets: [{
           properties: {
             title: TRACKING_TAB_TITLE,
@@ -995,7 +996,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   requests.push(
     {
       updateSpreadsheetProperties: {
-        properties: { locale: "en_IN", timeZone: "Asia/Kolkata" },
+        properties: { locale: TRACKING_SHEET_LOCALE, timeZone: "Asia/Kolkata" },
         fields: "locale,timeZone"
       }
     },
