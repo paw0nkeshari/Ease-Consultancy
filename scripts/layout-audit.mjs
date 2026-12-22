@@ -3,6 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
+const IS_LOCAL_PREVIEW = /^https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\/?$/i.test(BASE);
 const VIEWPORTS = [
   { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
   { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
@@ -62,7 +63,15 @@ try {
     console.log("PASS " + viewport.name + " first-visit privacy choice saved and dismissed");
 
     page.on("pageerror", error => {
-      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + error.message);
+      const message = error?.message || String(error);
+      // Turnstile rejects localhost because its production site key is bound
+      // to easeconsultancy.in. Ignore only that known host restriction in the
+      // local PR preview; every other browser JavaScript error remains fatal.
+      if (IS_LOCAL_PREVIEW && /\\[Cloudflare Turnstile\\] Error: 110200\\b/i.test(message)) {
+        console.log("INFO " + viewport.name + " local preview Turnstile host restriction ignored (110200)");
+        return;
+      }
+      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + message);
     });
 
     for (const route of routes) {
