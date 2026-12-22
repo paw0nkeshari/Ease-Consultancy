@@ -155,6 +155,35 @@ async function scan(route, theme, viewport) {
   // Theme and control styles transition for up to 200ms. Wait for the stable
   // end state so axe evaluates the visible theme, not intermediate colours.
   await page.waitForTimeout(300);
+  // The live privacy notice is injected by an async script. After switching
+  // themes, wait for its visible kicker to settle at WCAG AA contrast before
+  // Axe samples computed colours. A timeout remains a hard audit failure.
+  if (theme === "dark" || theme === "midnight") {
+    await page.waitForFunction(() => {
+      const banner = document.querySelector("#ease-privacy-banner");
+      const kicker = banner?.querySelector(".ease-privacy-kicker");
+      if (!banner || banner.hidden || !kicker) return true;
+      const bannerStyle = getComputedStyle(banner);
+      if (bannerStyle.display === "none" || bannerStyle.visibility === "hidden") return true;
+      const parse = (value) => {
+        const parts = value.match(/[\\d.]+/g);
+        return parts && parts.length >= 3 ? parts.slice(0, 3).map(Number) : null;
+      };
+      const luminance = (rgb) => {
+        const channels = rgb.map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      };
+      const foreground = parse(getComputedStyle(kicker).color);
+      const background = parse(bannerStyle.backgroundColor);
+      if (!foreground || !background) return false;
+      const light = Math.max(luminance(foreground), luminance(background));
+      const dark = Math.min(luminance(foreground), luminance(background));
+      return (light + 0.05) / (dark + 0.05) >= 4.5;
+    }, null, { timeout: 5000 });
+  }
   if (route === "/services.html") {
     const themeDebug = await page.evaluate(() => {
       const navLinks = Array.from(document.querySelectorAll(".navbar .nav-links > li > a")).slice(0, 8);
