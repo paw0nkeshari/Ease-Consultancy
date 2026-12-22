@@ -448,18 +448,34 @@ async function sheetsApi(accessToken, path, options = {}) {
     const providerReasons = Array.isArray(data?.error?.errors)
       ? [...new Set(data.error.errors.map(item => String(item?.reason || "").trim()).filter(Boolean))].slice(0, 3)
       : [];
+    const providerFieldViolations = Array.isArray(data?.error?.details)
+      ? data.error.details.flatMap(detail => Array.isArray(detail?.fieldViolations)
+          ? detail.fieldViolations.map(item => ({
+              field: safeDriveText(item?.field, 100),
+              description: safeDriveText(item?.description, 180)
+            }))
+          : []).filter(item => item.field || item.description).slice(0, 3)
+      : [];
+    const safeProviderMessage = path.includes(":batchUpdate")
+      ? safeDriveText(providerMessage, 220)
+          .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[redacted-email]")
+          .replace(/\\b[A-Za-z0-9_-]{24,}\\b/g, "[redacted-id]")
+      : "";
     const operation = (options.method || "GET").toUpperCase() + " " + (
-      path.includes(":batchUpdate") ? "spreadsheet.batchUpdate" :
+      options.operationLabel ||
+      (path.includes(":batchUpdate") ? "spreadsheet.batchUpdate" :
       path.includes("/values/") ? "spreadsheet.values" :
       path.includes("/spreadsheets?") ? "spreadsheet.create" :
       path.includes("/spreadsheets/") ? "spreadsheet.get" :
-      "sheets.request"
+      "sheets.request")
     );
     console.error(JSON.stringify({
       event: "google_sheets_api_error",
       httpStatus: response.status,
       providerStatus: providerStatus || "unspecified",
       providerReasons,
+      providerFieldViolations,
+      ...(safeProviderMessage ? { providerMessage: safeProviderMessage } : {}),
       failureCode,
       operation
     }));
@@ -484,13 +500,57 @@ async function sheetsApi(accessToken, path, options = {}) {
   return data;
 }
 
+const TRACKING_UPLOAD_SCHEMA_VERSION = "client-intake-28-columns-v1";
+const TRACKING_FORMAT_RETRY_KEY = "customer-tracking-formatting-deferred-v1";
+
+async function customerTrackingHeadersMatch(accessToken, spreadsheetId) {
+  const range = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:AB4");
+  const current = await sheetsApi(accessToken,
+    "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range
+  );
+  const row = Array.isArray(current.values?.[0]) ? current.values[0] : [];
+  return TRACKING_HEADERS.every((header, index) => String(row[index] ?? "").trim() === header);
+}
+
+async function recordTrackingFormattingDeferred(env, error) {
+  console.error(JSON.stringify({
+    event: "customer_register_formatting_deferred",
+    code: String(error?.code || "google_sheets_formatting_failed").slice(0, 100),
+    providerStatus: String(error?.providerStatus || "").slice(0, 80),
+    operation: String(error?.operation || "spreadsheet.formatting").slice(0, 120)
+  }));
+  await env.DRIVE_TOKEN_STORE.put(TRACKING_FORMAT_RETRY_KEY, "1", { expirationTtl: 1800 });
+}
+
 async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
   const cachedSheetId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
   if (cachedSheetId) {
-    const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
-    if (schemaVersion !== RETENTION_TRACKING_SCHEMA_VERSION) {
+    let headersMatch = await customerTrackingHeadersMatch(accessToken, cachedSheetId);
+    if (!headersMatch) {
+      // Do not append into a sheet whose header/data layout is uncertain.
       await formatCustomerTrackingSheet(accessToken, cachedSheetId, expectedDriveOwner(env));
-      await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+      headersMatch = await customerTrackingHeadersMatch(accessToken, cachedSheetId);
+      if (!headersMatch) {
+        const error = new Error("The customer register columns could not be verified. No customer data was appended.");
+        error.status = 503;
+        error.code = "customer_register_headers_unverified";
+        throw error;
+      }
+    }
+
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-upload-schema-version", TRACKING_UPLOAD_SCHEMA_VERSION);
+    const schemaVersion = await env.DRIVE_TOKEN_STORE.get("customer-tracking-schema-version");
+    const formattingDeferred = await env.DRIVE_TOKEN_STORE.get(TRACKING_FORMAT_RETRY_KEY);
+    if (schemaVersion !== RETENTION_TRACKING_SCHEMA_VERSION && !formattingDeferred) {
+      try {
+        await formatCustomerTrackingSheet(accessToken, cachedSheetId, expectedDriveOwner(env));
+        await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+        await env.DRIVE_TOKEN_STORE.delete(TRACKING_FORMAT_RETRY_KEY);
+      } catch (error) {
+        // Styling and retention protections must not block a valid enquiry row
+        // once the existing customer columns have been verified.
+        await recordTrackingFormattingDeferred(env, error);
+      }
     }
     return cachedSheetId;
   }
@@ -522,20 +582,41 @@ async function ensureCustomerTrackingSheet(env, accessToken, rootId) {
       body: {}
     });
 
+    const brandValues = [
+      ["EASE CONSULTANCY"],
+      ["CLIENT SUBMISSION REGISTER  |  CUSTOMER ENQUIRY & DOCUMENT INTAKE"],
+      ["PRIVATE STAFF REGISTER  •  Staff: update V (Service Status); when Completed, enter W (actual completion date/time in IST). X calculates +90 days. Owner only: Y:AB review fields. No automatic deletion."]
+    ];
+    const brandRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A1:A3");
+    await sheetsApi(accessToken,
+      "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + brandRange + "?valueInputOption=RAW",
+      { method: "PUT", body: { majorDimension: "ROWS", values: brandValues } }
+    );
     const headerRange = encodeURIComponent("'" + TRACKING_TAB_TITLE + "'!A4:AB4");
     await sheetsApi(accessToken,
       "/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + headerRange + "?valueInputOption=RAW",
-      {
-        method: "PUT",
-        body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] }
-      }
+      { method: "PUT", body: { majorDimension: "ROWS", values: [TRACKING_HEADERS] } }
     );
-    await formatCustomerTrackingSheet(accessToken, spreadsheetId, expectedDriveOwner(env));
+
+    // Persist the verified base register before optional styling/protection work.
+    // A transient formatting error must never delete this register or block
+    // an otherwise valid customer submission.
     await env.DRIVE_TOKEN_STORE.put("customer-tracking-sheet-id", spreadsheetId);
-    await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+    await env.DRIVE_TOKEN_STORE.put("customer-tracking-upload-schema-version", TRACKING_UPLOAD_SCHEMA_VERSION);
+
+    try {
+      await formatCustomerTrackingSheet(accessToken, spreadsheetId, expectedDriveOwner(env));
+      await env.DRIVE_TOKEN_STORE.put("customer-tracking-schema-version", RETENTION_TRACKING_SCHEMA_VERSION);
+      await env.DRIVE_TOKEN_STORE.delete(TRACKING_FORMAT_RETRY_KEY);
+    } catch (error) {
+      await recordTrackingFormattingDeferred(env, error);
+    }
     return spreadsheetId;
   } catch (error) {
-    if (spreadsheetId) await deleteDriveFile(accessToken, spreadsheetId);
+    // Only remove a partially-created spreadsheet before it has been marked as
+    // the verified, upload-ready register. Once cached, preserve it for retry.
+    const uploadReadyId = await env.DRIVE_TOKEN_STORE.get("customer-tracking-sheet-id");
+    if (spreadsheetId && uploadReadyId !== spreadsheetId) await deleteDriveFile(accessToken, spreadsheetId);
     throw error;
   }
 }
@@ -571,6 +652,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
   const sheetId = sheet.properties.sheetId;
   await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
     method: "POST",
+    operationLabel: "customer-register.initial-grid-properties",
     body: {
       requests: [{
         updateSheetProperties: {
@@ -615,6 +697,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
     }
     await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
       method: "POST",
+      operationLabel: "customer-register.insert-brand-rows",
       body: {
         requests: [{
           insertDimension: {
@@ -1069,6 +1152,7 @@ async function formatCustomerTrackingSheet(accessToken, spreadsheetId, ownerEmai
 
   await sheetsApi(accessToken, spreadsheetPath + ":batchUpdate", {
     method: "POST",
+    operationLabel: "customer-register.final-formatting",
     body: { requests }
   });
   await driveApi(accessToken, "/files/" + encodeURIComponent(spreadsheetId), {
