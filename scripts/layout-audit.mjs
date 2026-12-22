@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const BASE = "https://easeconsultancy.in";
+const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
+const IS_LOCAL_PREVIEW = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/?$/i.test(BASE);
 const VIEWPORTS = [
   { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
   { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
@@ -27,7 +28,7 @@ const routes = [...sitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)]
   .map(match => match[1].trim())
   .filter(Boolean)
   .map(value => new URL(value))
-  .filter(url => url.origin === BASE)
+  .filter(url => url.origin === BASE || url.hostname === "easeconsultancy.in")
   .map(url => url.pathname)
   .filter(path => path !== "/404.html" && path !== "/thank-you.html");
 
@@ -47,9 +48,33 @@ try {
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(5000);
 
+    // Capture runtime errors from the very first, fresh-context navigation,
+    // including the first-visit privacy notice before a preference is saved.
     page.on("pageerror", error => {
-      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + error.message);
+      const message = error?.message || String(error);
+      // Turnstile rejects localhost because its production site key is bound
+      // to easeconsultancy.in. Ignore only that known host restriction in the
+      // local PR preview; every other browser JavaScript error remains fatal.
+      if (IS_LOCAL_PREVIEW && /\[Cloudflare Turnstile\] Error: 110200\b/i.test(message)) {
+        console.log("INFO " + viewport.name + " local preview Turnstile host restriction ignored (110200)");
+        return;
+      }
+      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + message);
     });
+
+    // Each new viewport context starts without a saved privacy preference.
+    // Exercise the first-visit choice once, then test navigation on all pages
+    // with the visitor's saved "Essential only" preference in place.
+    await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    const privacyChoice = page.locator("#ease-privacy-banner [data-ease-privacy-essential]");
+    await privacyChoice.waitFor({ state: "visible", timeout: 10000 });
+    await privacyChoice.click();
+    await page.waitForFunction(() => {
+      const banner = document.getElementById("ease-privacy-banner");
+      return Boolean(banner && banner.hidden &&
+        localStorage.getItem("ease-privacy-choice") === "essential-only");
+    }, null, { timeout: 5000 });
+    console.log("PASS " + viewport.name + " first-visit privacy choice saved and dismissed");
 
     for (const route of routes) {
       const url = BASE + route;

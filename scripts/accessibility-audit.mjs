@@ -33,7 +33,7 @@ const report = {
 const sitemap = fs.readFileSync(path.join(process.cwd(), "sitemap.xml"), "utf8");
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)]
   .map(match => new URL(match[1].replaceAll("&amp;", "&")))
-  .filter(url => url.origin === BASE && (url.pathname === "/" || /\.html?$/i.test(url.pathname)))
+  .filter(url => (url.origin === BASE || url.hostname === "easeconsultancy.in") && (url.pathname === "/" || /\.html?$/i.test(url.pathname)))
   .map(url => url.pathname)
   .filter((route, index, all) => all.indexOf(route) === index)
   .sort((a, b) => a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b));
@@ -55,9 +55,10 @@ async function checkKeyboardNavigation(route) {
   if (!KEYBOARD_PRIORITY.has(route)) return;
 
   await page.evaluate(() => {
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-      document.activeElement.blur();
-    }
+    // Start sequential keyboard navigation from the document, not from a
+    // control that a non-modal first-visit notice may have focused.
+    document.body.setAttribute("tabindex", "-1");
+    document.body.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
 
