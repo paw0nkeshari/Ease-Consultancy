@@ -50,6 +50,7 @@
     banner.hidden = true;
     document.body.classList.remove("ease-privacy-open");
     launcher.setAttribute("aria-expanded", "false");
+    launcher.focus();
   };
   const openBanner = () => {
     banner.hidden = false;
