@@ -150,8 +150,12 @@ function main() {
     for (const email of PUBLIC_EMAILS) {
       if (!html.includes("mailto:" + email)) FAILURES.push(file + " is missing the published email route: " + email);
     }
-    if (!html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") &&
-        !html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1")) {
+    const hasPrivacyChoicesLoader =
+      html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
+      html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
+      html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
+      html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2");
+    if (!hasPrivacyChoicesLoader) {
       FAILURES.push(file + " is missing the site-wide privacy choices script.");
     }
     if (!/<main\b/i.test(html)) FAILURES.push(file + " is missing the main content landmark.");
@@ -244,7 +248,7 @@ function main() {
       !privacyNotice.includes("Essential only")) {
     FAILURES.push("Privacy-choice notice is missing its essential-storage explanation or preference control.");
   }
-  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1")) {
+  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
     FAILURES.push("Shared navigation does not load the cache-busted privacy-choice notice.");
   }
   const errorPage = htmlMap.get("404.html") || "";
