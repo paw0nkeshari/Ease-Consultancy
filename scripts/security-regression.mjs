@@ -55,6 +55,9 @@ test("private customer register supports 90-day review after staff marks service
   assert.match(driveSource, /DATE_IS_VALID/);
   assert.match(driveSource, /addProtectedRange/);
   assert.match(driveSource, /Asia\/Kolkata/);
+  assert.match(driveSource, /const TRACKING_SHEET_LOCALE = "en"/);
+  assert.equal((driveSource.match(/locale: TRACKING_SHEET_LOCALE/g) || []).length, 2);
+  assert.ok(!driveSource.includes('locale: "en_IN"'), "Sheets register must not request the unsupported en_IN locale");
   assert.match(driveSource, /deletionsPerformed: 0/);
   assert.match(driveSource, /No retention migration was applied/);
   assert.match(retentionStaffGuideSource, /never open or process a quarantined upload/i);
