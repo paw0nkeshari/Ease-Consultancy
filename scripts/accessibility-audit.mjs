@@ -55,9 +55,10 @@ async function checkKeyboardNavigation(route) {
   if (!KEYBOARD_PRIORITY.has(route)) return;
 
   await page.evaluate(() => {
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-      document.activeElement.blur();
-    }
+    // Start sequential keyboard navigation from the document, not from a
+    // control that a non-modal first-visit notice may have focused.
+    document.body.setAttribute("tabindex", "-1");
+    document.body.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
 
