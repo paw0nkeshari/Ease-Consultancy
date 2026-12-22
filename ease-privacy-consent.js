@@ -53,12 +53,12 @@
     launcher.setAttribute("aria-expanded", "false");
     launcher.focus();
   };
-  const openBanner = () => {
+  const openBanner = (focusFirstAction = true) => {
     banner.hidden = false;
     document.body.classList.add("ease-privacy-open");
     launcher.setAttribute("aria-expanded", "true");
     const accept = banner.querySelector("[data-ease-privacy-essential]");
-    if (accept) accept.focus();
+    if (focusFirstAction && accept) accept.focus();
   };
   banner.querySelector("[data-ease-privacy-essential]").addEventListener("click", () => {
     try { window.localStorage.setItem(STORAGE_KEY, "essential-only"); } catch (_) {}
@@ -69,5 +69,5 @@
     else closeBanner();
   });
   document.body.append(launcher, banner);
-  if (!savedChoice) openBanner();
+  if (!savedChoice) openBanner(false);
 })();
