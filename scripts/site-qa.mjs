@@ -99,6 +99,18 @@ function main() {
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
+  if (allSet.has("404.html")) {
+    const standalone404 = read("404.html");
+    if (/href=["\'][^"\']*ease-theme-system[.]css/i.test(standalone404)) {
+      FAILURES.push("Standalone Connection Lost 404 must not import the shared theme stylesheet.");
+    }
+    if (!standalone404.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+      FAILURES.push("Standalone Connection Lost 404 is missing the current privacy-consent asset version.");
+    }
+    if (!standalone404.includes("--bg:#071b17") || !/Connection lost[.]<br>Destination not found[.]/i.test(standalone404)) {
+      FAILURES.push("Standalone Connection Lost 404 is missing its self-contained dark canvas or recovery message.");
+    }
+  }
 
   for (const file of htmlPages) {
     const html = read(file);
