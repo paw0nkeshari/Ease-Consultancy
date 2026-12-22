@@ -429,8 +429,10 @@ async function sheetsApi(accessToken, path, options = {}) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const providerMessage = String(data?.error?.message || "");
+    const providerStatus = String(data?.error?.status || "").slice(0, 80);
     const apiDisabled = /has not been used in project|API.*disabled|has been disabled|not enabled|accessnotconfigured/i.test(providerMessage);
     const permissionDenied = response.status === 401 ||
+      providerStatus === "PERMISSION_DENIED" ||
       /insufficient.*scope|insufficient.*permission|permission denied|unauthorized|access denied/i.test(providerMessage);
     const failureCode = apiDisabled
       ? "google_sheets_api_disabled"
@@ -443,7 +445,6 @@ async function sheetsApi(accessToken, path, options = {}) {
       httpStatus: response.status,
       code: failureCode
     }));
-    const providerStatus = String(data?.error?.status || "").slice(0, 80);
     const providerReasons = Array.isArray(data?.error?.errors)
       ? [...new Set(data.error.errors.map(item => String(item?.reason || "").trim()).filter(Boolean))].slice(0, 3)
       : [];
