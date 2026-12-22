@@ -48,6 +48,20 @@ try {
     page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(5000);
 
+    // Capture runtime errors from the very first, fresh-context navigation,
+    // including the first-visit privacy notice before a preference is saved.
+    page.on("pageerror", error => {
+      const message = error?.message || String(error);
+      // Turnstile rejects localhost because its production site key is bound
+      // to easeconsultancy.in. Ignore only that known host restriction in the
+      // local PR preview; every other browser JavaScript error remains fatal.
+      if (IS_LOCAL_PREVIEW && /\[Cloudflare Turnstile\] Error: 110200\b/i.test(message)) {
+        console.log("INFO " + viewport.name + " local preview Turnstile host restriction ignored (110200)");
+        return;
+      }
+      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + message);
+    });
+
     // Each new viewport context starts without a saved privacy preference.
     // Exercise the first-visit choice once, then test navigation on all pages
     // with the visitor's saved "Essential only" preference in place.
@@ -61,18 +75,6 @@ try {
         localStorage.getItem("ease-privacy-choice") === "essential-only");
     }, null, { timeout: 5000 });
     console.log("PASS " + viewport.name + " first-visit privacy choice saved and dismissed");
-
-    page.on("pageerror", error => {
-      const message = error?.message || String(error);
-      // Turnstile rejects localhost because its production site key is bound
-      // to easeconsultancy.in. Ignore only that known host restriction in the
-      // local PR preview; every other browser JavaScript error remains fatal.
-      if (IS_LOCAL_PREVIEW && /\[Cloudflare Turnstile\] Error: 110200\b/i.test(message)) {
-        console.log("INFO " + viewport.name + " local preview Turnstile host restriction ignored (110200)");
-        return;
-      }
-      failures.push(viewport.name + " " + page.url() + " JavaScript error: " + message);
-    });
 
     for (const route of routes) {
       const url = BASE + route;
