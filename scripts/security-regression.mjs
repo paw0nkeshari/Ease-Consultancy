@@ -72,6 +72,10 @@ test("document intake surfaces safe Worker errors and records privacy-preserving
   assert.match(formHandlerSource, /isDocumentIntake && serverProvidedErrorMessage/);
   assert.match(driveSource, /event: "customer_register_api_error"/);
   assert.match(driveSource, /event: "document_upload_failed"/);
+  assert.match(driveSource, /event: "google_sheets_api_error"/);
+  assert.match(driveSource, /event: "customer_register_schema_migration_blocked"/);
+  assert.match(driveSource, /providerStatus/);
+  assert.match(driveSource, /providerReasons/);
   assert.match(driveSource, /google_sheets_api_disabled/);
   assert.match(driveSource, /google_sheets_access_denied/);
 });
