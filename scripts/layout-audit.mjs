@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const BASE = "https://easeconsultancy.in";
+const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
 const VIEWPORTS = [
   { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
   { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
