@@ -1605,7 +1605,9 @@ export async function sendDocumentSubmissionNotification(env, details) {
       "<dt><strong>Security status</strong></dt><dd>" + escapeNotificationHtml(securityStatus) + "</dd>",
       "</dl>",
       folderLink ? '<p><a href="' + escapeNotificationHtml(folderLink) + '">Open private Drive folder</a></p>' : "",
-      "<p>Uploaded documents are not attached to this email. Files remain in private quarantine until an authorised manual malware scan is completed.</p>"
+      uploadedFiles > 0
+        ? "<p>Uploaded documents are not attached to this email. Files remain in private quarantine until an authorised manual malware scan is completed.</p>"
+        : "<p>No documents were attached to this enquiry.</p>"
     ].join("");
 
     const result = await env.EMAIL.send({
