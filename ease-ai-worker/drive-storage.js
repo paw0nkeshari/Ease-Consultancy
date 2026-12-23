@@ -82,6 +82,66 @@ function safeDriveText(value, maxLength) {
   return String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength);
 }
 
+/**
+ * Sends a privacy-minimized owner alert after the Drive files and tracking row
+ * have both been committed. Email failure is deliberately non-fatal: it must
+ * never roll back a successfully accepted customer submission.
+ */
+export async function sendDocumentSubmissionNotification(env, submission) {
+  const recipient = String(env.DOCUMENT_NOTIFICATION_TO || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient) ||
+      !env.EMAIL || typeof env.EMAIL.send !== "function") {
+    console.error(JSON.stringify({
+      event: "document_notification_email_failed",
+      code: "notification_binding_or_recipient_missing"
+    }));
+    return false;
+  }
+
+  const fileCount = Math.max(0, Number(submission?.fileCount) || 0);
+  const securityStatus = fileCount
+    ? "Pending manual malware scan — quarantined; do not process"
+    : "No files attached";
+  const fields = [
+    ["Submission reference", safeDriveText(submission?.reference, 80)],
+    ["Submitted (IST)", safeDriveText(submission?.submittedAtIst, 48)],
+    ["Customer name", safeDriveText(submission?.customerName, 120)],
+    ["Customer email", safeDriveText(submission?.customerEmail, 160)],
+    ["Customer mobile", safeDriveText(submission?.customerPhone, 48)],
+    ["Service required", safeDriveText(submission?.service, 120)],
+    ["Files uploaded", String(fileCount)],
+    ["Document status", securityStatus]
+  ];
+  const text = [
+    "A new Ease Consultancy document submission has been received.",
+    "",
+    ...fields.map(([label, value]) => label + ": " + (value || "Not provided")),
+    "",
+    "Customer-entered enquiry text and document contents are intentionally not included in this notification.",
+    "Do not open or process uploaded files until the authorised manual security scan is complete."
+  ].join("\n");
+
+  try {
+    const result = await env.EMAIL.send({
+      to: recipient,
+      from: "notifications@info.easeconsultancy.in",
+      subject: "[Ease Consultancy] New submission " + safeDriveText(submission?.reference, 80),
+      text
+    });
+    console.log(JSON.stringify({
+      event: "document_notification_email_sent",
+      messageId: safeDriveText(result?.messageId, 180)
+    }));
+    return true;
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: "document_notification_email_failed",
+      code: safeDriveText(error?.code || "email_send_failed", 80)
+    }));
+    return false;
+  }
+}
+
 function htmlResponse(title, message, success = false) {
   const safeTitle = title.replace(/[&<>"]/g, "");
   const safeMessage = message.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
@@ -1656,10 +1716,21 @@ export async function handleDriveDocumentUpload(request, env, cors) {
       ];
       await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);
 
+      const notificationSent = await sendDocumentSubmissionNotification(env, {
+        reference,
+        submittedAtIst,
+        customerName: name,
+        customerEmail: email,
+        customerPhone: phone,
+        service,
+        fileCount: uploadedFiles.length
+      });
+
       return driveJson({
         ok: true,
         reference,
         uploadedFiles: uploadedFiles.length,
+        notificationSent,
         securityStatus: files.length ? "pending_malware_scan" : "no_files_submitted",
         message: files.length
           ? "Your documents have been received in private storage and are pending security screening. Keep this reference: " + reference + ". Our team will contact you after review."
