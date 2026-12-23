@@ -9,5 +9,14 @@
     "vars": {
       "ALLOWED_ORIGINS": "https://preview.invalid"
     }
-  }
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "contect.easeconsultancy@gmail.com",
+      "allowed_sender_addresses": [
+        "notifications@query.easeconsultancy.in"
+      ]
+    }
+  ]
 }
