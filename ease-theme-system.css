@@ -2074,3 +2074,14 @@ html body.theme-midnight:has(.service-quick-nav) main a.btn.btn-secondary[href]:
   background-color: #202D25 !important;
   border-color: #66796A !important;
 }
+
+
+/* TEMPORARY: hide all public email contact routes until outbound mail is ready. */
+a[href^="mailto:" i],
+#ease-contact-cta .ease-email,
+.email-contact-publishing,
+#emailAddresses,
+.contact-email-list,
+.topbar-contact[href^="mailto:" i] {
+  display: none !important;
+}
