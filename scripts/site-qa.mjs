@@ -5,12 +5,14 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
 const FAILURES = [];
-const PUBLIC_EMAILS = [
-  "query@easeconsultancy.in",
-  "contact@easeconsultancy.in",
-  "info@easeconsultancy.in"
+const EMAIL_HIDDEN_SELECTORS = [
+  'a[href^="mailto:" i]',
+  "#ease-contact-cta .ease-email",
+  ".email-contact-publishing",
+  "#emailAddresses",
+  ".contact-email-list",
+  '.topbar-contact[href^="mailto:" i]'
 ];
-const RETIRED_PUBLIC_EMAIL = "contect.easeconsultancy@gmail.com";
 const WARNINGS = [];
 
 function walk(dir, prefix = "") {
@@ -156,11 +158,20 @@ function main() {
     }
   }
 
+  const sharedThemeCss = read("ease-theme-system.css");
+  for (const selector of EMAIL_HIDDEN_SELECTORS) {
+    if (!sharedThemeCss.includes(selector)) {
+      FAILURES.push("Shared theme CSS is missing public-email suppression selector: " + selector);
+    }
+  }
+
   for (const file of indexablePages) {
     const html = htmlMap.get(file);
-    if (html.includes(RETIRED_PUBLIC_EMAIL)) FAILURES.push(file + " still exposes the retired Gmail address.");
-    for (const email of PUBLIC_EMAILS) {
-      if (!html.includes("mailto:" + email)) FAILURES.push(file + " is missing the published email route: " + email);
+    if (!html.includes("ease-theme-system.css")) {
+      FAILURES.push(file + " is missing the shared stylesheet that temporarily hides public email routes.");
+    }
+    if (/"email"\s*:\s*"[^"]+@/i.test(html)) {
+      FAILURES.push(file + " still publishes a contact email in structured data.");
     }
     const hasPrivacyChoicesLoader =
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
