@@ -1527,6 +1527,120 @@ async function handleDriveCallback(request, env) {
   }
 }
 
+
+const DOCUMENT_NOTIFICATION_RECIPIENT = "contect.easeconsultancy@gmail.com";
+const DOCUMENT_NOTIFICATION_SENDER = "notifications@query.easeconsultancy.in";
+
+function escapeNotificationHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+/**
+ * Sends a minimal owner alert after the private Drive upload and Sheets row
+ * have both been confirmed. Notification failures must never roll back a
+ * successfully stored customer submission.
+ */
+export async function sendDocumentSubmissionNotification(env, details) {
+  let reference = "unknown";
+  try {
+    reference = safeDriveText(details?.reference, 40) || "unknown";
+    if (!env.EMAIL || typeof env.EMAIL.send !== "function") {
+      console.error(JSON.stringify({
+        event: "document_upload_notification_failed",
+        reference,
+        code: "email_binding_unavailable"
+      }));
+      return false;
+    }
+
+    const customerName = safeDriveText(details?.name, 140);
+    const customerEmail = safeDriveText(details?.email, 180).toLowerCase();
+    const service = safeDriveText(details?.service, 160);
+    const submittedAtIst = safeDriveText(details?.submittedAtIst, 40);
+    const uploadedFiles = Math.max(0, Math.min(MAX_FILES, Number(details?.uploadedFiles) || 0));
+    const securityStatus = details?.securityStatus === "pending_malware_scan"
+      ? "Pending manual malware scan — quarantined; do not process"
+      : "No files attached";
+
+    let folderLink = "";
+    try {
+      const parsed = new URL(String(details?.folderLink || ""));
+      if (parsed.protocol === "https:" && parsed.hostname === "drive.google.com" &&
+          /^\/drive\/folders\/[A-Za-z0-9_-]+\/?$/.test(parsed.pathname)) {
+        folderLink = parsed.href;
+      }
+    } catch (_) {}
+
+    const text = [
+      "A new Ease Consultancy document submission has been received.",
+      "",
+      "Reference: " + reference,
+      "Submitted at (IST): " + (submittedAtIst || "Not available"),
+      "Customer: " + (customerName || "Not provided"),
+      "Customer email: " + (customerEmail || "Not provided"),
+      "Service: " + (service || "Not specified"),
+      "Files uploaded: " + uploadedFiles,
+      "Security status: " + securityStatus,
+      folderLink ? "Private Drive folder: " + folderLink : "",
+      "",
+      "Uploaded documents are not attached to this email.",
+      "Where files were submitted, they remain in private quarantine until an authorised manual malware scan is completed."
+    ].filter(Boolean).join("\n");
+
+    const html = [
+      "<p>A new Ease Consultancy document submission has been received.</p>",
+      "<dl>",
+      "<dt><strong>Reference</strong></dt><dd>" + escapeNotificationHtml(reference) + "</dd>",
+      "<dt><strong>Submitted at (IST)</strong></dt><dd>" + escapeNotificationHtml(submittedAtIst || "Not available") + "</dd>",
+      "<dt><strong>Customer</strong></dt><dd>" + escapeNotificationHtml(customerName || "Not provided") + "</dd>",
+      "<dt><strong>Customer email</strong></dt><dd>" + escapeNotificationHtml(customerEmail || "Not provided") + "</dd>",
+      "<dt><strong>Service</strong></dt><dd>" + escapeNotificationHtml(service || "Not specified") + "</dd>",
+      "<dt><strong>Files uploaded</strong></dt><dd>" + uploadedFiles + "</dd>",
+      "<dt><strong>Security status</strong></dt><dd>" + escapeNotificationHtml(securityStatus) + "</dd>",
+      "</dl>",
+      folderLink ? '<p><a href="' + escapeNotificationHtml(folderLink) + '">Open private Drive folder</a></p>' : "",
+      "<p>Uploaded documents are not attached to this email. Files remain in private quarantine until an authorised manual malware scan is completed.</p>"
+    ].join("");
+
+    const result = await env.EMAIL.send({
+      from: { email: DOCUMENT_NOTIFICATION_SENDER, name: "Ease Consultancy - Document Alerts" },
+      to: DOCUMENT_NOTIFICATION_RECIPIENT,
+      subject: "New document submission | " + reference,
+      text,
+      html
+    });
+
+    if (!result?.messageId) {
+      console.error(JSON.stringify({
+        event: "document_upload_notification_failed",
+        reference,
+        code: "email_message_id_missing"
+      }));
+      return false;
+    }
+
+    console.log(JSON.stringify({
+      event: "document_upload_notification_sent",
+      reference,
+      messageId: String(result.messageId).slice(0, 180)
+    }));
+    return true;
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: "document_upload_notification_failed",
+      reference,
+      code: String(error?.code || error?.name || "email_send_failed").slice(0, 80)
+    }));
+    return false;
+  }
+}
+
 export async function handleDriveDocumentUpload(request, env, cors) {
   try {
     if (!env.DRIVE_TOKEN_STORE || !env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET || !env.DRIVE_TOKEN_ENCRYPTION_KEY) {
@@ -1655,6 +1769,19 @@ export async function handleDriveDocumentUpload(request, env, cors) {
         ""
       ];
       await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);
+
+      // Best-effort owner notification: email failure does not undo the accepted
+      // private Drive upload or the already-appended customer register row.
+      await sendDocumentSubmissionNotification(env, {
+        reference,
+        name,
+        email,
+        service,
+        submittedAtIst,
+        uploadedFiles: uploadedFiles.length,
+        securityStatus: files.length ? "pending_malware_scan" : "no_files_submitted",
+        folderLink
+      });
 
       return driveJson({
         ok: true,
