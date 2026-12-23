@@ -58,6 +58,33 @@ test("document submission notification contains a private folder link but no fil
   assert.match(sentMessage.text, /not attached/i);
   assert.equal(Object.hasOwn(sentMessage, "attachments"), false);
   assert.doesNotMatch(JSON.stringify(sentMessage), /driveFileId/);
+  assert.match(sentMessage.html, /remain in private quarantine/);
+});
+
+test("fileless enquiry email does not imply files are in quarantine", async () => {
+  let sentMessage;
+  const result = await sendDocumentSubmissionNotification({
+    EMAIL: {
+      send: async message => {
+        sentMessage = message;
+        return { messageId: "test-fileless-email-message-id" };
+      }
+    }
+  }, {
+    reference: "EC-TEST-FILELESS-001",
+    name: "Test Customer",
+    email: "customer@example.test",
+    service: "General enquiry",
+    submittedAtIst: "23/12/2026, 11:40:00",
+    uploadedFiles: 0,
+    securityStatus: "no_files_submitted",
+    folderLink: "https://drive.google.com/drive/folders/folder_test-02"
+  });
+
+  assert.equal(result, true);
+  assert.match(sentMessage.text, /No files attached/);
+  assert.match(sentMessage.html, /No documents were attached/);
+  assert.doesNotMatch(sentMessage.html, /quarantine|malware scan/i);
 });
 
 test("email notification delivery failure is non-blocking and safely reported", async () => {
