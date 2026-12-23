@@ -174,8 +174,8 @@ function main() {
       FAILURES.push(file + " still publishes a contact email in structured data.");
     }
     const visibleHtmlText = html
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
+      .replace(/<script\b[^>]*>[\s\S]*?<\\/script\\b[^>]*>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\\/style\\b[^>]*>/gi, " ")
       .replace(/<a\b(?=[^>]*\bhref=["']mailto:)[^>]*>[\s\S]*?<\/a>/gi, " ")
       .replace(/<[^>]+>/g, " ");
     if (/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(visibleHtmlText)) {
