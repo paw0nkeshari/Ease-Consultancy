@@ -173,6 +173,14 @@ function main() {
     if (/"email"\s*:\s*"[^"]+@/i.test(html)) {
       FAILURES.push(file + " still publishes a contact email in structured data.");
     }
+    const visibleHtmlText = html
+      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
+      .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<a\\b(?=[^>]*\\bhref=[\\"']mailto:)[^>]*>[\\s\\S]*?<\\/a>/gi, " ")
+      .replace(/<[^>]+>/g, " ");
+    if (/[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}/i.test(visibleHtmlText)) {
+      FAILURES.push(file + " still displays a plain-text email address.");
+    }
     const hasPrivacyChoicesLoader =
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
