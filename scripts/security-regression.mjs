@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { handleDriveDocumentUpload, handleDriveOAuthRoute, parseRetentionLegalHoldRegister, summarizeRetentionFolders, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
+import { handleDriveDocumentUpload, handleDriveOAuthRoute, parseRetentionLegalHoldRegister, summarizeRetentionFolders, validateDocumentFile, sendDocumentSubmissionNotification } from "../ease-ai-worker/drive-storage.js";
 import worker from "../ease-ai-worker/index.js";
 
 const workerSource = await readFile(new URL("../ease-ai-worker/index.js", import.meta.url), "utf8");
 const driveSource = await readFile(new URL("../ease-ai-worker/drive-storage.js", import.meta.url), "utf8");
+const workerConfigSource = await readFile(new URL("../ease-ai-worker/wrangler.jsonc", import.meta.url), "utf8");
+const workerConfig = JSON.parse(workerConfigSource);
 const securityTxt = await readFile(new URL("../.well-known/security.txt", import.meta.url), "utf8");
 const jekyllConfig = await readFile(new URL("../_config.yml", import.meta.url), "utf8");
 const assistantSource = await readFile(new URL("../ease-ai-assistant.js", import.meta.url), "utf8");
@@ -16,6 +18,80 @@ const updatesPageSource = await readFile(new URL("../updates.html", import.meta.
 const serviceGuideSource = await readFile(new URL("../ease-enquiry-context.js", import.meta.url), "utf8");
 const themeCssSource = await readFile(new URL("../ease-theme-system.css", import.meta.url), "utf8");
 const retentionStaffGuideSource = await readFile(new URL("../docs/STAFF-90-DAY-RETENTION-WORKFLOW.md", import.meta.url), "utf8");
+
+
+test("document alert binding is restricted to the verified owner inbox and approved sender", () => {
+  assert.deepEqual(workerConfig.send_email, [{
+    name: "EMAIL",
+    destination_address: "contect.easeconsultancy@gmail.com",
+    allowed_sender_addresses: ["notifications@query.easeconsultancy.in"]
+  }]);
+});
+
+test("document submission notification contains a private folder link but no file attachments", async () => {
+  let sentMessage;
+  const result = await sendDocumentSubmissionNotification({
+    EMAIL: {
+      send: async message => {
+        sentMessage = message;
+        return { messageId: "test-email-message-id" };
+      }
+    }
+  }, {
+    reference: "EC-TEST-ALERT-001",
+    name: "Test Customer",
+    email: "customer@example.test",
+    service: "GST filing",
+    submittedAtIst: "23/12/2026, 11:30:00",
+    uploadedFiles: 1,
+    securityStatus: "pending_malware_scan",
+    folderLink: "https://drive.google.com/drive/folders/folder_test-01"
+  });
+
+  assert.equal(result, true);
+  assert.equal(sentMessage.to, "contect.easeconsultancy@gmail.com");
+  assert.equal(sentMessage.from.email, "notifications@query.easeconsultancy.in");
+  assert.match(sentMessage.subject, /EC-TEST-ALERT-001/);
+  assert.match(sentMessage.text, /Files uploaded: 1/);
+  assert.match(sentMessage.text, /Pending manual malware scan/);
+  assert.match(sentMessage.text, /https:\/\/drive\.google\.com\/drive\/folders\/folder_test-01/);
+  assert.match(sentMessage.text, /not attached/i);
+  assert.equal(Object.hasOwn(sentMessage, "attachments"), false);
+  assert.doesNotMatch(JSON.stringify(sentMessage), /driveFileId/);
+});
+
+test("email notification delivery failure is non-blocking and safely reported", async () => {
+  const originalError = console.error;
+  let logged = "";
+  console.error = value => { logged += String(value); };
+  try {
+    const result = await sendDocumentSubmissionNotification({
+      EMAIL: { send: async () => { throw Object.assign(new Error("provider rejected"), { code: "E_TEST" }); } }
+    }, {
+      reference: "EC-TEST-ALERT-FAIL",
+      name: "Test Customer",
+      email: "customer@example.test",
+      service: "GST filing",
+      submittedAtIst: "23/12/2026, 11:30:00",
+      uploadedFiles: 1,
+      securityStatus: "pending_malware_scan",
+      folderLink: "https://drive.google.com/drive/folders/folder_test-01"
+    });
+    assert.equal(result, false);
+    assert.match(logged, /document_upload_notification_failed/);
+    assert.match(logged, /EC-TEST-ALERT-FAIL/);
+    assert.doesNotMatch(logged, /customer@example\.test|Test Customer/);
+  } finally {
+    console.error = originalError;
+  }
+});
+
+test("owner alert is attempted only after the private register row has been appended", () => {
+  const appendIndex = driveSource.indexOf("await appendCustomerTrackingRow(accessToken, trackingSheetId, trackingRow);");
+  const notificationIndex = driveSource.indexOf("await sendDocumentSubmissionNotification(env, {", appendIndex);
+  const successIndex = driveSource.indexOf("return driveJson({", notificationIndex);
+  assert.ok(appendIndex >= 0 && notificationIndex > appendIndex && successIndex > notificationIndex);
+});
 
 test("AI JSON endpoint retains its strict streaming request cap", () => {
   assert.match(workerSource, /const limit = 18_000/);
