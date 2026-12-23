@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { handleDriveDocumentUpload, handleDriveOAuthRoute, parseRetentionLegalHoldRegister, summarizeRetentionFolders, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
+import { handleDriveDocumentUpload, handleDriveOAuthRoute, parseRetentionLegalHoldRegister, sendDocumentSubmissionNotification, summarizeRetentionFolders, validateDocumentFile } from "../ease-ai-worker/drive-storage.js";
 import worker from "../ease-ai-worker/index.js";
 
 const workerSource = await readFile(new URL("../ease-ai-worker/index.js", import.meta.url), "utf8");
@@ -70,9 +70,59 @@ test("retention formatter checks the managed conditional-format rule flag", () =
   assert.ok(!driveSource.includes("if (isStatusRule) requests.unshift"));
 });
 
+test("document submission notification uses only owner metadata and excludes customer message text and attachments", async () => {
+  let sentMessage;
+  const sent = await sendDocumentSubmissionNotification({
+    DOCUMENT_NOTIFICATION_TO: "ops@example.test",
+    EMAIL: {
+      send: async message => {
+        sentMessage = message;
+        return { messageId: "email-test-id" };
+      }
+    }
+  }, {
+    reference: "EC-20261223-TEST123",
+    submittedAtIst: "23/12/2026, 10:00:00",
+    customerName: "Example Customer",
+    customerEmail: "customer@example.test",
+    customerPhone: "+910000000000",
+    service: "GST Services",
+    fileCount: 1,
+    message: "This customer-entered message must not enter the notification."
+  });
+
+  assert.equal(sent, true);
+  assert.equal(sentMessage.to, "ops@example.test");
+  assert.equal(sentMessage.from, "notifications@info.easeconsultancy.in");
+  assert.match(sentMessage.subject, /EC-20261223-TEST123/);
+  assert.match(sentMessage.text, /Pending manual malware scan/);
+  assert.match(sentMessage.text, /customer@example\.test/);
+  assert.doesNotMatch(sentMessage.text, /customer-entered message must not enter/i);
+  assert.equal(sentMessage.attachments, undefined);
+});
+
+test("notification delivery failure does not change the accepted submission result", async () => {
+  const sent = await sendDocumentSubmissionNotification({
+    DOCUMENT_NOTIFICATION_TO: "ops@example.test",
+    EMAIL: { send: async () => { throw Object.assign(new Error("provider unavailable"), { code: "E_TEST_FAILURE" }); } }
+  }, {
+    reference: "EC-20261223-TEST456",
+    customerName: "Example Customer",
+    customerEmail: "customer@example.test",
+    customerPhone: "+910000000000",
+    service: "GST Services",
+    fileCount: 1
+  });
+
+  assert.equal(sent, false);
+});
+
 test("document intake surfaces safe Worker errors and records privacy-preserving diagnostics", () => {
   assert.match(formHandlerSource, /serverProvidedErrorMessage/);
   assert.match(formHandlerSource, /isDocumentIntake && serverProvidedErrorMessage/);
+  assert.match(driveSource, /event: "document_notification_email_sent"/);
+  assert.match(driveSource, /event: "document_notification_email_failed"/);
+  assert.match(driveSource, /env\.EMAIL\.send/);
   assert.match(driveSource, /event: "customer_register_api_error"/);
   assert.match(driveSource, /event: "document_upload_failed"/);
   assert.match(driveSource, /event: "google_sheets_api_error"/);

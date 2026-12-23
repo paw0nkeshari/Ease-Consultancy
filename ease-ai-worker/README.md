@@ -7,6 +7,7 @@ This directory contains the source code for the website's server-side AI and doc
 - Processes website requests on the server.
 - Calls external AI and storage services using credentials stored in the deployment platform's protected secret store.
 - Validates visitor requests and uploaded content before processing.
+- Sends a privacy-minimized owner notification after both private Drive storage and the private Google Sheets register confirm the submission. The Cloudflare `EMAIL` binding is restricted in production to the owner-approved recipient and the onboarded `notifications@info.easeconsultancy.in` sender; `DOCUMENT_NOTIFICATION_TO` is configured as a Cloudflare secret and must not be committed here. Notification emails contain submission/contact metadata only, never customer-entered message text or uploaded attachments. A notification failure is logged but does not undo a successfully stored enquiry.
 - Keeps customer documents in private external storage; customer records and uploaded files must never be committed to this repository.
 
 ## Security and maintenance
