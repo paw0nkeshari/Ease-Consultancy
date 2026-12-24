@@ -98,6 +98,13 @@ function main() {
   if (!allSet.has("favicon.svg")) FAILURES.push("Site-wide SVG favicon is missing.");
   if (!allSet.has("favicon-96.png")) FAILURES.push("Google-compatible 96px PNG favicon is missing.");
   if (!allSet.has("assets/ease-consultancy-logo.webp")) FAILURES.push("Official Ease Consultancy logo asset is missing.");
+  if (allSet.has("assets/ease-consultancy-logo.webp")) {
+    const logoBytes = fs.readFileSync(path.join(ROOT, "assets/ease-consultancy-logo.webp"));
+    const isWebp = logoBytes.length > 12 &&
+      logoBytes.subarray(0, 4).toString("ascii") === "RIFF" &&
+      logoBytes.subarray(8, 12).toString("ascii") === "WEBP";
+    if (!isWebp) FAILURES.push("Official logo asset must contain a valid RIFF/WEBP image, not merely use a .webp filename.");
+  }
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
