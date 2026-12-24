@@ -127,6 +127,10 @@ try {
   const iconType = iconResponse.headers.get("content-type") || "";
   if (!iconResponse.ok || !iconType.includes("svg")) failures.push("Site favicon must return an SVG asset; received HTTP " + iconResponse.status + " " + iconType);
   else console.log("PASS SVG favicon", iconResponse.status, iconType);
+  const pngIconResponse = await fetch(BASE + "/favicon-96.png", { redirect: "follow", signal: AbortSignal.timeout(12000) });
+  const pngIconType = pngIconResponse.headers.get("content-type") || "";
+  if (!pngIconResponse.ok || !pngIconType.includes("image/png")) failures.push("Google-compatible PNG favicon must return a PNG asset; received HTTP " + pngIconResponse.status + " " + pngIconType);
+  else console.log("PASS PNG favicon", pngIconResponse.status, pngIconType);
   const missingRoute = await fetch(BASE + "/__ease-404-status-verification-20261222__", {
     redirect: "manual",
     headers: { "cache-control": "no-cache, no-store, max-age=0" },

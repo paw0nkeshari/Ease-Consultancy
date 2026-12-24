@@ -96,6 +96,8 @@ function main() {
   if (!allSet.has("404.html")) FAILURES.push("Custom 404.html is missing.");
   if (!allSet.has("thank-you.html")) FAILURES.push("Form thank-you fallback page is missing.");
   if (!allSet.has("favicon.svg")) FAILURES.push("Site-wide SVG favicon is missing.");
+  if (!allSet.has("favicon-96.png")) FAILURES.push("Google-compatible 96px PNG favicon is missing.");
+  if (!allSet.has("assets/ease-consultancy-logo.webp")) FAILURES.push("Official Ease Consultancy logo asset is missing.");
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
