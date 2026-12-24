@@ -164,7 +164,7 @@ try {
 }
 
 await checkPage("/updates.html", [
-  ["page title missing", body => /<title[^>]*>Business\s*&amp;\s*Compliance Updates/i.test(body)],
+  ["page title missing", body => /<title[^>]*>GST,\s*Income Tax\s*&amp;\s*Business Compliance Updates\s*\|\s*Ease Consultancy/i.test(body)],
   ["last-checked date missing or stale", body => { const dateMatch = body.match(/Last checked:\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/i); if (!dateMatch) return false; const checkedAt = Date.parse(dateMatch[1] + " 12:00:00 UTC"); const ageDays = (Date.now() - checkedAt) / 86_400_000; return Number.isFinite(checkedAt) && ageDays >= -1 && ageDays <= 8; }],
   ["stale 08 December 2026 page date remains", body => !/Updated:\s*08 December 2026/i.test(body)],
   ["official source links missing", body => /https:\/\/(?:www\.)?(?:rbi\.org\.in|sebi\.gov\.in|cbic\.gov\.in|gst\.gov\.in|incometax\.gov\.in)/i.test(body)],
@@ -180,7 +180,7 @@ await checkPage("/Owner%20Profile%20Page.html", [
 ]);
 
 await checkPage("/services.html", [
-  ["services title missing", body => /<title[^>]*>Services\s*\|\s*Ease Consultancy/i.test(body)],
+  ["services title missing", body => /<title[^>]*>Accounting,\s*GST\s*&amp;\s*Audit Services in Prayagraj\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
 
