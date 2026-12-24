@@ -2087,7 +2087,7 @@ html body .brand-link .brand-mark {
   min-height: 39px !important;
   flex: 0 0 39px !important;
   display: inline-block !important;
-  background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v2') center / contain no-repeat !important;
+  background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v3') center / contain no-repeat !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -2101,7 +2101,7 @@ html body .brand:not(:has(.brand-mark))::before {
   content: "";
   display: inline-block;
   width: 39px; height: 39px; flex: 0 0 39px;
-  background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v2') center / contain no-repeat;
+  background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v3') center / contain no-repeat;
 }
 html body .footer-brand {
   display: flex; align-items: center; gap: 10px;
@@ -2109,5 +2109,5 @@ html body .footer-brand {
 html body .footer-brand::before {
   content: "";
   display: inline-block; flex: 0 0 42px; width: 42px; height: 36px;
-  background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v2') center / contain no-repeat;
+  background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v3') center / contain no-repeat;
 }
