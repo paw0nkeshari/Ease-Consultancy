@@ -131,6 +131,15 @@ try {
   const pngIconType = pngIconResponse.headers.get("content-type") || "";
   if (!pngIconResponse.ok || !pngIconType.includes("image/png")) failures.push("Google-compatible PNG favicon must return a PNG asset; received HTTP " + pngIconResponse.status + " " + pngIconType);
   else console.log("PASS PNG favicon", pngIconResponse.status, pngIconType);
+  const logoResponse = await fetch(BASE + "/assets/ease-consultancy-logo.webp?build=20261224-brand-v2", { redirect: "follow", signal: AbortSignal.timeout(12000) });
+  const logoType = logoResponse.headers.get("content-type") || "";
+  const logoBytes = new Uint8Array(await logoResponse.arrayBuffer());
+  const logoIsWebp = logoBytes.length > 12 &&
+    String.fromCharCode(...logoBytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...logoBytes.slice(8, 12)) === "WEBP";
+  if (!logoResponse.ok || !logoType.includes("image/webp") || !logoIsWebp) {
+    failures.push("Official logo must return a valid WebP image; received HTTP " + logoResponse.status + " " + logoType + ".");
+  } else console.log("PASS official logo", logoResponse.status, logoType, logoBytes.length + " bytes");
   const missingRoute = await fetch(BASE + "/__ease-404-status-verification-20261222__", {
     redirect: "manual",
     headers: { "cache-control": "no-cache, no-store, max-age=0" },
