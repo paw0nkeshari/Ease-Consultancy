@@ -214,7 +214,7 @@
     ["कंपनी रजिस्ट्रेशन", "company registration"], ["सैलरी स्लिप", "salary slip"],
     ["परियोजना रिपोर्ट", "project report"], ["सीएमए रिपोर्ट", "cma report"],
     ["पीएफ ईएसआई", "pf esi"], ["बिजनेस लोन", "business loan"]
-  ];
+  ].sort(([a], [b]) => b.length - a.length);
 
   const expandAliases = value => {
     let query = String(value || "").toLocaleLowerCase("en-IN");
