@@ -2111,3 +2111,14 @@ html body .footer-brand::before {
   display: inline-block; flex: 0 0 42px; width: 42px; height: 36px;
   background: transparent url('/assets/ease-consultancy-logo.webp?build=20261224-brand-v4') center / contain no-repeat;
 }
+
+
+/* TEMPORARY: hide public email contact routes until outbound mail is verified. */
+a[href^="mailto:" i],
+#ease-contact-cta .ease-email,
+.email-contact-publishing,
+#emailAddresses,
+.contact-email-list,
+.topbar-contact[href^="mailto:" i] {
+  display: none !important;
+}
