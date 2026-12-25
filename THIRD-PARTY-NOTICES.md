@@ -6,7 +6,7 @@ The homepage primary-action button adapts the animated button pattern published 
 https://uiverse.io/adamgiebl/smart-moth-68
 
 The homepage service-card interaction uses a theme-adapted treatment based on the open-source card collection on Uiverse:
-https://uiverse.io/ui/card-components
+https://uiverse.io/cards
 
 Uiverse publishes its UI elements under the MIT License. The referenced button is credited to Adam Giebl (adamgiebl), and the referenced card collection remains credited to its respective community authors.
 
