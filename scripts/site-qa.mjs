@@ -179,15 +179,15 @@ function main() {
     if (!html.includes("ease-theme-system.css")) {
       FAILURES.push(file + " is missing the shared stylesheet that temporarily hides public email routes.");
     }
-    if (/"email"\\s*:\\s*"[^"]+@/i.test(html)) {
+    if (/"email"\s*:\s*"[^"]+@/i.test(html)) {
       FAILURES.push(file + " still publishes a contact email in structured data.");
     }
     const visibleHtmlText = html
-      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, " ")
-      .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, " ")
-      .replace(/<a\\b(?=[^>]*\\bhref=["']mailto:)[^>]*>[\\s\\S]*?<\\/a>/gi, " ")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
+      .replace(/<a\b(?=[^>]*\bhref=["']mailto:)[^>]*>[\s\S]*?<\/a>/gi, " ")
       .replace(/<[^>]+>/g, " ");
-    if (/[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}/i.test(visibleHtmlText)) {
+    if (/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(visibleHtmlText)) {
       FAILURES.push(file + " still displays a plain-text email address.");
     }
     const hasPrivacyChoicesLoader =
