@@ -327,6 +327,25 @@ function main() {
     }
   }
   const homePage = htmlMap.get("index.html") || "";
+  const statisticsBlock = homePage.match(/<div class=["']visual-grid["'][\s\S]*?<\/div>\s*<p class=["']visual-stat-note["'][\s\S]*?<\/p>/i)?.[0] || "";
+  for (const label of ["Core support areas", "Workflow steps", "Guiding principles"]) {
+    if (!statisticsBlock.includes(label)) FAILURES.push("Homepage is missing verified service-structure metric: " + label);
+  }
+  if (!statisticsBlock || /12\+|500\+|150\+|98%/.test(statisticsBlock) ||
+      !/not client or project totals/i.test(statisticsBlock)) {
+    FAILURES.push("Homepage statistics must not contain unsupported client, project, experience or satisfaction claims.");
+  }
+  if (!sharedNavigation.includes("normalizeDuplicateServiceHeadings") ||
+      !sharedNavigation.includes("h1TitleByFile")) {
+    FAILURES.push("Shared navigation must normalise repeated service headings and filter duplicate H1 search hits.");
+  }
+  const aboutPage = htmlMap.get("about.html") || "";
+  if (/\b(?:date of birth|birth date|DOB)\b|\bage\s*[:#]/i.test(aboutPage)) {
+    FAILURES.push("Public About page contains a date-of-birth or personal-age disclosure.");
+  }
+  if (allSet.has("archive/Owner Profile Page.html.txt")) {
+    FAILURES.push("Archived owner profile source must not be present in the current public repository tree.");
+  }
   const quickServiceSection = homePage.match(/<section\b[^>]*id=["']quick-service-finder["'][\s\S]*?<\/section>/i)?.[0] || "";
   const quickServices = [
     ["accounting", "Accounting.html", "Accounting.html"],
