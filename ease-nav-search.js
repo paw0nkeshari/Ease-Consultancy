@@ -192,6 +192,64 @@
 
   normalizePrimaryNavigation();
 
+  // Reduce repeated service-title headings without changing service scope or copy.
+  // Many service pages repeat the H1 in the hero summary card and again in the
+  // service-details section. Give those secondary headings useful labels.
+  const normalizeDuplicateServiceHeadings = () => {
+    const main = document.querySelector("main");
+    const primaryHeading = main && main.querySelector("h1");
+    if (!primaryHeading) return;
+
+    const tidy = value => String(value || "")
+      .toLocaleLowerCase("en-IN")
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+      .trim();
+    const primaryTitle = tidy(primaryHeading.textContent);
+    if (!primaryTitle) return;
+
+    let currentFile = window.location.pathname.split("/").pop() || "index.html";
+    try { currentFile = decodeURIComponent(currentFile); } catch (_) {}
+    currentFile = currentFile.toLocaleLowerCase("en-IN");
+
+    const index = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+    const repeated = [...main.querySelectorAll("h2, h3, h4, h5, h6")]
+      .filter(heading => tidy(heading.textContent) === primaryTitle);
+
+    repeated.forEach(heading => {
+      const heroCard = heading.closest(".hero-card");
+      const sectionHead = heading.closest(".head, .section-head");
+      if (!heroCard && !sectionHead) return;
+      if (heading.closest(".ease-faq-section")) return;
+
+      let label = "At a glance";
+      if (!heroCard && sectionHead) {
+        const context = sectionHead.querySelector("small, .kicker");
+        const contextText = tidy(context && context.textContent);
+        if (contextText.includes("certificate")) label = "Certificate overview";
+        else if (contextText.includes("process")) label = "Process overview";
+        else label = "Service overview";
+      }
+
+      heading.textContent = label;
+      if (!heading.id) return;
+
+      index.forEach(entry => {
+        const href = String(entry.href || "");
+        const hashIndex = href.indexOf("#");
+        if (hashIndex < 0) return;
+        const targetFile = href.slice(0, hashIndex).toLocaleLowerCase("en-IN");
+        const targetId = href.slice(hashIndex + 1);
+        if (targetFile === currentFile && targetId === heading.id) {
+          entry.heading = label;
+        }
+      });
+    });
+  };
+
+  normalizeDuplicateServiceHeadings();
+
   const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
