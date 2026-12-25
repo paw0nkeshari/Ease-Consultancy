@@ -209,7 +209,11 @@
     ["कंपनी", "company"], ["एलएलपी", "llp"], ["रिटर्न", "return"], ["वेतन", "salary"],
     ["सैलरी", "salary"], ["पेरोल", "payroll"], ["स्टार्टअप", "startup"], ["वित्त", "finance"],
     ["पीएफ", "pf"], ["ईएसआईसी", "esic"], ["टीडीएस", "tds"], ["एमसीए", "mca"],
-    ["डीएससी", "dsc"], ["ब्याज", "interest"], ["किस्त", "emi"]
+    ["डीएससी", "dsc"], ["ब्याज", "interest"], ["किस्त", "emi"],
+    ["जीएसटी रिटर्न", "gst return filing"], ["आईटीआर", "itr"], ["इनकम टैक्स रिटर्न", "income tax return"],
+    ["कंपनी रजिस्ट्रेशन", "company registration"], ["सैलरी स्लिप", "salary slip"],
+    ["परियोजना रिपोर्ट", "project report"], ["सीएमए रिपोर्ट", "cma report"],
+    ["पीएफ ईएसआई", "pf esi"], ["बिजनेस लोन", "business loan"]
   ];
 
   const expandAliases = value => {
@@ -225,6 +229,54 @@
     .map(item => ({ ...item, _normalHeading: normalize(item.heading) }))
     .filter(item => item._normalHeading);
 
+  // Search aliases are page-specific. They improve the website search experience
+  // without adding hidden keyword blocks or repeating unrelated terms on every page.
+  const pageSearchKeywords = {
+    "index.html": ["accounting consultancy prayagraj", "tax consultant prayagraj", "gst consultant prayagraj", "income tax consultant", "business finance advisory"],
+    "services.html": ["accounting services", "gst registration", "gst return filing", "itr filing", "tds return", "audit services", "company registration", "payroll services", "business advisory"],
+    "contact.html": ["accountant near me prayagraj", "gst consultant civil lines", "tax consultant prayagraj", "accounting consultant prayagraj"],
+    "Accounting.html": ["accounting services prayagraj", "bookkeeping services", "bookkeeping accountant", "bank reconciliation", "financial statements", "receivables and payables", "inventory accounting", "mis reports", "tally accounting", "cloud accounting"],
+    "GST Services.html": ["gst consultant prayagraj", "gst registration prayagraj", "gst return filing prayagraj", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil gst return", "input tax credit reconciliation", "gst compliance"],
+    "gst-services.html": ["gst registration", "gst return filing", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil return filing", "gst compliance"],
+    "gst-registration-return-filing.html": ["gst registration prayagraj", "gst return filing prayagraj", "gst return filing date", "gst return filing due date", "gst annual return filing", "gst nil return filing", "gstr 1", "gstr 3b", "input tax credit reconciliation"],
+    "Income Tax Services.html": ["income tax consultant prayagraj", "income tax return filing", "itr filing prayagraj", "tds return filing", "form 16", "advance tax", "income tax notice", "tax scrutiny"],
+    "income-tax-return-filing-itr.html": ["itr filing prayagraj", "income tax return filing", "itr 1", "itr 2", "itr 3", "itr 4", "salary itr", "freelancer itr", "professional income tax return", "itr filing due date", "late itr filing"],
+    "tds-returns-filing.html": ["tds return filing prayagraj", "tds filing", "form 24q", "form 26q", "form 27q", "tds correction statement", "form 16", "form 16a"],
+    "Auditing.html": ["audit services prayagraj", "statutory audit", "tax audit section 44ab", "internal audit", "gst audit", "stock audit", "concurrent audit", "process audit", "audit assurance"],
+    "tax-audit-44ab.html": ["tax audit", "section 44ab tax audit", "tax audit support prayagraj"],
+    "internal-audit.html": ["internal audit services", "internal control review", "process audit"],
+    "gst-audit.html": ["gst audit", "gst return reconciliation", "gst compliance review"],
+    "stock-audit.html": ["stock audit", "inventory audit", "physical stock verification"],
+    "process-audit.html": ["process audit", "operational audit", "internal controls"],
+    "Company Services.html": ["company registration prayagraj", "private limited company registration", "llp registration", "mca filing", "roc annual filing", "director kyc"],
+    "company-llp-services.html": ["company registration prayagraj", "llp registration", "company incorporation", "mca annual filing", "roc compliance", "director kyc", "company strike off"],
+    "company-llp-registration.html": ["private limited company registration", "company incorporation", "llp registration", "mca name approval"],
+    "mca-filings-director-kyc.html": ["mca filing", "roc filing", "director kyc", "dir 3 kyc", "annual return company"],
+    "Salary Slip & Payroll Services.html": ["payroll services prayagraj", "payroll processing", "salary slip generation", "payslip processing", "salary structuring", "form 16", "pf esi compliance"],
+    "payroll-processing.html": ["payroll processing prayagraj", "salary processing", "salary slip generation", "payslip", "leave attendance payroll", "pf esi payroll compliance", "form 16"],
+    "monthly-salary-slip.html": ["salary slip generation", "monthly payslip", "salary certificate"],
+    "pf-esi-registration.html": ["pf registration", "esi registration", "epfo employer compliance", "esic employer registration"],
+    "Business Startup.html": ["startup advisory prayagraj", "business plan", "business project report", "feasibility study", "dpiit startup recognition", "startup funding documentation"],
+    "project-reports.html": ["business project report prayagraj", "project report for business loan", "project report format", "project cost", "financial projections", "working capital requirement"],
+    "cma-report-for-loans.html": ["cma report for bank loan", "cma report format", "cma report full form", "cma data preparation", "working capital assessment", "projected balance sheet"],
+    "loan-assistance.html": ["business loan documentation prayagraj", "small business loan documents", "term loan documentation", "machinery loan proposal", "business loan project report", "working capital loan", "cash flow projection"],
+    "finance.html": ["emi calculator", "business loan emi calculator", "foir calculator", "loan eligibility calculator", "repayment calculator", "working capital calculator"],
+    "Certifications.html": ["net worth certificate", "turnover certificate", "fund utilisation certificate", "capital gain certificate", "financial certificate documentation"],
+    "15cb-certificate.html": ["form 146", "form 15cb", "15cb certificate", "foreign remittance tax certificate", "form 145", "15ca 15cb"],
+    "net-worth-certificate.html": ["net worth certificate", "personal net worth statement", "financial position certificate"],
+    "turnover-certificate.html": ["turnover certificate", "gross turnover certificate", "sales turnover certificate"],
+    "msme-udyam.html": ["msme registration", "udyam registration", "udyam certificate", "msme registration consultant"],
+    "small services.html": ["pan card services", "tan services", "msme udyam registration", "fssai license", "iec code", "digital signature certificate"],
+    "Other Tax Services.html": ["professional tax registration", "professional tax challan", "pt return filing", "professional tax compliance"],
+    "professional-tax-pt.html": ["professional tax registration", "professional tax return", "pt challan filing"],
+    "Representation Litigation.html": ["income tax notice reply", "gst notice reply", "income tax appeal", "gst appeal", "faceless assessment", "tax litigation support"],
+    "income-tax-representation.html": ["income tax notice reply", "income tax scrutiny reply", "income tax appeal", "faceless assessment support"],
+    "gst-representation.html": ["gst notice reply", "gst appeal", "gst representation", "gst scrutiny reply"],
+    "appeal-filing.html": ["income tax appeal filing", "gst appeal filing", "cit appeal", "itat appeal"],
+    "it-scrutiny-replies.html": ["income tax scrutiny reply", "income tax notice response", "tax notice reply"],
+    "updates.html": ["gst updates india", "income tax updates", "cbdt notification", "mca compliance updates", "rbi circular updates", "sebi updates", "epfo notifications"]
+  };
+
   const findMatches = rawQuery => {
     const normalized = normalize(expandAliases(rawQuery));
     const tokens = normalized.split(/\s+/).filter(Boolean);
@@ -233,14 +285,29 @@
     if (normalized.length < 2) return { reason: "short", normalized, matches: [] };
     if (!index.length) return { reason: "index", normalized, matches: [] };
 
-    const matches = index
+    const headingMatches = index
       .filter(item => tokens.every(token => item._normalHeading.includes(token)))
       .map(item => {
         const heading = item._normalHeading;
         const score = heading === normalized ? 0 : heading.startsWith(normalized) ? 1 : 2;
         return { item, score };
       });
+    const headingFiles = new Set(headingMatches.map(row => row.item.file));
 
+    const keywordMatches = Object.entries(pageSearchKeywords)
+      .filter(([file, terms]) => !headingFiles.has(file) &&
+        tokens.every(token => normalize([file, pageTitles[file] || "", ...terms].join(" ")).includes(token)))
+      .map(([file]) => ({
+        item: {
+          heading: pageTitles[file] || file.replace(/\.html$/i, "").replace(/[-_]/g, " "),
+          file,
+          level: "PAGE",
+          href: file
+        },
+        score: 3
+      }));
+
+    const matches = [...headingMatches, ...keywordMatches];
     matches.sort((a, b) =>
       a.score - b.score ||
       a.item.heading.localeCompare(b.item.heading, "en-IN") ||
@@ -250,10 +317,10 @@
   };
 
   const statusText = result => {
-    if (result.reason === "characters") return "Enter a heading keyword using letters or numbers.";
+    if (result.reason === "characters") return "Enter a service or page keyword using letters or numbers.";
     if (result.reason === "short") return "Enter at least two letters or numbers to search.";
     if (result.reason === "index") return "Search data could not be loaded. Please refresh the page.";
-    if (result.reason === "empty") return "No matching page headings found. Try a shorter or different keyword.";
+    if (result.reason === "empty") return "No matching service or page found. Try a shorter or different keyword.";
     return "";
   };
 
@@ -394,7 +461,7 @@
       homeResults.replaceChildren();
 
       if (!query) {
-        homeMeta.textContent = "Search by heading across all available pages.";
+        homeMeta.textContent = "Search by service, keyword or page across the website.";
 
         return;
       }
