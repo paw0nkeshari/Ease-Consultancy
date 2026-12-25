@@ -332,6 +332,26 @@ try {
           const hindiSearchTarget = await page.locator("#easeNavSearchResults a.ease-nav-search-result").first().getAttribute("href");
           if (!/gst/i.test(hindiSearchTarget || "")) failures.push(viewport.name + " homepage: Hindi GST query did not resolve to a GST heading");
 
+          const expandedKeywordCases = [
+            { query: "CMA report for bank loan", hrefPattern: "cma-report-for-loans" },
+            { query: "business loan documentation", hrefPattern: "loan-assistance" },
+            { query: "GST return filing due date", hrefPattern: "gst" },
+            { query: "कंपनी रजिस्ट्रेशन", hrefPattern: "company-llp-(registration|services)" },
+            { query: "बिजनेस लोन", hrefPattern: "loan-assistance" },
+            { query: "सीएमए रिपोर्ट", hrefPattern: "cma-report-for-loans" }
+          ];
+          for (const testCase of expandedKeywordCases) {
+            await navSearch.fill(testCase.query);
+            await page.waitForTimeout(120);
+            const keywordLinks = await page.locator("#easeNavSearchResults a.ease-nav-search-result").evaluateAll(
+              links => links.map(link => link.getAttribute("href") || "")
+            );
+            if (!keywordLinks.some(href => new RegExp(testCase.hrefPattern, "i").test(href))) {
+              failures.push(viewport.name + " homepage: search query \"" + testCase.query + "\" did not resolve to its intended service page");
+            }
+          }
+          console.log("PASS " + viewport.name + " page-specific long-tail and Hindi/Hinglish search keyword queries");
+
           const homeSearch = page.locator("#siteHeadingSearch");
           await homeSearch.fill("!!!");
           if (await page.locator("#headingSearchResults a.heading-result").count()) {
