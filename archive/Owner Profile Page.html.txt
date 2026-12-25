@@ -1189,8 +1189,6 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
 <div class="stats-grid">
 <div class="stat"><strong>150+</strong><span>Businesses Advised</span></div>
 <div class="stat"><strong>12 Yrs</strong><span>Professional Experience</span></div>
-<div class="stat"><strong>98%</strong><span>Client Satisfaction</span></div>
-<div class="stat"><strong>500+</strong><span>Financial Projects</span></div>
 </div>
 </section>
 <section class="section" id="profile">
@@ -1217,24 +1215,7 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
           </p>
 </div>
 <div class="panel">
-<div class="detail-list">
-<div class="detail">
-<i class="fa-solid fa-calendar-days"></i>
-<div><small>Date of Birth</small><strong>9th July 1999</strong></div>
-</div>
-<div class="detail">
-<i class="fa-solid fa-phone"></i>
-<div><small>Phone</small><strong>+91-9935479764</strong></div>
-</div>
-<div class="detail">
-<i class="fa-solid fa-envelope"></i>
-<div><small>Email</small><strong>query@easeconsultancy.in · contact@easeconsultancy.in · info@easeconsultancy.in</strong></div>
-</div>
-<div class="detail">
-<i class="fa-solid fa-location-dot"></i>
-<div><small>Location</small><strong>Civil Lines, Prayagraj, Uttar Pradesh, India</strong></div>
-</div>
-</div>
+<div class="detail-list"><p>For service enquiries, use the official Contact Us page. Personal contact and identity details are not displayed in this archived profile.</p></div>
 </div>
 </div>
 </section>
