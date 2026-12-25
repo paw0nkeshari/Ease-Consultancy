@@ -1,0 +1,241 @@
+/*
+ * Ease Consultancy — Uiverse-inspired homepage components.
+ * The primary action adapts the Uiverse "Button" by Adam Giebl
+ * (https://uiverse.io/adamgiebl/smart-moth-68), MIT License.
+ * Card interaction treatment is adapted from Uiverse's open-source
+ * card collection (https://uiverse.io/ui/card-components), MIT License.
+ * Theme tokens, motion and sizing are adapted for this site's green/gold brand.
+ */
+
+.hero-actions .uiverse-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 11px 16px 11px 19px;
+  border: 1px solid var(--theme-primary-bg, #294737);
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--theme-primary-bg, #294737), var(--theme-primary-bg-2, #20392c));
+  color: var(--theme-primary-fg, #fff);
+  box-shadow: 0 9px 20px rgba(32, 61, 45, .18);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+.hero-actions .uiverse-action .uiverse-action-label {
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.hero-actions .uiverse-action .svg-wrapper-1 {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  background: rgba(255,255,255,.12);
+  transition: transform .25s ease, background .25s ease;
+}
+.hero-actions .uiverse-action .svg-wrapper {
+  display: grid;
+  place-items: center;
+}
+.hero-actions .uiverse-action svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s ease;
+}
+.hero-actions .uiverse-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(32, 61, 45, .24);
+  filter: brightness(1.06);
+}
+.hero-actions .uiverse-action:hover .svg-wrapper-1 {
+  transform: translateX(2px);
+  background: rgba(255,255,255,.2);
+}
+.hero-actions .uiverse-action:hover svg {
+  animation: ease-uiverse-arrow .55s ease both;
+}
+.hero-actions .uiverse-action:active {
+  transform: translateY(0);
+  box-shadow: 0 5px 12px rgba(32, 61, 45, .18);
+}
+.hero-actions .uiverse-action:focus-visible {
+  outline: 3px solid var(--theme-focus, #876326) !important;
+  outline-offset: 4px;
+}
+
+/* Elevated card treatment inspired by Uiverse's CSS card collection. */
+.quick-service-card.uiverse-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 17px;
+  border: 1px solid var(--theme-border, #d5cebf);
+  background: var(--theme-surface, #fffcf5);
+  box-shadow: 0 5px 14px rgba(31, 48, 36, .055);
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.quick-service-card.uiverse-card::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--theme-accent, #876326), transparent);
+  opacity: .35;
+  transform: scaleX(.42);
+  transform-origin: center;
+  transition: opacity .24s ease, transform .24s ease;
+  pointer-events: none;
+}
+.quick-service-card.uiverse-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -45px;
+  right: -42px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(173,135,72,.12), transparent 70%);
+  opacity: 0;
+  transition: opacity .24s ease;
+  pointer-events: none;
+}
+.quick-service-card.uiverse-card > * {
+  position: relative;
+  z-index: 1;
+}
+.quick-service-card.uiverse-card:hover,
+.quick-service-card.uiverse-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--theme-accent, #876326);
+  box-shadow: 0 15px 30px rgba(31, 48, 36, .12);
+}
+.quick-service-card.uiverse-card:hover::before,
+.quick-service-card.uiverse-card:focus-visible::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.quick-service-card.uiverse-card:hover::after,
+.quick-service-card.uiverse-card:focus-visible::after {
+  opacity: 1;
+}
+.quick-service-card.uiverse-card .quick-service-icon {
+  border-radius: 13px;
+  transition: transform .24s ease, box-shadow .24s ease, background .24s ease;
+}
+.quick-service-card.uiverse-card:hover .quick-service-icon,
+.quick-service-card.uiverse-card:focus-visible .quick-service-icon {
+  transform: translateY(-2px) rotate(-3deg);
+  box-shadow: 0 6px 12px rgba(32, 61, 45, .1);
+}
+.quick-service-card.uiverse-card .quick-service-arrow {
+  transition: transform .24s ease, color .24s ease;
+}
+.quick-service-card.uiverse-card:hover .quick-service-arrow,
+.quick-service-card.uiverse-card:focus-visible .quick-service-arrow {
+  transform: translateX(4px);
+  color: var(--theme-primary-bg, #294737);
+}
+
+/* Give the finance-summary panel and its figures the same component language. */
+.visual-card.uiverse-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--theme-border, #d5cebf);
+  border-radius: 22px;
+  box-shadow: 0 20px 42px rgba(32, 48, 36, .12);
+}
+.visual-card.uiverse-panel::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -90px;
+  right: -75px;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(173,135,72,.14), transparent 68%);
+  pointer-events: none;
+}
+.visual-card.uiverse-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.visual-card.uiverse-panel .visual-stat.uiverse-stat {
+  border: 1px solid var(--theme-border, #d5cebf);
+  border-radius: 13px;
+  background: var(--theme-surface-raised, #fff);
+  box-shadow: 0 4px 12px rgba(32, 48, 36, .045);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.visual-card.uiverse-panel .visual-stat.uiverse-stat:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent, #876326);
+  box-shadow: 0 8px 16px rgba(32, 48, 36, .09);
+}
+
+/* Make homepage search feel like a focused tool, not a plain field. */
+.universal-search-box {
+  border: 1px solid var(--theme-control-border, #7b877a);
+  border-radius: 15px;
+  background: var(--theme-input, #fffcf5);
+  box-shadow: 0 7px 20px rgba(32, 48, 36, .06);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.universal-search-box:focus-within {
+  border-color: var(--theme-accent, #876326);
+  box-shadow: 0 0 0 4px rgba(173,135,72,.13), 0 10px 22px rgba(32,48,36,.08);
+}
+.universal-search-box input {
+  background: transparent;
+}
+
+/* Keep the interaction subtle and fully disabled for reduced-motion users. */
+@keyframes ease-uiverse-arrow {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+@media (max-width: 620px) {
+  .hero-actions .uiverse-action {
+    min-height: 46px;
+    padding-inline: 15px;
+  }
+  .quick-service-card.uiverse-card {
+    border-radius: 15px;
+  }
+  .visual-card.uiverse-panel {
+    border-radius: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-actions .uiverse-action,
+  .hero-actions .uiverse-action *,
+  .quick-service-card.uiverse-card,
+  .quick-service-card.uiverse-card *,
+  .visual-card.uiverse-panel,
+  .visual-card.uiverse-panel * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .quick-service-card.uiverse-card:hover,
+  .quick-service-card.uiverse-card:focus-visible,
+  .hero-actions .uiverse-action:hover {
+    transform: none !important;
+  }
+}
