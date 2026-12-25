@@ -75,7 +75,7 @@
 }
 
 /* Elevated card treatment inspired by Uiverse's CSS card collection. */
-.quick-service-card.uiverse-card {
+.quick-service-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -85,7 +85,7 @@
   box-shadow: 0 5px 14px rgba(31, 48, 36, .055);
   transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
 }
-.quick-service-card.uiverse-card::before {
+.quick-service-card::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -100,7 +100,7 @@
   transition: opacity .24s ease, transform .24s ease;
   pointer-events: none;
 }
-.quick-service-card.uiverse-card::after {
+.quick-service-card::after {
   content: "";
   position: absolute;
   z-index: 0;
@@ -114,45 +114,45 @@
   transition: opacity .24s ease;
   pointer-events: none;
 }
-.quick-service-card.uiverse-card > * {
+.quick-service-card > * {
   position: relative;
   z-index: 1;
 }
-.quick-service-card.uiverse-card:hover,
-.quick-service-card.uiverse-card:focus-visible {
+.quick-service-card:hover,
+.quick-service-card:focus-visible {
   transform: translateY(-4px);
   border-color: var(--theme-accent, #876326);
   box-shadow: 0 15px 30px rgba(31, 48, 36, .12);
 }
-.quick-service-card.uiverse-card:hover::before,
-.quick-service-card.uiverse-card:focus-visible::before {
+.quick-service-card:hover::before,
+.quick-service-card:focus-visible::before {
   opacity: 1;
   transform: scaleX(1);
 }
-.quick-service-card.uiverse-card:hover::after,
-.quick-service-card.uiverse-card:focus-visible::after {
+.quick-service-card:hover::after,
+.quick-service-card:focus-visible::after {
   opacity: 1;
 }
-.quick-service-card.uiverse-card .quick-service-icon {
+.quick-service-card .quick-service-icon {
   border-radius: 13px;
   transition: transform .24s ease, box-shadow .24s ease, background .24s ease;
 }
-.quick-service-card.uiverse-card:hover .quick-service-icon,
-.quick-service-card.uiverse-card:focus-visible .quick-service-icon {
+.quick-service-card:hover .quick-service-icon,
+.quick-service-card:focus-visible .quick-service-icon {
   transform: translateY(-2px) rotate(-3deg);
   box-shadow: 0 6px 12px rgba(32, 61, 45, .1);
 }
-.quick-service-card.uiverse-card .quick-service-arrow {
+.quick-service-card .quick-service-arrow {
   transition: transform .24s ease, color .24s ease;
 }
-.quick-service-card.uiverse-card:hover .quick-service-arrow,
-.quick-service-card.uiverse-card:focus-visible .quick-service-arrow {
+.quick-service-card:hover .quick-service-arrow,
+.quick-service-card:focus-visible .quick-service-arrow {
   transform: translateX(4px);
   color: var(--theme-primary-bg, #294737);
 }
 
 /* Give the finance-summary panel and its figures the same component language. */
-.visual-card.uiverse-panel {
+.visual-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -160,7 +160,7 @@
   border-radius: 22px;
   box-shadow: 0 20px 42px rgba(32, 48, 36, .12);
 }
-.visual-card.uiverse-panel::before {
+.visual-card::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -172,18 +172,18 @@
   background: radial-gradient(circle, rgba(173,135,72,.14), transparent 68%);
   pointer-events: none;
 }
-.visual-card.uiverse-panel > * {
+.visual-card > * {
   position: relative;
   z-index: 1;
 }
-.visual-card.uiverse-panel .visual-stat.uiverse-stat {
+.visual-card .visual-stat {
   border: 1px solid var(--theme-border, #d5cebf);
   border-radius: 13px;
   background: var(--theme-surface-raised, #fff);
   box-shadow: 0 4px 12px rgba(32, 48, 36, .045);
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.visual-card.uiverse-panel .visual-stat.uiverse-stat:hover {
+.visual-card .visual-stat:hover {
   transform: translateY(-2px);
   border-color: var(--theme-accent, #876326);
   box-shadow: 0 8px 16px rgba(32, 48, 36, .09);
@@ -216,25 +216,25 @@
     min-height: 46px;
     padding-inline: 15px;
   }
-  .quick-service-card.uiverse-card {
+  .quick-service-card {
     border-radius: 15px;
   }
-  .visual-card.uiverse-panel {
+  .visual-card {
     border-radius: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-actions .uiverse-action,
   .hero-actions .uiverse-action *,
-  .quick-service-card.uiverse-card,
-  .quick-service-card.uiverse-card *,
-  .visual-card.uiverse-panel,
-  .visual-card.uiverse-panel * {
+  .quick-service-card,
+  .quick-service-card *,
+  .visual-card,
+  .visual-card * {
     animation: none !important;
     transition: none !important;
   }
-  .quick-service-card.uiverse-card:hover,
-  .quick-service-card.uiverse-card:focus-visible,
+  .quick-service-card:hover,
+  .quick-service-card:focus-visible,
   .hero-actions .uiverse-action:hover {
     transform: none !important;
   }
