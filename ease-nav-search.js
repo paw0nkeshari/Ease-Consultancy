@@ -203,8 +203,8 @@
     const tidy = value => String(value || "")
       .toLocaleLowerCase("en-IN")
       .normalize("NFD")
-      .replace(/[\\u0300-\\u036f]/g, "")
-      .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
     const primaryTitle = tidy(primaryHeading.textContent);
     if (!primaryTitle) return;
@@ -250,7 +250,7 @@
 
   normalizeDuplicateServiceHeadings();
 
-  const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+  const rawSource = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
     .toLocaleLowerCase("en-IN")
@@ -258,6 +258,19 @@
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+
+  // The search index is site-wide. Keep a page's H1 as its primary service
+  // result and avoid showing the same H1 text again as a duplicate H2/H3 hit.
+  const h1TitleByFile = new Map();
+  rawSource.forEach(entry => {
+    if (String(entry.level || "").toUpperCase() !== "H1" || h1TitleByFile.has(entry.file)) return;
+    h1TitleByFile.set(entry.file, normalize(entry.heading));
+  });
+  const source = rawSource.filter(entry => {
+    if (String(entry.level || "").toUpperCase() === "H1") return true;
+    const pageTitle = h1TitleByFile.get(entry.file);
+    return !pageTitle || normalize(entry.heading) !== pageTitle;
+  });
 
   // Common Hindi terms map to the English headings currently published on the website.
   const aliases = [
