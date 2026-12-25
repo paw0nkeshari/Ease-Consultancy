@@ -387,7 +387,7 @@ function main() {
     const service = nodes.find(node => node["@type"] === "Service");
     if (!breadcrumb || !Array.isArray(breadcrumb.itemListElement) || breadcrumb.itemListElement.length !== 3) FAILURES.push(file + " is missing its three-level BreadcrumbList structured data.");
     else if (breadcrumb.itemListElement[2]?.name !== breadcrumbName) FAILURES.push(file + " breadcrumb name does not match its service category.");
-    if (!service || service.url !== canonicalUrl || service.provider?.["@id"] !== "https://easeconsultancy.in/#organization") FAILURES.push(file + " Service structured data is missing or does not reference the site Organization.");
+    if (!service || service.url !== canonicalUrl || service.provider?.["@id"] !== "https://easeconsultancy.in/#business") FAILURES.push(file + " Service structured data is missing or does not reference the site LocalBusiness entity.");
     const sitemapEntryStart = sitemapXml.indexOf("<loc>" + canonicalUrl + "</loc>");
     const sitemapEntryHasDate = sitemapEntryStart >= 0 && /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemapXml.slice(sitemapEntryStart, sitemapEntryStart + 180));
     if (!sitemapEntryHasDate) FAILURES.push(file + " sitemap entry is missing its last-modified date.");
