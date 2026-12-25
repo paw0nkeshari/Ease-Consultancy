@@ -308,11 +308,20 @@
 
     .visual-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-top: 24px;
       position: relative;
       z-index: 2;
+    }
+
+    .visual-stat-note {
+      position: relative;
+      z-index: 2;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
     }
 
     .visual-stat {
@@ -601,6 +610,7 @@
       .hero-inner { grid-template-columns: 1fr; gap: 45px; }
       .finance-visual { max-width: 500px; }
       .service-grid { grid-template-columns: repeat(2, 1fr); }
+      .visual-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (max-width: 720px) {
@@ -635,6 +645,7 @@
 
     @media (max-width: 480px) {
       .visual-card { padding: 22px; }
+      .visual-grid { grid-template-columns: 1fr; }
       .hero-actions .btn { width: 100%; }
     }
 
@@ -1652,24 +1663,21 @@ body.theme-midnight .navbar,body.midnight .navbar{background:rgba(16,25,22,.97)!
               Practical support for accounting, taxation, financial planning and
               business advisory — designed to help you make confident decisions.
             </p>
-<div class="visual-grid">
+<div class="visual-grid" aria-label="Ease Consultancy service structure">
 <div class="visual-stat">
-<strong>12+</strong>
-<span>Years Experience</span>
-</div>
-<div class="visual-stat">
-<strong>500+</strong>
-<span>Projects</span>
+<strong>04</strong>
+<span>Core support areas</span>
 </div>
 <div class="visual-stat">
-<strong>150+</strong>
-<span>Businesses</span>
+<strong>04</strong>
+<span>Workflow steps</span>
 </div>
 <div class="visual-stat">
-<strong>98%</strong>
-<span>Client Satisfaction</span>
+<strong>03</strong>
+<span>Guiding principles</span>
 </div>
 </div>
+<p class="visual-stat-note">These figures describe our published service structure, not client or project totals.</p>
 </div>
 <div class="visual-ring"></div>
 </div>
