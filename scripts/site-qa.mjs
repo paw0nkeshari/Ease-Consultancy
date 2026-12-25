@@ -340,8 +340,8 @@ function main() {
     FAILURES.push("Shared navigation must normalise repeated service headings and filter duplicate H1 search hits.");
   }
   const aboutPage = htmlMap.get("about.html") || "";
-  if (/<section\\s+class=["']testimonials["']/i.test(homePage) ||
-      /<section\\s+class=["']testimonials["']/i.test(aboutPage) ||
+  if (/<section\s+class=["']testimonials["']/i.test(homePage) ||
+      /<section\s+class=["']testimonials["']/i.test(aboutPage) ||
       /Radhika Singh|Arjun Mehta|Rohan Mehta|Priya Nair|Aman Verma/.test(homePage + aboutPage)) {
     FAILURES.push("Public client testimonials must remain unpublished until source and permission are verified.");
   }
