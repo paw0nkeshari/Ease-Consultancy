@@ -11,11 +11,11 @@ const versions = {
   "ease-theme-system.css": "20261226-theme-toggle-v2",
   "favicon.svg": "20261224-brand-v1",
   "favicon-96.png": "20261224-brand-v1",
-  "ease-nav-search.js": "nav-search-20261226-site-audit-v2",
+  "ease-nav-search.js": "nav-search-20261226-service-scopes-v3",
   "ease-document-intake.js": "20261212-doc-intake-v2",
   "ease-form-handler.js": "20261214-success-popup-v1",
   "ease-privacy-consent.js": "20261222-privacy-choice-v2",
-  "heading-search-index.js": "nav-search-20261226-site-audit-v2"
+  "heading-search-index.js": "nav-search-20261226-service-scopes-v3"
 };
 const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-nav-search[.]js|heading-search-index[.]js|ease-document-intake[.]js|ease-form-handler[.]js|ease-privacy-consent[.]js|favicon[.]svg|favicon-96[.]png)(?:[?][^"']*)?\2`, "g");
 let scanned = 0;
