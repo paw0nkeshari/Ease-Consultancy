@@ -2190,6 +2190,27 @@ html body .nav .mode-toggle:focus-visible {
   outline: 3px solid var(--theme-focus, #92723d) !important;
   outline-offset: 3px !important;
 }
+
+/* Preserve the shared 60×32 switch geometry against legacy #modeToggle rules. */
+html body .navbar #modeToggle,
+html body .nav #modeToggle {
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  flex: 0 0 60px !important;
+}
+@media (min-width: 721px) {
+  html body .navbar .nav-links > li:has(> #modeToggle),
+  html body .nav .links > li:has(> #modeToggle) {
+    width: 60px !important;
+    min-width: 60px !important;
+    flex: 0 0 60px !important;
+  }
+}
+
 @media (max-width: 720px) {
   html body .navbar .nav-links .mode-toggle,
   html body .nav .links .mode-toggle {
