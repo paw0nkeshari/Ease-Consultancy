@@ -45,7 +45,7 @@
   banner.hidden = true;
   banner.setAttribute("role", "region");
   banner.setAttribute("aria-label", "Privacy and browser storage choices");
-  banner.innerHTML = "<div><span class='ease-privacy-kicker'>Your privacy</span><h2>Privacy &amp; cookie choices</h2><p>This website uses essential browser storage for your theme preference and certain session features. Cloudflare Web Analytics is cookieless. No advertising or cross-site tracking cookies are currently enabled. Choosing “Essential only” saves this preference on this device; it does not enable optional tracking.</p></div><div class='ease-privacy-actions'><button type='button' data-ease-privacy-essential>Essential only</button><a href='/privacy-policy.html'>Privacy policy</a></div>";
+  banner.innerHTML = "<div><span class='ease-privacy-kicker'>Your privacy</span><h2>Privacy &amp; cookie choices</h2><p>This website uses browser storage to remember your theme and selected website language, plus certain session features. Your language choice stays on this device. Cloudflare Web Analytics is cookieless. No advertising or cross-site tracking cookies are currently enabled. Choosing “Essential only” saves this preference on this device; it does not enable optional tracking.</p></div><div class='ease-privacy-actions'><button type='button' data-ease-privacy-essential>Essential only</button><a href='/privacy-policy.html'>Privacy policy</a></div>";
 
   const closeBanner = () => {
     banner.hidden = true;
