@@ -41,6 +41,13 @@ try {
   assertContains(output, "₹36,152", "monthly reducing-balance EMI known example");
   assertContains(output, "36", "EMI schedule period count");
   assertContains(output, "₹3,01,486", "EMI total interest rounding");
+  const scheduleDates = await page.locator("#schedule-table tbody tr td:nth-child(2)").allTextContents();
+  assert.deepEqual(scheduleDates.slice(0, 4), ["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"],
+    "monthly schedule must clamp month-end dates without skipping months or changing the calendar day");
+  passed.push("monthly month-end schedule dates");
+  const finalClosing = await page.locator("#schedule-table tbody tr:last-child td:nth-child(7)").textContent();
+  assert.equal((finalClosing || "").trim(), "₹0", "final monthly repayment should clear the balance");
+  passed.push("final repayment clears principal");
 
   // Zero-interest edge case must divide principal evenly across periods.
   await fill({ amount: 1200000, rate: 0, tenureMonths: 12, firstDate: "2027-02-28" });
