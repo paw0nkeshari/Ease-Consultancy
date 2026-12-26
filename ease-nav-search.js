@@ -731,7 +731,13 @@
       /* Use the compact menu until the tablet viewport has enough room for every nav control. */
       @media (min-width: 721px) and (max-width: 1100px) {
         .navbar .nav-inner { flex-wrap: wrap !important; gap: 12px !important; }
-        .navbar .menu-btn { display: block !important; visibility: visible !important; }
+        /* Match the page-local #menuBtn selector so tablet rules can reveal the hamburger. */
+        .navbar #menuBtn, .navbar .menu-btn {
+          display: inline-flex !important;
+          visibility: visible !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
         .navbar .nav-links {
           display: none !important;
           visibility: hidden !important;
