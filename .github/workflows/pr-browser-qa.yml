@@ -50,6 +50,7 @@ jobs:
           node scripts/layout-audit.mjs
           node scripts/accessibility-audit.mjs
           if [ -f scripts/language-switch-browser-qa.mjs ]; then node scripts/language-switch-browser-qa.mjs; fi
+          if [ -f scripts/calculator-browser-qa.mjs ]; then node scripts/calculator-browser-qa.mjs; fi
 
       - name: Upload browser QA report
         if: always()
