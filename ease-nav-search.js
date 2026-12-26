@@ -303,14 +303,14 @@
   // Search aliases are page-specific. They improve the website search experience
   // without adding hidden keyword blocks or repeating unrelated terms on every page.
   const pageSearchKeywords = {
-    "index.html": ["accounting consultancy Uttar Pradesh", "tax consultant prayagraj", "gst consultant Uttar Pradesh", "income tax consultant", "business finance advisory"],
+    "index.html": ["accounting consultancy Uttar Pradesh", "tax consultant Uttar Pradesh", "gst consultant Uttar Pradesh", "income tax consultant", "business finance advisory"],
     "services.html": ["accounting services", "gst registration", "gst return filing", "itr filing", "tds return", "audit services", "company registration", "payroll services", "business advisory"],
     "contact.html": ["accountant near me prayagraj", "gst consultant Civil Lines", "tax consultant prayagraj", "accounting consultant prayagraj", "online consultancy Uttar Pradesh", "remote accounting support Uttar Pradesh"],
     "Accounting.html": ["accounting services Uttar Pradesh", "bookkeeping services", "bookkeeping accountant", "bank reconciliation", "financial statements", "receivables and payables", "inventory accounting", "mis reports", "tally accounting", "cloud accounting"],
     "GST Services.html": ["gst consultant Uttar Pradesh", "gst registration Uttar Pradesh", "gst return filing Uttar Pradesh", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil gst return", "input tax credit reconciliation", "gst compliance"],
     "gst-services.html": ["gst registration", "gst return filing", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil return filing", "gst compliance"],
     "gst-registration-return-filing.html": ["gst registration Uttar Pradesh", "gst return filing Uttar Pradesh", "gst return filing date", "gst return filing due date", "gst annual return filing", "gst nil return filing", "gstr 1", "gstr 3b", "input tax credit reconciliation"],
-    "Income Tax Services.html": ["income tax consultant prayagraj", "income tax return filing", "itr filing Uttar Pradesh", "tds return filing", "form 16", "advance tax", "income tax notice", "tax scrutiny"],
+    "Income Tax Services.html": ["income tax consultant Uttar Pradesh", "income tax return filing", "itr filing Uttar Pradesh", "tds return filing", "form 16", "advance tax", "income tax notice", "tax scrutiny"],
     "income-tax-return-filing-itr.html": ["itr filing Uttar Pradesh", "income tax return filing", "itr 1", "itr 2", "itr 3", "itr 4", "salary itr", "freelancer itr", "professional income tax return", "itr filing due date", "late itr filing"],
     "tds-returns-filing.html": ["tds return filing Uttar Pradesh", "tds filing", "form 24q", "form 26q", "form 27q", "tds correction statement", "form 16", "form 16a"],
     "Auditing.html": ["audit services Uttar Pradesh", "statutory audit", "tax audit section 44ab", "internal audit", "gst audit", "stock audit", "concurrent audit", "process audit", "audit assurance"],
