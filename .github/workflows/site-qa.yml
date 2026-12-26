@@ -35,6 +35,8 @@ jobs:
           node --check scripts/security-regression.mjs
           node --check ease-privacy-consent.js
           node --check ease-nav-search.js
+          if [ -f ease-language-switch.js ]; then node --check ease-language-switch.js; fi
+          node --check scripts/bump-asset-cache.mjs
           node --check ease-ai-assistant.js
           node --check ease-ai-knowledge.js
           node --check heading-search-index.js
