@@ -439,7 +439,39 @@ function main() {
     const sitemapEntryHasDate = sitemapEntryStart >= 0 && /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemapXml.slice(sitemapEntryStart, sitemapEntryStart + 180));
     if (!sitemapEntryHasDate) FAILURES.push(file + " sitemap entry is missing its last-modified date.");
   }
-  const homepageSitemapStart = sitemapXml.indexOf("<loc>https://easeconsultancy.in/</loc>");
+  const companyDirectoryPage = htmlMap.get("Company Services.html") || "";
+  const companyCompliancePage = htmlMap.get("company-llp-services.html") || "";
+  const gstCompliancePage = htmlMap.get("gst-services.html") || "";
+  const payrollAutomationPage = htmlMap.get("payroll-payslip-processing.html") || "";
+  if (!companyDirectoryPage.includes("Company &amp; LLP Services Directory") ||
+      !companyDirectoryPage.includes("service directory") ||
+      !companyCompliancePage.includes("Company &amp; LLP Compliance Support") ||
+      !companyCompliancePage.includes("existing companies and LLPs") ||
+      !companyCompliancePage.includes("Company%20Services.html")) {
+    FAILURES.push("Company & LLP overview and ongoing-compliance pages must have distinct search intent and cross-navigation.");
+  }
+  if (!gstCompliancePage.includes("GST Audit, Annual Return &amp; E-Compliance") ||
+      !gstCompliancePage.includes("GST registration and periodic return filing have a dedicated service page") ||
+      !gstCompliancePage.includes("GST%20Services.html")) {
+    FAILURES.push("GST audit/annual-compliance hub must be distinct from the registration and return-filing landing page.");
+  }
+  if (!payrollAutomationPage.includes("Payslip Automation &amp; Payroll Systems") ||
+      !payrollAutomationPage.includes("payroll-processing.html") ||
+      !payrollAutomationPage.includes("full monthly payroll computation")) {
+    FAILURES.push("Payslip automation page must be distinct from full monthly payroll processing.");
+  }
+  const searchTitleMap = read("heading-search-index.js");
+  for (const [file, title] of [
+    ["Company Services.html", "Company &amp; LLP Services Directory"],
+    ["company-llp-services.html", "Company &amp; LLP Compliance Support"],
+    ["gst-services.html", "GST Audit, Annual Return &amp; E-Compliance"],
+    ["payroll-payslip-processing.html", "Payslip Automation &amp; Payroll Systems"]
+  ]) {
+    if (!searchTitleMap.includes('"' + file + '":"' + title)) {
+      FAILURES.push(file + " search title index is stale after service-scope differentiation.");
+    }
+  }
+    const homepageSitemapStart = sitemapXml.indexOf("<loc>https://easeconsultancy.in/</loc>");
   const homepageSitemapHasDate = homepageSitemapStart >= 0 && /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemapXml.slice(homepageSitemapStart, homepageSitemapStart + 180));
   if (!homepageSitemapHasDate) FAILURES.push("Homepage sitemap last-modified date is missing.");
   const relatedTargets = [
