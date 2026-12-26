@@ -38,6 +38,7 @@ try {
   await choose("emi");
   await fill({ amount: 1000000, rate: 18, tenureMonths: 36, firstDate: "2027-01-31" });
   let output = await calculate();
+  assertContains(output, "Monthly", "EMI default frequency matches the selected monthly option");
   assertContains(output, "₹36,152", "monthly reducing-balance EMI known example");
   assertContains(output, "36", "EMI schedule period count");
   assertContains(output, "₹3,01,486", "EMI total interest rounding");
