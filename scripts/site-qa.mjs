@@ -359,6 +359,27 @@ function main() {
   if (/customized\s+CA(?:\s+and\s+business)?\s+solutions/i.test(publicHtmlContent)) {
     FAILURES.push("Public service pages contain unverified Chartered Accountant affiliation wording.");
   }
+  const serviceOverlapPairs = [
+    ["payroll-processing.html", "payroll-payslip-processing.html"],
+    ["gst-audit.html", "gst-audit-annual-return.html"],
+    ["professional-tax-compliance-review.html", "professional-tax-pt.html"],
+    ["gst-services.html", "GST Services.html"],
+    ["company-llp-services.html", "Company Services.html"],
+    ["tally services.html", "tally-accounting-setup.html"],
+    ["small services.html", "pan-tan-services.html"],
+    ["Finance and Loan.html.html", "loan-assistance.html"]
+  ];
+  for (const [left, right] of serviceOverlapPairs) {
+    const leftHtml = htmlMap.get(left) || "";
+    const rightHtml = htmlMap.get(right) || "";
+    const titleOf = html => (html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || "").replace(/<[^>]+>/g, "").trim();
+    const h1Of = html => (html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1] || "").replace(/<[^>]+>/g, "").trim();
+    if (!leftHtml || !rightHtml) FAILURES.push("Related service-page pair is missing: " + left + " / " + right);
+    else if (titleOf(leftHtml).toLowerCase() === titleOf(rightHtml).toLowerCase() || h1Of(leftHtml).toLowerCase() === h1Of(rightHtml).toLowerCase()) {
+      FAILURES.push("Related service pages need distinct titles and primary headings: " + left + " / " + right);
+    }
+  }
+
   const quickServiceSection = homePage.match(/<section\b[^>]*id=["']quick-service-finder["'][\s\S]*?<\/section>/i)?.[0] || "";
   const quickServices = [
     ["accounting", "Accounting.html", "Accounting.html"],
