@@ -640,8 +640,8 @@ function main() {
       FAILURES.push(file + " does not load the versioned shared navigation search controller.");
     }
     const cacheVersionMap = read("scripts/bump-asset-cache.mjs");
-    const expectedHeadingIndexBuild = cacheVersionMap.match(/"heading-search-index\\.js"\\s*:\\s*"([^"]+)"/)?.[1];
-    const expectedNavigationSearchBuild = cacheVersionMap.match(/"ease-nav-search\\.js"\\s*:\\s*"([^"]+)"/)?.[1];
+    const expectedHeadingIndexBuild = cacheVersionMap.match(/"heading-search-index\.js"\s*:\s*"([^"]+)"/)?.[1];
+    const expectedNavigationSearchBuild = cacheVersionMap.match(/"ease-nav-search\.js"\s*:\s*"([^"]+)"/)?.[1];
     if (headingIndexBuild && expectedHeadingIndexBuild && headingIndexBuild !== expectedHeadingIndexBuild) {
       FAILURES.push(file + " heading-index cache version does not match the shared asset version map.");
     }
