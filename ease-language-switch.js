@@ -264,7 +264,7 @@
       .ease-language-switch:hover{background:var(--blue-light,#eee4cf);transform:translateY(-1px)}
       .ease-language-switch:focus-visible{outline:3px solid var(--blue,#1769aa);outline-offset:3px}
       @media(max-width:900px){.ease-language-item{width:100%;margin:5px 0!important}.ease-language-switch{width:100%;min-height:46px}}
-      html[lang="hi"] body{font-family:system-ui,"Noto Sans Devanagari","Nirmala UI",sans-serif}
+      html[data-ease-content-language="hi"] body{font-family:system-ui,"Noto Sans Devanagari","Nirmala UI",sans-serif}
     `;
     document.head.appendChild(style);
   };
