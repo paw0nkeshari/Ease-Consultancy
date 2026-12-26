@@ -51,6 +51,13 @@
     "Information": "जानकारी",
     "All": "सभी",
     "Income Tax": "आयकर",
+    "GST / CBIC": "जीएसटी / CBIC",
+    "SEBI": "सेबी",
+    "MCA": "एमसीए",
+    "RBI": "आरबीआई",
+    "EPFO": "ईपीएफओ",
+    "ESIC": "ईएसआईसी",
+    "CBDT": "सीबीडीटी",
     "View official update": "आधिकारिक अपडेट देखें"
   };
 
