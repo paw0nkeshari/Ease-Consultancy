@@ -283,7 +283,7 @@ function main() {
   const robots = read("robots.txt");
   const privacyNotice = read("ease-privacy-consent.js");
   const sharedNavigation = read("ease-nav-search.js");
-  const keywordPageCount = (sharedNavigation.match(/^\\s*"[^"]+\\.html"\\s*:/gm) || []).length;
+  const keywordPageCount = (sharedNavigation.match(/^\s*"[^"]+\.html"\s*:/gm) || []).length;
   if (keywordPageCount < 100 || !sharedNavigation.includes('rawSource.filter(entry => entry.file !== "Owner Profile Page.html")')) {
     FAILURES.push("Search must include curated page keywords across the public page set and exclude the legacy owner-profile URL.");
   }
