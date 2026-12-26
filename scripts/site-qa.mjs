@@ -332,12 +332,16 @@ function main() {
   }
   const homePage = htmlMap.get("index.html") || "";
   const statisticsBlock = homePage.match(/<div class=["']visual-grid["'][\s\S]*?<\/div>\s*<p class=["']visual-stat-note["'][\s\S]*?<\/p>/i)?.[0] || "";
-  for (const label of ["Core support areas", "Workflow steps", "Guiding principles"]) {
-    if (!statisticsBlock.includes(label)) FAILURES.push("Homepage is missing verified service-structure metric: " + label);
+  for (const label of ["Online service coverage", "Consultations &amp; document exchange", "Defined service workflows"]) {
+    if (!statisticsBlock.includes(label)) FAILURES.push("Homepage is missing a verified service-delivery fact: " + label);
   }
-  if (!statisticsBlock || /12\+|500\+|150\+|98%/.test(statisticsBlock) ||
-      !/not client or project totals/i.test(statisticsBlock)) {
-    FAILURES.push("Homepage statistics must not contain unsupported client, project, experience or satisfaction claims.");
+  if (!statisticsBlock || !statisticsBlock.includes("UP-wide") ||
+      !/We do not publish unverified client, project or success-rate totals/i.test(statisticsBlock) ||
+      /12\+|500\+|150\+|98%/.test(statisticsBlock)) {
+    FAILURES.push("Homepage must describe statewide online delivery without unsupported client, project, experience or satisfaction totals.");
+  }
+  if (!/areaServed["']?\s*:\s*\{\s*"@type"\s*:\s*"AdministrativeArea",\s*"name"\s*:\s*"Uttar Pradesh"/i.test(homePage)) {
+    FAILURES.push("Homepage structured data must identify Uttar Pradesh as the online service area.");
   }
   if (!sharedNavigation.includes("normalizeDuplicateServiceHeadings") ||
       !sharedNavigation.includes("h1TitleByFile")) {
