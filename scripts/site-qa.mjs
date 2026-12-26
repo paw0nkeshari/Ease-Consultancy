@@ -462,10 +462,10 @@ function main() {
   }
   const searchTitleMap = read("heading-search-index.js");
   for (const [file, title] of [
-    ["Company Services.html", "Company &amp; LLP Services Directory"],
-    ["company-llp-services.html", "Company &amp; LLP Compliance Support"],
-    ["gst-services.html", "GST Audit, Annual Return &amp; E-Compliance"],
-    ["payroll-payslip-processing.html", "Payslip Automation &amp; Payroll Systems"]
+    ["Company Services.html", "Company & LLP Services Directory"],
+    ["company-llp-services.html", "Company & LLP Compliance Support"],
+    ["gst-services.html", "GST Audit, Annual Return & E-Compliance"],
+    ["payroll-payslip-processing.html", "Payslip Automation & Payroll Systems"]
   ]) {
     if (!searchTitleMap.includes('"' + file + '":"' + title)) {
       FAILURES.push(file + " search title index is stale after service-scope differentiation.");
