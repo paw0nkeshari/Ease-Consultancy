@@ -676,7 +676,7 @@ function main() {
   }
 
   const updatesPage = htmlMap.get("updates.html") || "";
-  const updateCards = [...updatesPage.matchAll(/<article[^>]*class=["\']update-row["\'][^>]*>[\s\\S]*?<\/article>/gi)];
+  const updateCards = [...updatesPage.matchAll(/<article[^>]*class=["\']update-row["\'][^>]*>[\s\S]*?<\/article>/gi)];
   const clientImpactCards = (updatesPage.match(/class=["\']update-impact["\']/gi) || []).length;
   if (updateCards.length < 13 || clientImpactCards !== updateCards.length) {
     FAILURES.push("Every official business update card must include a scoped client-impact note.");
