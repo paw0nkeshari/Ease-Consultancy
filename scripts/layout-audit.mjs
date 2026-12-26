@@ -159,7 +159,15 @@ try {
             const menu = page.locator("#menuBtn").first();
             if (await menu.count() && await menu.isVisible()) {
               await menu.click();
-              await page.waitForTimeout(60);
+              await page.waitForFunction(() => {
+                const nav = document.querySelector(".navbar .nav-links");
+                const search = document.getElementById("easeNavSearchInput");
+                if (!nav || !search || !nav.classList.contains("open")) return false;
+                const navStyle = getComputedStyle(nav);
+                const rect = search.getBoundingClientRect();
+                return navStyle.display !== "none" && navStyle.visibility !== "hidden" &&
+                  navStyle.opacity !== "0" && rect.width >= 60 && rect.height > 0;
+              }, null, { timeout: 2500 });
             }
           }
           navigationState = await page.evaluate(() => {
