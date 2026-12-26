@@ -601,7 +601,7 @@ function main() {
   if (!searchHelper.includes("ease-submit-documents-link") ||
       !searchHelper.includes("Submit Documents") ||
       !searchHelper.includes("/#ease-document-intake") ||
-      !searchHelper.includes("max-width: 840px")) {
+      !searchHelper.includes("max-width: 1100px")) {
     FAILURES.push("Shared navigation is missing the site-wide Submit Documents action.");
   }
   const intakeSource = read("ease-document-intake.js");
