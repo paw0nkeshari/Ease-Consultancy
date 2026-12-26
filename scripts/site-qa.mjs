@@ -355,6 +355,10 @@ function main() {
   if (allSet.has("archive/Owner Profile Page.html.txt")) {
     FAILURES.push("Archived owner profile source must not be present in the current public repository tree.");
   }
+  const publicHtmlContent = htmlPages.map(file => htmlMap.get(file) || "").join("\n");
+  if (/customized\s+CA solutions/i.test(publicHtmlContent)) {
+    FAILURES.push("Public service pages contain unverified Chartered Accountant affiliation wording.");
+  }
   const quickServiceSection = homePage.match(/<section\b[^>]*id=["']quick-service-finder["'][\s\S]*?<\/section>/i)?.[0] || "";
   const quickServices = [
     ["accounting", "Accounting.html", "Accounting.html"],
