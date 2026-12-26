@@ -191,6 +191,7 @@ function main() {
       FAILURES.push(file + " still displays a plain-text email address.");
     }
     const hasPrivacyChoicesLoader =
+      html.includes("ease-nav-search.js?build=nav-search-20261226-tablet-menu-v4") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
       html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
