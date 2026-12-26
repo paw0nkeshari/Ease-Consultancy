@@ -192,7 +192,65 @@
 
   normalizePrimaryNavigation();
 
-  const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+  // Reduce repeated service-title headings without changing service scope or copy.
+  // Many service pages repeat the H1 in the hero summary card and again in the
+  // service-details section. Give those secondary headings useful labels.
+  const normalizeDuplicateServiceHeadings = () => {
+    const main = document.querySelector("main");
+    const primaryHeading = main && main.querySelector("h1");
+    if (!primaryHeading) return;
+
+    const tidy = value => String(value || "")
+      .toLocaleLowerCase("en-IN")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+    const primaryTitle = tidy(primaryHeading.textContent);
+    if (!primaryTitle) return;
+
+    let currentFile = window.location.pathname.split("/").pop() || "index.html";
+    try { currentFile = decodeURIComponent(currentFile); } catch (_) {}
+    currentFile = currentFile.toLocaleLowerCase("en-IN");
+
+    const index = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+    const repeated = [...main.querySelectorAll("h2, h3, h4, h5, h6")]
+      .filter(heading => tidy(heading.textContent) === primaryTitle);
+
+    repeated.forEach(heading => {
+      const heroCard = heading.closest(".hero-card");
+      const sectionHead = heading.closest(".head, .section-head");
+      if (!heroCard && !sectionHead) return;
+      if (heading.closest(".ease-faq-section")) return;
+
+      let label = "At a glance";
+      if (!heroCard && sectionHead) {
+        const context = sectionHead.querySelector("small, .kicker");
+        const contextText = tidy(context && context.textContent);
+        if (contextText.includes("certificate")) label = "Certificate overview";
+        else if (contextText.includes("process")) label = "Process overview";
+        else label = "Service overview";
+      }
+
+      heading.textContent = label;
+      if (!heading.id) return;
+
+      index.forEach(entry => {
+        const href = String(entry.href || "");
+        const hashIndex = href.indexOf("#");
+        if (hashIndex < 0) return;
+        const targetFile = href.slice(0, hashIndex).toLocaleLowerCase("en-IN");
+        const targetId = href.slice(hashIndex + 1);
+        if (targetFile === currentFile && targetId === heading.id) {
+          entry.heading = label;
+        }
+      });
+    });
+  };
+
+  normalizeDuplicateServiceHeadings();
+
+  const rawSource = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
     .toLocaleLowerCase("en-IN")
@@ -200,6 +258,19 @@
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+
+  // The search index is site-wide. Keep a page's H1 as its primary service
+  // result and avoid showing the same H1 text again as a duplicate H2/H3 hit.
+  const h1TitleByFile = new Map();
+  rawSource.forEach(entry => {
+    if (String(entry.level || "").toUpperCase() !== "H1" || h1TitleByFile.has(entry.file)) return;
+    h1TitleByFile.set(entry.file, normalize(entry.heading));
+  });
+  const source = rawSource.filter(entry => entry.file !== "Owner Profile Page.html").filter(entry => {
+    if (String(entry.level || "").toUpperCase() === "H1") return true;
+    const pageTitle = h1TitleByFile.get(entry.file);
+    return !pageTitle || normalize(entry.heading) !== pageTitle;
+  });
 
   // Common Hindi terms map to the English headings currently published on the website.
   const aliases = [
@@ -274,7 +345,64 @@
     "gst-representation.html": ["gst notice reply", "gst appeal", "gst representation", "gst scrutiny reply"],
     "appeal-filing.html": ["income tax appeal filing", "gst appeal filing", "cit appeal", "itat appeal"],
     "it-scrutiny-replies.html": ["income tax scrutiny reply", "income tax notice response", "tax notice reply"],
-    "updates.html": ["gst updates india", "income tax updates", "cbdt notification", "mca compliance updates", "rbi circular updates", "sebi updates", "epfo notifications"]
+    "updates.html": ["gst updates india", "income tax updates", "cbdt notification", "mca compliance updates", "rbi circular updates", "sebi updates", "epfo notifications"],
+    "Extra Advisory Services.html": ["wealth and estate planning", "succession planning", "cash flow forecasting", "franchise advisory", "strategic business advisory"],
+    "Finance and Loan.html.html": ["finance calculator suite", "loan emi calculator", "pre emi calculator", "repayment schedule", "loan repayment calculator"],
+    "about.html": ["about ease consultancy", "consultancy profile", "business background", "our approach", "accounting tax consultancy prayagraj"],
+    "advance-tax-planning.html": ["advance tax calculation", "advance tax instalments", "income tax planning", "advance tax payment"],
+    "business-model-setup.html": ["business model design", "business model setup", "operating model", "startup business setup"],
+    "business-valuation.html": ["business valuation", "company valuation", "enterprise valuation", "business valuation report"],
+    "capital-gain-certificate.html": ["capital gains certificate", "capital gains calculation", "property sale capital gains", "share sale capital gains"],
+    "career.html": ["careers at ease consultancy", "jobs", "career opportunities", "work with us", "job application"],
+    "cash-flow-forecasting.html": ["cash flow forecast", "cash flow projection", "liquidity forecast", "cash flow planning"],
+    "closure-strike-off.html": ["company closure", "llp closure", "company strike off", "mca strike off", "business closure"],
+    "cloud-accounting.html": ["cloud accounting", "online bookkeeping", "accounting software", "remote accounting"],
+    "concurrent-audit.html": ["concurrent audit", "bank concurrent audit", "branch audit", "transaction audit"],
+    "consultation-availability.html": ["book consultation", "appointment request", "schedule consultation", "consultation availability"],
+    "credit-rating-support.html": ["credit rating support", "credit rating agency", "rating documentation", "credit rating advisory"],
+    "digital-signature-dsc.html": ["digital signature certificate", "dsc application", "dsc renewal", "digital signature"],
+    "dpiit-registration.html": ["dpiit registration", "startup india recognition", "startup recognition", "dpiit certificate"],
+    "dsc-for-itr.html": ["dsc for itr", "digital signature for income tax return", "itr digital signature", "income tax e verification"],
+    "due-diligence.html": ["financial due diligence", "business due diligence", "transaction due diligence", "records review"],
+    "e-invoice-e-way-bill.html": ["gst e invoice", "e way bill", "eway bill generation", "e invoicing compliance"],
+    "e-invoicing-setup.html": ["e invoice setup", "einvoice software setup", "irn integration", "e invoicing implementation"],
+    "embassy-immigration-certification.html": ["embassy attestation", "immigration document certification", "foreign document certification", "certificate for overseas use"],
+    "equalisation-levy.html": ["equalisation levy", "digital services tax", "non resident digital services", "equalisation levy compliance"],
+    "erp-crm-integration.html": ["erp integration", "crm integration", "business software integration", "accounting system integration"],
+    "faceless-assessment.html": ["faceless income tax assessment", "income tax e proceedings", "assessment notice response", "faceless assessment support"],
+    "feasibility-study.html": ["business feasibility study", "project feasibility report", "project viability assessment", "feasibility analysis"],
+    "fema-it-companies-act-reports.html": ["fema reporting", "companies act reports", "regulatory certificates", "statutory reporting support"],
+    "forensic-audit.html": ["forensic audit", "financial investigation", "transaction examination", "fraud risk review"],
+    "form-16-generation.html": ["form 16 generation", "form 16 certificate", "salary tds certificate", "employee tax certificate"],
+    "franchise-model-advisory.html": ["franchise business model", "franchise planning", "franchise setup advisory", "franchise model"],
+    "fssai-license.html": ["fssai registration", "food business license", "fssai license renewal", "food license"],
+    "fund-utilization-certificate.html": ["fund utilisation certificate", "fund utilization certificate", "grant utilisation certificate", "fund utilisation report"],
+    "funding-support.html": ["startup funding support", "funding proposal", "investor funding", "fundraising documentation"],
+    "gst-audit-annual-return.html": ["gst annual return", "gstr 9", "gstr 9c", "annual gst reconciliation", "year end gst compliance"],
+    "iec-code.html": ["import export code", "iec registration", "dgft iec", "exporter importer registration"],
+    "intangible-asset-valuation.html": ["intangible asset valuation", "brand valuation", "intellectual property valuation", "goodwill valuation"],
+    "investor-pitch-deck.html": ["investor pitch deck", "startup pitch deck", "fundraising presentation", "investor presentation"],
+    "legacy-tax-support.html": ["legacy tax matters", "old tax cases", "pending tax matters", "legacy tax compliance"],
+    "loan-proposal-docs.html": ["loan proposal documents", "bank loan documentation", "business loan file", "loan application documents"],
+    "loan-restructuring.html": ["loan restructuring", "debt restructuring", "repayment rescheduling", "loan repayment revision"],
+    "pan-tan-services.html": ["pan card application", "pan correction", "tan application", "tax deduction account number"],
+    "payroll-payslip-processing.html": ["payroll automation", "payslip generation", "salary slip processing", "attendance payroll integration"],
+    "privacy-policy.html": ["privacy policy", "personal data handling", "data protection", "privacy request"],
+    "professional-tax-compliance-review.html": ["professional tax review", "pt compliance review", "professional tax registration review", "pt records review"],
+    "pt-challan-filing.html": ["professional tax challan", "pt challan payment", "professional tax payment", "pt return filing"],
+    "salary-structuring.html": ["salary structure", "ctc breakup", "salary components", "payroll tax structuring"],
+    "shop-act-registration.html": ["shop act registration", "shop and establishment registration", "shop establishment license"],
+    "startup-share-valuation.html": ["startup valuation", "startup share valuation", "equity valuation", "share valuation"],
+    "statutory-audit.html": ["statutory audit", "company statutory audit", "financial statement audit", "audit compliance"],
+    "statutory-compliance.html": ["statutory compliance", "regulatory compliance", "annual statutory filing", "corporate compliance"],
+    "strategic-advisory-business-continuity.html": ["business continuity planning", "business continuity plan", "strategic business advisory", "continuity strategy"],
+    "succession-planning.html": ["business succession planning", "succession planning", "estate succession", "ownership transition"],
+    "tally services.html": ["digital services", "accounting automation", "payroll automation", "erp crm integration", "cloud accounting"],
+    "tally-accounting-setup.html": ["tally setup", "tally erp installation", "zoho books setup", "quickbooks setup", "accounting software setup"],
+    "terms-disclaimer.html": ["service disclaimer", "terms of service", "website disclaimer", "professional service limitations"],
+    "valuation.html": ["valuation services", "business valuation", "startup valuation", "share valuation"],
+    "wealth-estate-planning.html": ["wealth planning", "estate planning", "succession planning", "financial planning"],
+    "working-capital-monitoring.html": ["working capital monitoring", "cash flow tracking", "receivables monitoring", "liquidity management"]
   };
 
   const findMatches = rawQuery => {

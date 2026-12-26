@@ -4,7 +4,7 @@ on:
   push:
     branches-ignore: [main]
   pull_request:
-    branches: [main]
+    branches: [main, beast-mode-site-audit-2026-12-25]
 
 permissions:
   contents: read
@@ -41,6 +41,8 @@ jobs:
           node --check ease-ai-assistant.js
           node --check ease-ai-knowledge.js
           node --check heading-search-index.js
+          if [ -f ease-language-switch.js ]; then node --check ease-language-switch.js; fi
+          node --check scripts/bump-asset-cache.mjs
           node --check scripts/site-qa.mjs
           node --check scripts/ai-knowledge-qa.mjs
           node --check scripts/live-smoke.mjs

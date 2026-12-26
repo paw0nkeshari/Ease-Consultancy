@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "beast-mode-site-audit-2026-12-25"]
   schedule:
     - cron: "34 21 * * 0"
 
