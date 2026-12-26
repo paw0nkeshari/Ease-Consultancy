@@ -97,7 +97,7 @@ try {
   
   // A pre-EMI date before sanction is never accepted.
   await choose("preemi");
-  const today = await page.evaluate(() => {
+  const twoDaysAgo = await page.evaluate(() => {
     const d = new Date();
     d.setDate(d.getDate() - 2);
     return d.toISOString().slice(0, 10);
@@ -107,7 +107,7 @@ try {
     d.setDate(d.getDate() - 1);
     return d.toISOString().slice(0, 10);
   });
-  await fill({ amount: 1000000, rate: 12, sanction: today, firstEmi: yesterday, tenureMonths: 36 });
+  await fill({ amount: 1000000, rate: 12, sanction: yesterday, firstEmi: twoDaysAgo, tenureMonths: 36 });
   await page.locator("#preemi-calculate-btn").click();
   const preStatus = await page.locator("#preemi-status").textContent();
   assert.ok(/invalid/i.test(preStatus || ""), "First EMI date must be after sanction date");
