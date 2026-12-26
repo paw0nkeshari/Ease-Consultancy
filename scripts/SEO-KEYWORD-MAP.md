@@ -1,6 +1,6 @@
 # SEO Keyword Map — Ease Consultancy
 
-**Market:** Prayagraj / Uttar Pradesh, India  
+**Market:** Uttar Pradesh, India (online service delivery statewide; physical office address is in Prayagraj).  
 **Research checked:** 25 December 2026  
 **Purpose:** Map each existing page to a distinct search intent and maintain useful synonyms for the website's internal search. This is not a promise of rankings or traffic.
 
@@ -20,16 +20,16 @@ Third-party keyword-idea data also returned many high-volume navigational querie
 
 | Page | Primary intent | Related service phrases |
 |---|---|---|
-| `/` / `index.html` | Accounting, GST and tax consultancy in Prayagraj | GST consultant Prayagraj, ITR filing, accounting consultancy, business finance documentation |
+| `/` / `index.html` | Online accounting, GST and tax consultancy across Uttar Pradesh | online GST support Uttar Pradesh, ITR filing, accounting consultancy, business finance documentation |
 | `services.html` | Accounting, GST and audit services | GST registration, GST return filing, ITR, TDS, payroll, audit, company compliance |
 | `Accounting.html` | Accounting and bookkeeping | bookkeeping services, bank reconciliation, financial statements, inventory accounting, MIS reports, Tally and cloud accounting |
-| `GST Services.html` | GST registration and return filing | GST consultant Prayagraj, GSTR-1, GSTR-3B, nil returns, annual-return reconciliation, ITC records |
+| `GST Services.html` | GST registration and return filing | online GST support Uttar Pradesh, GSTR-1, GSTR-3B, nil returns, annual-return reconciliation, ITC records |
 | `gst-registration-return-filing.html` | GST registration and periodic GST returns | GST return filing date, due-date planning, annual return, nil return, GSTR-1, GSTR-3B |
-| `Income Tax Services.html` | Income-tax and TDS advisory | ITR filing Prayagraj, advance tax, TDS returns, Form 16, tax notices |
+| `Income Tax Services.html` | Income-tax and TDS advisory | online ITR filing Uttar Pradesh, advance tax, TDS returns, Form 16, tax notices |
 | `income-tax-return-filing-itr.html` | Income-tax return preparation and filing | ITR-1 to ITR-4, salary ITR, freelancer ITR, tax-regime review, tax-credit reconciliation, due-date guidance |
 | `tds-returns-filing.html` | TDS return filing | Form 24Q, Form 26Q, correction statements, Form 16 and Form 16A |
 | `Auditing.html` | Audit and assurance support | statutory audit, tax audit Section 44AB, internal audit, GST audit, stock audit, concurrent audit, process audit |
-| `Company Services.html` | Company and LLP support | company registration Prayagraj, LLP registration, MCA filings, ROC compliance, Director KYC |
+| `Company Services.html` | Company and LLP support | company registration support Uttar Pradesh, LLP registration, MCA filings, ROC compliance, Director KYC |
 | `company-llp-services.html` | Company/LLP administration and compliance | incorporation support, MCA annual/event filings, Director KYC, corporate records, strike-off coordination |
 | `Salary Slip & Payroll Services.html` | Payroll and salary-slip services | payroll processing, salary slips, salary structuring, PF, ESI, Form 16 |
 | `payroll-processing.html` | Payroll processing | salary computation, leave/attendance inputs, reimbursement tracking, payslip dispatch, HRMS integration |
@@ -43,7 +43,11 @@ Third-party keyword-idea data also returned many high-volume navigational querie
 | `Other Tax Services.html` | Professional-tax support | Professional Tax registration, PT challan, PT return and compliance review |
 | `Representation Litigation.html` | Income-tax and GST proceeding support | notice replies, scrutiny replies, faceless assessment, rectification and appeals |
 | `updates.html` | Indian tax and business compliance updates | GST updates, CBDT, MCA, RBI, SEBI, EPFO and labour notifications |
-| `contact.html` | Local contact and consultation | tax consultant Prayagraj, GST consultant Civil Lines, accounting consultant |
+| `contact.html` | Office contact and statewide online enquiries | office address Prayagraj, GST consultant Civil Lines, online consultation Uttar Pradesh |
+
+## Service coverage and location wording
+
+Ease Consultancy provides online consultations and document-based service support to clients across Uttar Pradesh. Prayagraj is the physical office location, not the boundary of online service coverage. Keep the office address on the contact page and in the organisation's postal-address structured data; do not use Prayagraj in statewide service-page titles or descriptions.
 
 ## Internal website search
 
