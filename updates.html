@@ -853,7 +853,11 @@ body.dark .updates-window .update-read,body.midnight .updates-window .update-rea
    let visible=0;
    cards.forEach(card=>{const match=filter==="all"||card.dataset.category===filter;card.hidden=!match;if(match)visible++;});
    buttons.forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
-   if(status)status.textContent="Showing "+visible+" "+(visible===1?"update":"updates")+".";
+   if(status){
+     const language=document.documentElement.dataset.easeContentLanguage||"en";
+     status.textContent=language==="hi"?visible+" अपडेट दिखाए जा रहे हैं।":"Showing "+visible+" "+(visible===1?"update":"updates")+".";
+     status.setAttribute("lang",language);
+   }
  };
  buttons.forEach(button=>button.addEventListener("click",()=>apply(button.dataset.filter)));
  apply("all");

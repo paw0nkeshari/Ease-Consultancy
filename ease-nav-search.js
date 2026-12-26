@@ -792,8 +792,20 @@
   window.__EASE_PRIVACY_NOTICE_LOADER__ = true;
   if (document.querySelector('script[data-ease-privacy-notice="true"]')) return;
   const script = document.createElement("script");
-  script.src = "/ease-privacy-consent.js?build=20261222-privacy-choice-v2";
+  script.src = "/ease-privacy-consent.js?build=20261225-privacy-choice-language-v3";
   script.async = true;
   script.dataset.easePrivacyNotice = "true";
+  document.head.appendChild(script);
+})();
+
+
+/* Load the site-wide English/Hindi language control after shared navigation exists. */
+(() => {
+  "use strict";
+  if (window.__EASE_LANGUAGE_SWITCH_LOADER__) return;
+  window.__EASE_LANGUAGE_SWITCH_LOADER__ = true;
+  const script = document.createElement("script");
+  script.src = "/ease-language-switch.js?build=20261226-bilingual-v4";
+  script.async = true;
   document.head.appendChild(script);
 })();

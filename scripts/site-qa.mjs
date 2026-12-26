@@ -115,7 +115,7 @@ function main() {
     if (/href=["\'][^"\']*ease-theme-system[.]css/i.test(standalone404)) {
       FAILURES.push("Standalone Connection Lost 404 must not import the shared theme stylesheet.");
     }
-    if (!standalone404.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+    if (!standalone404.includes("ease-privacy-consent.js?build=20261225-privacy-choice-language-v3")) {
       FAILURES.push("Standalone Connection Lost 404 is missing the current privacy-consent asset version.");
     }
     if (!standalone404.includes("--bg:#071b17") || !/Connection lost[.]<br>Destination not found[.]/i.test(standalone404)) {
@@ -194,7 +194,7 @@ function main() {
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
       html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
-      html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2");
+      html.includes("ease-privacy-consent.js?build=20261225-privacy-choice-language-v3");
     if (!hasPrivacyChoicesLoader) {
       FAILURES.push(file + " is missing the site-wide privacy choices script.");
     }
@@ -283,6 +283,8 @@ function main() {
   const robots = read("robots.txt");
   const privacyNotice = read("ease-privacy-consent.js");
   const sharedNavigation = read("ease-nav-search.js");
+  const languageScript = read("ease-language-switch.js");
+  const cacheBumpSource = read("scripts/bump-asset-cache.mjs");
   const keywordPageCount = (sharedNavigation.match(/^\s*"[^"]+\.html"\s*:/gm) || []).length;
   if (keywordPageCount < 100 || !sharedNavigation.includes('rawSource.filter(entry => entry.file !== "Owner Profile Page.html")')) {
     FAILURES.push("Search must include curated page keywords across the public page set and exclude the legacy owner-profile URL.");
@@ -292,8 +294,39 @@ function main() {
       !privacyNotice.includes("Essential only")) {
     FAILURES.push("Privacy-choice notice is missing its essential-storage explanation or preference control.");
   }
-  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261225-privacy-choice-language-v3")) {
     FAILURES.push("Shared navigation does not load the cache-busted privacy-choice notice.");
+  }
+  if (!sharedNavigation.includes("ease-language-switch.js?build=20261226-bilingual-v4") ||
+      !languageScript.includes("data-ease-language-switch") ||
+      !languageScript.includes('document.documentElement.lang = "en"') ||
+      !languageScript.includes('STORAGE_KEY = "ease-site-language"')) {
+    FAILURES.push("Shared navigation is missing the persistent, accessible English/Hindi language switch.");
+  }
+  if (!privacyNotice.includes("selected website language") ||
+      !privacyNotice.includes("Your language choice stays on this device") ||
+      !read("privacy-policy.html").includes("ease-site-language")) {
+    FAILURES.push("Privacy disclosures must explain the persistent language preference.");
+  }
+  if (!(htmlMap.get("about.html") || "").includes('id="who-we-are"') ||
+      !languageScript.includes('"#who-we-are .section-head p"') ||
+      !languageScript.includes('if (element.dataset.easeOriginalHtml === undefined)')) {
+    FAILURES.push("About translations must be uniquely scoped and preserve original English markup.");
+  }
+  if (!languageScript.includes('link.setAttribute("aria-label", "आधिकारिक अपडेट देखें")') ||
+      !languageScript.includes("new MutationObserver(updateCount)") ||
+      !languageScript.includes('topbar.dataset.easeOriginalText')) {
+    FAILURES.push("Language switch must preserve translated accessible names, live update counts and original topbar copy.");
+  }
+  const localizedUpdates = htmlMap.get("updates.html") || "";
+  if (!localizedUpdates.includes("document.documentElement.dataset.easeContentLanguage") ||
+      !localizedUpdates.includes('status.setAttribute("lang",language)')) {
+    FAILURES.push("Update filters must announce their counts in the active website language.");
+  }
+  if (!cacheBumpSource.includes('"ease-nav-search.js": "nav-search-20261226-bilingual-v4"') ||
+      !cacheBumpSource.includes('"heading-search-index.js": "nav-search-20261226-bilingual-v4"') ||
+      !cacheBumpSource.includes('"ease-language-switch.js": "20261226-bilingual-v4"')) {
+    FAILURES.push("Shared navigation, heading index and language switch cache versions must stay aligned.");
   }
   const errorPage = htmlMap.get("404.html") || "";
   if (!/Connection lost/i.test(errorPage) || !/Destination not found/i.test(errorPage) ||
