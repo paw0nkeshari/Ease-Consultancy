@@ -8,7 +8,14 @@ const passed = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const runtimeErrors = [];
-  page.on("pageerror", error => runtimeErrors.push(error.message));
+  const localTestHost = ["127.0.0.1", "localhost"].includes(new URL(base).hostname);
+  page.on("pageerror", error => {
+    const message = error.message || String(error);
+    // Cloudflare rejects the production Turnstile key on the local CI host (110200).
+    // Ignore only that expected host-registration error; all other runtime errors still fail.
+    if (localTestHost && message.includes("[Cloudflare Turnstile] Error: 110200.")) return;
+    runtimeErrors.push(message);
+  });
   await page.goto(base + "/finance.html", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#tool-body");
 
