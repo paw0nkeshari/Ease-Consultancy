@@ -355,6 +355,11 @@ function main() {
   if (!/online consultations and document-based support are available to clients across Uttar Pradesh/i.test(aboutPage)) {
     FAILURES.push("About page must explain statewide online service coverage.");
   }
+  const homeSearchAliases = sharedNavigation.split('"index.html": [')[1]?.split("]")[0] || "";
+  const incomeTaxSearchAliases = sharedNavigation.split('"Income Tax Services.html": [')[1]?.split("]")[0] || "";
+  if (/prayagraj|allahabad|civil lines/i.test(homeSearchAliases + " " + incomeTaxSearchAliases)) {
+    FAILURES.push("Statewide online service pages must not use Prayagraj-only search aliases.");
+  }
   if (/<section\s+class=["']testimonials["']/i.test(homePage) ||
       /<section\s+class=["']testimonials["']/i.test(aboutPage) ||
       /Radhika Singh|Arjun Mehta|Rohan Mehta|Priya Nair|Aman Verma/.test(homePage + aboutPage)) {
