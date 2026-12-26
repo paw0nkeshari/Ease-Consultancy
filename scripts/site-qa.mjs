@@ -582,6 +582,11 @@ function main() {
   }
 
   const themeCss = read("ease-theme-system.css");
+  if (!themeCss.includes("html body .navbar #modeToggle") ||
+      !themeCss.includes("max-width: 60px !important") ||
+      !themeCss.includes("max-height: 32px !important")) {
+    FAILURES.push("Shared theme stylesheet must override legacy ID-based theme-toggle dimensions.");
+  }
   const sharedThemeEntry = read("ease-ai-assistant.css");
   if (!/^@import url\("\.\/ease-theme-system\.css\?build=[^"]+"\);/.test(sharedThemeEntry)) {
     FAILURES.push("Shared theme stylesheet is not loaded through the versioned global CSS entry.");
