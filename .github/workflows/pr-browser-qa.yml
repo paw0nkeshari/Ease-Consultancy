@@ -2,7 +2,7 @@ name: PR browser and privacy QA
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, beast-mode-site-audit-2026-12-25]
 
 permissions:
   contents: read
