@@ -348,6 +348,12 @@ function main() {
     FAILURES.push("Shared navigation must normalise repeated service headings and filter duplicate H1 search hits.");
   }
   const aboutPage = htmlMap.get("about.html") || "";
+  if (/<div class=["']stat["']>\s*<strong>\s*\d+[+]?\s*<\/strong>/i.test(aboutPage)) {
+    FAILURES.push("About page must not present structural counts as business-performance statistics.");
+  }
+  if (!/online consultations and document-based support are available to clients across Uttar Pradesh/i.test(aboutPage)) {
+    FAILURES.push("About page must explain statewide online service coverage.");
+  }
   if (/<section\s+class=["']testimonials["']/i.test(homePage) ||
       /<section\s+class=["']testimonials["']/i.test(aboutPage) ||
       /Radhika Singh|Arjun Mehta|Rohan Mehta|Priya Nair|Aman Verma/.test(homePage + aboutPage)) {
