@@ -180,7 +180,7 @@ await checkPage("/Owner%20Profile%20Page.html", [
 ]);
 
 await checkPage("/services.html", [
-  ["services title missing", body => /<title[^>]*>Accounting,\s*GST\s*&amp;\s*Audit Services in Prayagraj\s*\|\s*Ease Consultancy/i.test(body)],
+  ["services title missing", body => /<title[^>]*>Accounting,\s*GST\s*&amp;\s*Audit Services across Uttar Pradesh\s*\|\s*Ease Consultancy/i.test(body)],
   ["canonical URL missing", body => /rel=["']canonical["'][^>]+href=["']https:\/\/easeconsultancy\.in\/services\.html/i.test(body)]
 ]);
 

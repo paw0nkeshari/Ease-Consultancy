@@ -192,7 +192,65 @@
 
   normalizePrimaryNavigation();
 
-  const source = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+  // Reduce repeated service-title headings without changing service scope or copy.
+  // Many service pages repeat the H1 in the hero summary card and again in the
+  // service-details section. Give those secondary headings useful labels.
+  const normalizeDuplicateServiceHeadings = () => {
+    const main = document.querySelector("main");
+    const primaryHeading = main && main.querySelector("h1");
+    if (!primaryHeading) return;
+
+    const tidy = value => String(value || "")
+      .toLocaleLowerCase("en-IN")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+    const primaryTitle = tidy(primaryHeading.textContent);
+    if (!primaryTitle) return;
+
+    let currentFile = window.location.pathname.split("/").pop() || "index.html";
+    try { currentFile = decodeURIComponent(currentFile); } catch (_) {}
+    currentFile = currentFile.toLocaleLowerCase("en-IN");
+
+    const index = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
+    const repeated = [...main.querySelectorAll("h2, h3, h4, h5, h6")]
+      .filter(heading => tidy(heading.textContent) === primaryTitle);
+
+    repeated.forEach(heading => {
+      const heroCard = heading.closest(".hero-card");
+      const sectionHead = heading.closest(".head, .section-head");
+      if (!heroCard && !sectionHead) return;
+      if (heading.closest(".ease-faq-section")) return;
+
+      let label = "At a glance";
+      if (!heroCard && sectionHead) {
+        const context = sectionHead.querySelector("small, .kicker");
+        const contextText = tidy(context && context.textContent);
+        if (contextText.includes("certificate")) label = "Certificate overview";
+        else if (contextText.includes("process")) label = "Process overview";
+        else label = "Service overview";
+      }
+
+      heading.textContent = label;
+      if (!heading.id) return;
+
+      index.forEach(entry => {
+        const href = String(entry.href || "");
+        const hashIndex = href.indexOf("#");
+        if (hashIndex < 0) return;
+        const targetFile = href.slice(0, hashIndex).toLocaleLowerCase("en-IN");
+        const targetId = href.slice(hashIndex + 1);
+        if (targetFile === currentFile && targetId === heading.id) {
+          entry.heading = label;
+        }
+      });
+    });
+  };
+
+  normalizeDuplicateServiceHeadings();
+
+  const rawSource = Array.isArray(window.EASE_HEADING_INDEX) ? window.EASE_HEADING_INDEX : [];
   const pageTitles = window.EASE_HEADING_TITLES || {};
   const normalize = value => String(value || "")
     .toLocaleLowerCase("en-IN")
@@ -200,6 +258,19 @@
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+
+  // The search index is site-wide. Keep a page's H1 as its primary service
+  // result and avoid showing the same H1 text again as a duplicate H2/H3 hit.
+  const h1TitleByFile = new Map();
+  rawSource.forEach(entry => {
+    if (String(entry.level || "").toUpperCase() !== "H1" || h1TitleByFile.has(entry.file)) return;
+    h1TitleByFile.set(entry.file, normalize(entry.heading));
+  });
+  const source = rawSource.filter(entry => entry.file !== "Owner Profile Page.html").filter(entry => {
+    if (String(entry.level || "").toUpperCase() === "H1") return true;
+    const pageTitle = h1TitleByFile.get(entry.file);
+    return !pageTitle || normalize(entry.heading) !== pageTitle;
+  });
 
   // Common Hindi terms map to the English headings currently published on the website.
   const aliases = [
@@ -232,34 +303,34 @@
   // Search aliases are page-specific. They improve the website search experience
   // without adding hidden keyword blocks or repeating unrelated terms on every page.
   const pageSearchKeywords = {
-    "index.html": ["accounting consultancy prayagraj", "tax consultant prayagraj", "gst consultant prayagraj", "income tax consultant", "business finance advisory"],
+    "index.html": ["accounting consultancy Uttar Pradesh", "tax consultant prayagraj", "gst consultant Uttar Pradesh", "income tax consultant", "business finance advisory"],
     "services.html": ["accounting services", "gst registration", "gst return filing", "itr filing", "tds return", "audit services", "company registration", "payroll services", "business advisory"],
-    "contact.html": ["accountant near me prayagraj", "gst consultant civil lines", "tax consultant prayagraj", "accounting consultant prayagraj"],
-    "Accounting.html": ["accounting services prayagraj", "bookkeeping services", "bookkeeping accountant", "bank reconciliation", "financial statements", "receivables and payables", "inventory accounting", "mis reports", "tally accounting", "cloud accounting"],
-    "GST Services.html": ["gst consultant prayagraj", "gst registration prayagraj", "gst return filing prayagraj", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil gst return", "input tax credit reconciliation", "gst compliance"],
+    "contact.html": ["accountant near me prayagraj", "gst consultant Civil Lines", "tax consultant prayagraj", "accounting consultant prayagraj", "online consultancy Uttar Pradesh", "remote accounting support Uttar Pradesh"],
+    "Accounting.html": ["accounting services Uttar Pradesh", "bookkeeping services", "bookkeeping accountant", "bank reconciliation", "financial statements", "receivables and payables", "inventory accounting", "mis reports", "tally accounting", "cloud accounting"],
+    "GST Services.html": ["gst consultant Uttar Pradesh", "gst registration Uttar Pradesh", "gst return filing Uttar Pradesh", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil gst return", "input tax credit reconciliation", "gst compliance"],
     "gst-services.html": ["gst registration", "gst return filing", "gstr 1 filing", "gstr 3b filing", "gst annual return", "nil return filing", "gst compliance"],
-    "gst-registration-return-filing.html": ["gst registration prayagraj", "gst return filing prayagraj", "gst return filing date", "gst return filing due date", "gst annual return filing", "gst nil return filing", "gstr 1", "gstr 3b", "input tax credit reconciliation"],
-    "Income Tax Services.html": ["income tax consultant prayagraj", "income tax return filing", "itr filing prayagraj", "tds return filing", "form 16", "advance tax", "income tax notice", "tax scrutiny"],
-    "income-tax-return-filing-itr.html": ["itr filing prayagraj", "income tax return filing", "itr 1", "itr 2", "itr 3", "itr 4", "salary itr", "freelancer itr", "professional income tax return", "itr filing due date", "late itr filing"],
-    "tds-returns-filing.html": ["tds return filing prayagraj", "tds filing", "form 24q", "form 26q", "form 27q", "tds correction statement", "form 16", "form 16a"],
-    "Auditing.html": ["audit services prayagraj", "statutory audit", "tax audit section 44ab", "internal audit", "gst audit", "stock audit", "concurrent audit", "process audit", "audit assurance"],
-    "tax-audit-44ab.html": ["tax audit", "section 44ab tax audit", "tax audit support prayagraj"],
+    "gst-registration-return-filing.html": ["gst registration Uttar Pradesh", "gst return filing Uttar Pradesh", "gst return filing date", "gst return filing due date", "gst annual return filing", "gst nil return filing", "gstr 1", "gstr 3b", "input tax credit reconciliation"],
+    "Income Tax Services.html": ["income tax consultant prayagraj", "income tax return filing", "itr filing Uttar Pradesh", "tds return filing", "form 16", "advance tax", "income tax notice", "tax scrutiny"],
+    "income-tax-return-filing-itr.html": ["itr filing Uttar Pradesh", "income tax return filing", "itr 1", "itr 2", "itr 3", "itr 4", "salary itr", "freelancer itr", "professional income tax return", "itr filing due date", "late itr filing"],
+    "tds-returns-filing.html": ["tds return filing Uttar Pradesh", "tds filing", "form 24q", "form 26q", "form 27q", "tds correction statement", "form 16", "form 16a"],
+    "Auditing.html": ["audit services Uttar Pradesh", "statutory audit", "tax audit section 44ab", "internal audit", "gst audit", "stock audit", "concurrent audit", "process audit", "audit assurance"],
+    "tax-audit-44ab.html": ["tax audit", "section 44ab tax audit", "tax audit support Uttar Pradesh"],
     "internal-audit.html": ["internal audit services", "internal control review", "process audit"],
     "gst-audit.html": ["gst audit", "gst return reconciliation", "gst compliance review"],
     "stock-audit.html": ["stock audit", "inventory audit", "physical stock verification"],
     "process-audit.html": ["process audit", "operational audit", "internal controls"],
-    "Company Services.html": ["company registration prayagraj", "private limited company registration", "llp registration", "mca filing", "roc annual filing", "director kyc"],
-    "company-llp-services.html": ["company registration prayagraj", "llp registration", "company incorporation", "mca annual filing", "roc compliance", "director kyc", "company strike off"],
+    "Company Services.html": ["company registration Uttar Pradesh", "private limited company registration", "llp registration", "mca filing", "roc annual filing", "director kyc"],
+    "company-llp-services.html": ["company registration Uttar Pradesh", "llp registration", "company incorporation", "mca annual filing", "roc compliance", "director kyc", "company strike off"],
     "company-llp-registration.html": ["private limited company registration", "company incorporation", "llp registration", "mca name approval"],
     "mca-filings-director-kyc.html": ["mca filing", "roc filing", "director kyc", "dir 3 kyc", "annual return company"],
-    "Salary Slip & Payroll Services.html": ["payroll services prayagraj", "payroll processing", "salary slip generation", "payslip processing", "salary structuring", "form 16", "pf esi compliance"],
-    "payroll-processing.html": ["payroll processing prayagraj", "salary processing", "salary slip generation", "payslip", "leave attendance payroll", "pf esi payroll compliance", "form 16"],
+    "Salary Slip & Payroll Services.html": ["payroll services Uttar Pradesh", "payroll processing", "salary slip generation", "payslip processing", "salary structuring", "form 16", "pf esi compliance"],
+    "payroll-processing.html": ["payroll processing Uttar Pradesh", "salary processing", "salary slip generation", "payslip", "leave attendance payroll", "pf esi payroll compliance", "form 16"],
     "monthly-salary-slip.html": ["salary slip generation", "monthly payslip", "salary certificate"],
     "pf-esi-registration.html": ["pf registration", "esi registration", "epfo employer compliance", "esic employer registration"],
-    "Business Startup.html": ["startup advisory prayagraj", "business plan", "business project report", "feasibility study", "dpiit startup recognition", "startup funding documentation"],
-    "project-reports.html": ["business project report prayagraj", "project report for business loan", "project report format", "project cost", "financial projections", "working capital requirement"],
+    "Business Startup.html": ["startup advisory Uttar Pradesh", "business plan", "business project report", "feasibility study", "dpiit startup recognition", "startup funding documentation"],
+    "project-reports.html": ["business project report Uttar Pradesh", "project report for business loan", "project report format", "project cost", "financial projections", "working capital requirement"],
     "cma-report-for-loans.html": ["cma report for bank loan", "cma report format", "cma report full form", "cma data preparation", "working capital assessment", "projected balance sheet"],
-    "loan-assistance.html": ["business loan documentation prayagraj", "small business loan documents", "term loan documentation", "machinery loan proposal", "business loan project report", "working capital loan", "cash flow projection"],
+    "loan-assistance.html": ["business loan documentation Uttar Pradesh", "small business loan documents", "term loan documentation", "machinery loan proposal", "business loan project report", "working capital loan", "cash flow projection"],
     "finance.html": ["emi calculator", "business loan emi calculator", "foir calculator", "loan eligibility calculator", "repayment calculator", "working capital calculator"],
     "Certifications.html": ["net worth certificate", "turnover certificate", "fund utilisation certificate", "capital gain certificate", "financial certificate documentation"],
     "15cb-certificate.html": ["form 146", "form 15cb", "15cb certificate", "foreign remittance tax certificate", "form 145", "15ca 15cb"],
@@ -274,7 +345,64 @@
     "gst-representation.html": ["gst notice reply", "gst appeal", "gst representation", "gst scrutiny reply"],
     "appeal-filing.html": ["income tax appeal filing", "gst appeal filing", "cit appeal", "itat appeal"],
     "it-scrutiny-replies.html": ["income tax scrutiny reply", "income tax notice response", "tax notice reply"],
-    "updates.html": ["gst updates india", "income tax updates", "cbdt notification", "mca compliance updates", "rbi circular updates", "sebi updates", "epfo notifications"]
+    "updates.html": ["gst updates india", "income tax updates", "cbdt notification", "mca compliance updates", "rbi circular updates", "sebi updates", "epfo notifications"],
+    "Extra Advisory Services.html": ["wealth and estate planning", "succession planning", "cash flow forecasting", "franchise advisory", "strategic business advisory"],
+    "Finance and Loan.html.html": ["finance calculator suite", "loan emi calculator", "pre emi calculator", "repayment schedule", "loan repayment calculator"],
+    "about.html": ["about ease consultancy", "consultancy profile", "business background", "our approach", "accounting tax consultancy Uttar Pradesh"],
+    "advance-tax-planning.html": ["advance tax calculation", "advance tax instalments", "income tax planning", "advance tax payment"],
+    "business-model-setup.html": ["business model design", "business model setup", "operating model", "startup business setup"],
+    "business-valuation.html": ["business valuation", "company valuation", "enterprise valuation", "business valuation report"],
+    "capital-gain-certificate.html": ["capital gains certificate", "capital gains calculation", "property sale capital gains", "share sale capital gains"],
+    "career.html": ["careers at ease consultancy", "jobs", "career opportunities", "work with us", "job application"],
+    "cash-flow-forecasting.html": ["cash flow forecast", "cash flow projection", "liquidity forecast", "cash flow planning"],
+    "closure-strike-off.html": ["company closure", "llp closure", "company strike off", "mca strike off", "business closure"],
+    "cloud-accounting.html": ["cloud accounting", "online bookkeeping", "accounting software", "remote accounting"],
+    "concurrent-audit.html": ["concurrent audit", "bank concurrent audit", "branch audit", "transaction audit"],
+    "consultation-availability.html": ["book consultation", "appointment request", "schedule consultation", "consultation availability"],
+    "credit-rating-support.html": ["credit rating support", "credit rating agency", "rating documentation", "credit rating advisory"],
+    "digital-signature-dsc.html": ["digital signature certificate", "dsc application", "dsc renewal", "digital signature"],
+    "dpiit-registration.html": ["dpiit registration", "startup india recognition", "startup recognition", "dpiit certificate"],
+    "dsc-for-itr.html": ["dsc for itr", "digital signature for income tax return", "itr digital signature", "income tax e verification"],
+    "due-diligence.html": ["financial due diligence", "business due diligence", "transaction due diligence", "records review"],
+    "e-invoice-e-way-bill.html": ["gst e invoice", "e way bill", "eway bill generation", "e invoicing compliance"],
+    "e-invoicing-setup.html": ["e invoice setup", "einvoice software setup", "irn integration", "e invoicing implementation"],
+    "embassy-immigration-certification.html": ["embassy attestation", "immigration document certification", "foreign document certification", "certificate for overseas use"],
+    "equalisation-levy.html": ["equalisation levy", "digital services tax", "non resident digital services", "equalisation levy compliance"],
+    "erp-crm-integration.html": ["erp integration", "crm integration", "business software integration", "accounting system integration"],
+    "faceless-assessment.html": ["faceless income tax assessment", "income tax e proceedings", "assessment notice response", "faceless assessment support"],
+    "feasibility-study.html": ["business feasibility study", "project feasibility report", "project viability assessment", "feasibility analysis"],
+    "fema-it-companies-act-reports.html": ["fema reporting", "companies act reports", "regulatory certificates", "statutory reporting support"],
+    "forensic-audit.html": ["forensic audit", "financial investigation", "transaction examination", "fraud risk review"],
+    "form-16-generation.html": ["form 16 generation", "form 16 certificate", "salary tds certificate", "employee tax certificate"],
+    "franchise-model-advisory.html": ["franchise business model", "franchise planning", "franchise setup advisory", "franchise model"],
+    "fssai-license.html": ["fssai registration", "food business license", "fssai license renewal", "food license"],
+    "fund-utilization-certificate.html": ["fund utilisation certificate", "fund utilization certificate", "grant utilisation certificate", "fund utilisation report"],
+    "funding-support.html": ["startup funding support", "funding proposal", "investor funding", "fundraising documentation"],
+    "gst-audit-annual-return.html": ["gst annual return", "gstr 9", "gstr 9c", "annual gst reconciliation", "year end gst compliance"],
+    "iec-code.html": ["import export code", "iec registration", "dgft iec", "exporter importer registration"],
+    "intangible-asset-valuation.html": ["intangible asset valuation", "brand valuation", "intellectual property valuation", "goodwill valuation"],
+    "investor-pitch-deck.html": ["investor pitch deck", "startup pitch deck", "fundraising presentation", "investor presentation"],
+    "legacy-tax-support.html": ["legacy tax matters", "old tax cases", "pending tax matters", "legacy tax compliance"],
+    "loan-proposal-docs.html": ["loan proposal documents", "bank loan documentation", "business loan file", "loan application documents"],
+    "loan-restructuring.html": ["loan restructuring", "debt restructuring", "repayment rescheduling", "loan repayment revision"],
+    "pan-tan-services.html": ["pan card application", "pan correction", "tan application", "tax deduction account number"],
+    "payroll-payslip-processing.html": ["payroll automation", "payslip generation", "salary slip processing", "attendance payroll integration"],
+    "privacy-policy.html": ["privacy policy", "personal data handling", "data protection", "privacy request"],
+    "professional-tax-compliance-review.html": ["professional tax review", "pt compliance review", "professional tax registration review", "pt records review"],
+    "pt-challan-filing.html": ["professional tax challan", "pt challan payment", "professional tax payment", "pt return filing"],
+    "salary-structuring.html": ["salary structure", "ctc breakup", "salary components", "payroll tax structuring"],
+    "shop-act-registration.html": ["shop act registration", "shop and establishment registration", "shop establishment license"],
+    "startup-share-valuation.html": ["startup valuation", "startup share valuation", "equity valuation", "share valuation"],
+    "statutory-audit.html": ["statutory audit", "company statutory audit", "financial statement audit", "audit compliance"],
+    "statutory-compliance.html": ["statutory compliance", "regulatory compliance", "annual statutory filing", "corporate compliance"],
+    "strategic-advisory-business-continuity.html": ["business continuity planning", "business continuity plan", "strategic business advisory", "continuity strategy"],
+    "succession-planning.html": ["business succession planning", "succession planning", "estate succession", "ownership transition"],
+    "tally services.html": ["digital services", "accounting automation", "payroll automation", "erp crm integration", "cloud accounting"],
+    "tally-accounting-setup.html": ["tally setup", "tally erp installation", "zoho books setup", "quickbooks setup", "accounting software setup"],
+    "terms-disclaimer.html": ["service disclaimer", "terms of service", "website disclaimer", "professional service limitations"],
+    "valuation.html": ["valuation services", "business valuation", "startup valuation", "share valuation"],
+    "wealth-estate-planning.html": ["wealth planning", "estate planning", "succession planning", "financial planning"],
+    "working-capital-monitoring.html": ["working capital monitoring", "cash flow tracking", "receivables monitoring", "liquidity management"]
   };
 
   const findMatches = rawQuery => {
@@ -600,20 +728,44 @@
       .ease-bottom-quicklinks .ease-submit-documents-footer-link {
         font-weight: 800;
       }
-      @media (min-width: 721px) and (max-width: 840px) {
-        .navbar .nav-inner { flex-wrap: wrap; gap: 12px; }
-        .navbar .menu-btn { display: block; }
-        .navbar .nav-links {
-          display: none;
-          width: 100%;
-          flex-direction: column;
-          align-items: stretch;
-          padding-top: 8px;
+      /* Use the compact menu until the tablet viewport has enough room for every nav control. */
+      @media (min-width: 721px) and (max-width: 1100px) {
+        .navbar .nav-inner { flex-wrap: wrap !important; gap: 12px !important; }
+        /* Match the page-local #menuBtn selector so tablet rules can reveal the hamburger. */
+        .navbar #menuBtn, .navbar .menu-btn {
+          display: inline-flex !important;
+          visibility: visible !important;
+          align-items: center !important;
+          justify-content: center !important;
         }
-        .navbar .nav-links.open { display: flex; }
-        .navbar .nav-links > li { width: 100%; }
-        .navbar .nav-links > li > a { display: block; }
-        .navbar .nav-links .mode-toggle { width: 100%; }
+        .navbar .nav-links {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+          pointer-events: none !important;
+          flex: 0 0 100% !important;
+          width: 100% !important;
+          min-width: 0 !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          padding: 8px 0 12px !important;
+          gap: 5px !important;
+        }
+        .navbar .nav-links.open {
+          display: flex !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          pointer-events: auto !important;
+        }
+        .navbar .nav-links > li { display: block !important; flex: 0 0 auto !important; width: 100% !important; min-width: 0 !important; }
+        .navbar .nav-links > li > a { display: flex !important; width: 100% !important; }
+        .navbar .nav-links .ease-nav-search-item {
+          display: block !important; flex: 0 0 auto !important; width: 100% !important;
+          min-width: 0 !important; max-width: none !important; margin: 6px 0 !important; padding: 0 10px !important;
+        }
+        .navbar .nav-links .ease-nav-search { display: flex !important; width: 100% !important; min-width: 0 !important; min-height: 46px !important; }
+        .navbar .nav-links .ease-nav-search input { display: block !important; flex: 1 1 auto !important; width: 100% !important; min-width: 60px !important; }
+        .navbar .nav-links .mode-toggle { width: 100% !important; }
       }
       @media (max-width: 720px) {
         .ease-submit-documents-item { width: 100%; }

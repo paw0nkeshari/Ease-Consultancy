@@ -191,6 +191,7 @@ function main() {
       FAILURES.push(file + " still displays a plain-text email address.");
     }
     const hasPrivacyChoicesLoader =
+      html.includes("ease-nav-search.js?build=nav-search-20261226-tablet-menu-v4") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
       html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
@@ -283,6 +284,10 @@ function main() {
   const robots = read("robots.txt");
   const privacyNotice = read("ease-privacy-consent.js");
   const sharedNavigation = read("ease-nav-search.js");
+  const keywordPageCount = (sharedNavigation.match(/^\s*"[^"]+\.html"\s*:/gm) || []).length;
+  if (keywordPageCount < 100 || !sharedNavigation.includes('rawSource.filter(entry => entry.file !== "Owner Profile Page.html")')) {
+    FAILURES.push("Search must include curated page keywords across the public page set and exclude the legacy owner-profile URL.");
+  }
   if (!privacyNotice.includes('["ease", "privacy", "choice"]') ||
       !privacyNotice.includes("Cloudflare Web Analytics is cookieless") ||
       !privacyNotice.includes("Essential only")) {
@@ -327,6 +332,65 @@ function main() {
     }
   }
   const homePage = htmlMap.get("index.html") || "";
+  const statisticsBlock = homePage.match(/<div class=["']visual-grid["'][\s\S]*?<\/div>\s*<p class=["']visual-stat-note["'][\s\S]*?<\/p>/i)?.[0] || "";
+  for (const label of ["Online service coverage", "Consultations &amp; document exchange", "Defined service workflows"]) {
+    if (!statisticsBlock.includes(label)) FAILURES.push("Homepage is missing a verified service-delivery fact: " + label);
+  }
+  if (!statisticsBlock || !statisticsBlock.includes("UP-wide") ||
+      !/We do not publish unverified client, project or success-rate totals/i.test(statisticsBlock) ||
+      /12\+|500\+|150\+|98%/.test(statisticsBlock)) {
+    FAILURES.push("Homepage must describe statewide online delivery without unsupported client, project, experience or satisfaction totals.");
+  }
+  if (!/areaServed["']?\s*:\s*\{\s*"@type"\s*:\s*"AdministrativeArea",\s*"name"\s*:\s*"Uttar Pradesh"/i.test(homePage)) {
+    FAILURES.push("Homepage structured data must identify Uttar Pradesh as the online service area.");
+  }
+  if (!sharedNavigation.includes("normalizeDuplicateServiceHeadings") ||
+      !sharedNavigation.includes("h1TitleByFile")) {
+    FAILURES.push("Shared navigation must normalise repeated service headings and filter duplicate H1 search hits.");
+  }
+  const aboutPage = htmlMap.get("about.html") || "";
+  if (/<div class=["']stat["']>\s*<strong>\s*\d+[+]?\s*<\/strong>/i.test(aboutPage)) {
+    FAILURES.push("About page must not present structural counts as business-performance statistics.");
+  }
+  if (!/online consultations and document-based support are available to clients across Uttar Pradesh/i.test(aboutPage)) {
+    FAILURES.push("About page must explain statewide online service coverage.");
+  }
+  if (/<section\s+class=["']testimonials["']/i.test(homePage) ||
+      /<section\s+class=["']testimonials["']/i.test(aboutPage) ||
+      /Radhika Singh|Arjun Mehta|Rohan Mehta|Priya Nair|Aman Verma/.test(homePage + aboutPage)) {
+    FAILURES.push("Public client testimonials must remain unpublished until source and permission are verified.");
+  }
+  if (/\b(?:date of birth|birth date|DOB)\b|\bage\s*[:#]/i.test(aboutPage)) {
+    FAILURES.push("Public About page contains a date-of-birth or personal-age disclosure.");
+  }
+  if (allSet.has("archive/Owner Profile Page.html.txt")) {
+    FAILURES.push("Archived owner profile source must not be present in the current public repository tree.");
+  }
+  const publicHtmlContent = htmlPages.map(file => htmlMap.get(file) || "").join("\n");
+  if (/customized\s+CA(?:\s+and\s+business)?\s+solutions/i.test(publicHtmlContent)) {
+    FAILURES.push("Public service pages contain unverified Chartered Accountant affiliation wording.");
+  }
+  const serviceOverlapPairs = [
+    ["payroll-processing.html", "payroll-payslip-processing.html"],
+    ["gst-audit.html", "gst-audit-annual-return.html"],
+    ["professional-tax-compliance-review.html", "professional-tax-pt.html"],
+    ["gst-services.html", "GST Services.html"],
+    ["company-llp-services.html", "Company Services.html"],
+    ["tally services.html", "tally-accounting-setup.html"],
+    ["small services.html", "pan-tan-services.html"],
+    ["Finance and Loan.html.html", "loan-assistance.html"]
+  ];
+  for (const [left, right] of serviceOverlapPairs) {
+    const leftHtml = htmlMap.get(left) || "";
+    const rightHtml = htmlMap.get(right) || "";
+    const titleOf = html => (html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const h1Of = html => (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!leftHtml || !rightHtml) FAILURES.push("Related service-page pair is missing: " + left + " / " + right);
+    else if (titleOf(leftHtml).toLowerCase() === titleOf(rightHtml).toLowerCase() || h1Of(leftHtml).toLowerCase() === h1Of(rightHtml).toLowerCase()) {
+      FAILURES.push("Related service pages need distinct titles and primary headings: " + left + " / " + right);
+    }
+  }
+
   const quickServiceSection = homePage.match(/<section\b[^>]*id=["']quick-service-finder["'][\s\S]*?<\/section>/i)?.[0] || "";
   const quickServices = [
     ["accounting", "Accounting.html", "Accounting.html"],
@@ -411,7 +475,39 @@ function main() {
     const sitemapEntryHasDate = sitemapEntryStart >= 0 && /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemapXml.slice(sitemapEntryStart, sitemapEntryStart + 180));
     if (!sitemapEntryHasDate) FAILURES.push(file + " sitemap entry is missing its last-modified date.");
   }
-  const homepageSitemapStart = sitemapXml.indexOf("<loc>https://easeconsultancy.in/</loc>");
+  const companyDirectoryPage = htmlMap.get("Company Services.html") || "";
+  const companyCompliancePage = htmlMap.get("company-llp-services.html") || "";
+  const gstCompliancePage = htmlMap.get("gst-services.html") || "";
+  const payrollAutomationPage = htmlMap.get("payroll-payslip-processing.html") || "";
+  if (!companyDirectoryPage.includes("Company &amp; LLP Services Directory") ||
+      !companyDirectoryPage.includes("service directory") ||
+      !companyCompliancePage.includes("Company &amp; LLP Compliance Support") ||
+      !companyCompliancePage.includes("existing companies and LLPs") ||
+      !companyCompliancePage.includes("Company%20Services.html")) {
+    FAILURES.push("Company & LLP overview and ongoing-compliance pages must have distinct search intent and cross-navigation.");
+  }
+  if (!gstCompliancePage.includes("GST Audit, Annual Return &amp; E-Compliance") ||
+      !gstCompliancePage.includes("GST registration and periodic return filing have a dedicated service page") ||
+      !gstCompliancePage.includes("GST%20Services.html")) {
+    FAILURES.push("GST audit/annual-compliance hub must be distinct from the registration and return-filing landing page.");
+  }
+  if (!payrollAutomationPage.includes("Payslip Automation &amp; Payroll Systems") ||
+      !payrollAutomationPage.includes("payroll-processing.html") ||
+      !payrollAutomationPage.includes("full monthly payroll computation")) {
+    FAILURES.push("Payslip automation page must be distinct from full monthly payroll processing.");
+  }
+  const searchTitleMap = read("heading-search-index.js");
+  for (const [file, title] of [
+    ["Company Services.html", "Company & LLP Services Directory"],
+    ["company-llp-services.html", "Company & LLP Compliance Support"],
+    ["gst-services.html", "GST Audit, Annual Return & E-Compliance"],
+    ["payroll-payslip-processing.html", "Payslip Automation & Payroll Systems"]
+  ]) {
+    if (!searchTitleMap.includes('"' + file + '":"' + title)) {
+      FAILURES.push(file + " search title index is stale after service-scope differentiation.");
+    }
+  }
+    const homepageSitemapStart = sitemapXml.indexOf("<loc>https://easeconsultancy.in/</loc>");
   const homepageSitemapHasDate = homepageSitemapStart >= 0 && /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemapXml.slice(homepageSitemapStart, homepageSitemapStart + 180));
   if (!homepageSitemapHasDate) FAILURES.push("Homepage sitemap last-modified date is missing.");
   const relatedTargets = [
@@ -508,7 +604,8 @@ function main() {
   if (!searchHelper.includes("ease-submit-documents-link") ||
       !searchHelper.includes("Submit Documents") ||
       !searchHelper.includes("/#ease-document-intake") ||
-      !searchHelper.includes("max-width: 840px")) {
+      !searchHelper.includes("max-width: 1100px") ||
+      !searchHelper.includes(".navbar #menuBtn, .navbar .menu-btn")) {
     FAILURES.push("Shared navigation is missing the site-wide Submit Documents action.");
   }
   const intakeSource = read("ease-document-intake.js");
@@ -554,6 +651,11 @@ function main() {
   }
 
   const themeCss = read("ease-theme-system.css");
+  if (!themeCss.includes("html body .navbar #modeToggle") ||
+      !themeCss.includes("max-width: 60px !important") ||
+      !themeCss.includes("max-height: 32px !important")) {
+    FAILURES.push("Shared theme stylesheet must override legacy ID-based theme-toggle dimensions.");
+  }
   const sharedThemeEntry = read("ease-ai-assistant.css");
   if (!/^@import url\("\.\/ease-theme-system\.css\?build=[^"]+"\);/.test(sharedThemeEntry)) {
     FAILURES.push("Shared theme stylesheet is not loaded through the versioned global CSS entry.");
@@ -608,6 +710,16 @@ function main() {
       !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput") ||
       !layoutAuditScript.includes("accessibilityWarnings")) {
     FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
+  }
+
+  const updatesPage = htmlMap.get("updates.html") || "";
+  const updateCards = [...updatesPage.matchAll(/<article[^>]*class=["\']update-row["\'][^>]*>[\s\S]*?<\/article>/gi)];
+  const clientImpactCards = (updatesPage.match(/class=["\']update-impact["\']/gi) || []).length;
+  if (updateCards.length < 13 || clientImpactCards !== updateCards.length) {
+    FAILURES.push("Every official business update card must include a scoped client-impact note.");
+  }
+  if (!/Last checked:\s*25 Dec 2026/i.test(updatesPage)) {
+    FAILURES.push("Business Updates page must retain a dated last-checked label for live-smoke verification.");
   }
 
   console.log("Ease Consultancy static QA");
