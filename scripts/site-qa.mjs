@@ -675,6 +675,16 @@ function main() {
     FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
   }
 
+  const updatesPage = htmlMap.get("updates.html") || "";
+  const updateCards = [...updatesPage.matchAll(/<article[^>]*class=["\']update-row["\'][^>]*>[\\s\\S]*?<\\/article>/gi)];
+  const clientImpactCards = (updatesPage.match(/class=["\']update-impact["\']/gi) || []).length;
+  if (updateCards.length < 13 || clientImpactCards !== updateCards.length) {
+    FAILURES.push("Every official business update card must include a scoped client-impact note.");
+  }
+  if (!/Last checked:\\s*25 Dec 2026/i.test(updatesPage)) {
+    FAILURES.push("Business Updates page must retain a dated last-checked label for live-smoke verification.");
+  }
+
   console.log("Ease Consultancy static QA");
   console.log("HTML pages:", htmlPages.length);
   console.log("Indexable pages:", indexablePages.length);
