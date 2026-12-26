@@ -743,7 +743,7 @@
           padding: 8px 0 12px !important;
           gap: 5px !important;
         }
-        .navbar .nav-links.open { display: flex !important; }
+        .navbar .nav-links.open { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
         .navbar .nav-links > li {
           display: block !important;
           flex: 0 0 auto !important;
