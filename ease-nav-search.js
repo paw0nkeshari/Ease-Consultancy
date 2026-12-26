@@ -728,20 +728,51 @@
       .ease-bottom-quicklinks .ease-submit-documents-footer-link {
         font-weight: 800;
       }
-      @media (min-width: 721px) and (max-width: 840px) {
-        .navbar .nav-inner { flex-wrap: wrap; gap: 12px; }
-        .navbar .menu-btn { display: block; }
+      /* Tablet navigation uses the compact menu before the horizontal row
+         becomes too narrow for the search field, language control and theme toggle. */
+      @media (min-width: 721px) and (max-width: 1100px) {
+        .navbar .nav-inner { flex-wrap: wrap !important; gap: 12px !important; }
+        .navbar .menu-btn { display: block !important; }
         .navbar .nav-links {
-          display: none;
-          width: 100%;
-          flex-direction: column;
-          align-items: stretch;
-          padding-top: 8px;
+          display: none !important;
+          flex: 0 0 100% !important;
+          width: 100% !important;
+          min-width: 0 !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          padding: 8px 0 12px !important;
+          gap: 5px !important;
         }
-        .navbar .nav-links.open { display: flex; }
-        .navbar .nav-links > li { width: 100%; }
-        .navbar .nav-links > li > a { display: block; }
-        .navbar .nav-links .mode-toggle { width: 100%; }
+        .navbar .nav-links.open { display: flex !important; }
+        .navbar .nav-links > li {
+          display: block !important;
+          flex: 0 0 auto !important;
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+        .navbar .nav-links > li > a { display: flex !important; width: 100% !important; }
+        .navbar .nav-links .ease-nav-search-item {
+          display: block !important;
+          flex: 0 0 auto !important;
+          width: 100% !important;
+          min-width: 0 !important;
+          max-width: none !important;
+          margin: 6px 0 !important;
+          padding: 0 10px !important;
+        }
+        .navbar .nav-links .ease-nav-search {
+          display: flex !important;
+          width: 100% !important;
+          min-width: 0 !important;
+          min-height: 46px !important;
+        }
+        .navbar .nav-links .ease-nav-search input {
+          display: block !important;
+          flex: 1 1 auto !important;
+          width: 100% !important;
+          min-width: 60px !important;
+        }
+        .navbar .nav-links .mode-toggle { width: 100% !important; }
       }
       @media (max-width: 720px) {
         .ease-submit-documents-item { width: 100%; }
