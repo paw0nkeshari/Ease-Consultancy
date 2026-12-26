@@ -83,6 +83,17 @@ try {
   output = await calculate();
   assertContains(output, "Invalid input", "zero property value rejected for LTV");
 
+  // Overdue interest uses instalment due date to payment/calculation date, not sanction-to-first-EMI.
+  await choose("overdue");
+  await fill({ due: 25000, rate: 24, dueDate: "2026-01-01", calcDate: "2026-01-31", charge: 500, basis: 365 });
+  output = await calculate();
+  assertContains(output, "30", "overdue days from instalment due date");
+  assertContains(output, "₹493", "overdue simple penal interest at 24% for 30 days");
+  assertContains(output, "₹25,993", "overdue total including other charges");
+  await fill({ due: 25000, rate: 24, dueDate: "2026-02-01", calcDate: "2026-01-31", charge: 500, basis: 365 });
+  output = await calculate();
+  assertContains(output, "Invalid input", "payment/calculation date before instalment due date rejected");
+  
   // A pre-EMI date before sanction is never accepted.
   await choose("preemi");
   const today = await page.evaluate(() => {
