@@ -3028,6 +3028,56 @@ html body.theme-midnight footer .ease-bottom-quicklinks > a:visited {
   color: var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
 }
 
+/* Tablet-width quick-service footer containment.
+   Allow the text and action row to wrap before they can widen the page. */
+@media (max-width: 820px) {
+  html body main .quick-service-footer {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html body main .quick-service-footer > p {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  html body main .quick-service-footer-actions {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html body main .quick-service-footer-actions > a[href] {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 8px 13px !important;
+    font-size: 13px !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    scale: 1;
+  }
+  html body main .quick-service-footer-actions > a[href]:hover,
+  html body main .quick-service-footer-actions > a[href]:focus-visible {
+    scale: 1.03;
+  }
+}
+@media (max-width: 620px) {
+  html body main .quick-service-footer-actions > a[href] {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 8px 10px !important;
+  }
+}
+
 /* Contrast-tuned gold for transparent Uiverse buttons across the three themes. */
 html body:not(.dark):not(.midnight):not(.theme-midnight) {
   --ease-uiverse-button-accent: #75531D;
