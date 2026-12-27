@@ -47,7 +47,7 @@ try {
         const resources = performance.getEntriesByType("resource");
         const images = [...document.images];
         const actionButton = document.querySelector(
-          "main a.btn-primary[href], main a.btn-secondary[href], main button[type='submit'], main button.btn, main .calculator-directory-link"
+          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
         );
         const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
         const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
@@ -104,10 +104,11 @@ try {
       if (state.privacyLauncherOverlapsContact) failures.push(viewport.name + " " + route + " privacy launcher overlaps the floating contact actions");
       if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route) && viewport.name === "desktop") {
         const actionButton = page.locator(
-          "main a.btn-primary[href], main a.btn-secondary[href], main button[type='submit'], main button.btn, main .calculator-directory-link"
+          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
         ).first();
         if (await actionButton.count()) {
-          await actionButton.scrollIntoViewIfNeeded();
+          await actionButton.evaluate(element => element.scrollIntoView({ block: "center", behavior: "auto" }));
+          await page.waitForTimeout(180);
           const buttonBounds = await actionButton.boundingBox();
           if (buttonBounds) await page.mouse.move(buttonBounds.x + buttonBounds.width / 2, buttonBounds.y + buttonBounds.height / 2);
           await page.waitForTimeout(650);
