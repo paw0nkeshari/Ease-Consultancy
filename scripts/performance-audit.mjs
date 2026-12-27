@@ -5,8 +5,13 @@ import { chromium } from "playwright";
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
 const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html", "/finance.html"];
 const VIEWPORTS = [
-  { name: "mobile", width: 390, height: 844, mobile: true },
-  { name: "desktop", width: 1440, height: 900, mobile: false }
+  { name: "mobile-320", width: 320, height: 740, mobile: true },
+  { name: "mobile-375", width: 375, height: 812, mobile: true },
+  { name: "mobile-430", width: 430, height: 932, mobile: true },
+  { name: "tablet-768", width: 768, height: 1024, mobile: false },
+  { name: "tablet-1024", width: 1024, height: 768, mobile: false },
+  { name: "desktop-1366", width: 1366, height: 900, mobile: false },
+  { name: "desktop-1920", width: 1920, height: 1080, mobile: false }
 ];
 const results = [];
 const failures = [];
