@@ -3,7 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
-const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html"];
+const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html", "/finance.html"];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844, mobile: true },
   { name: "desktop", width: 1440, height: 900, mobile: false }
@@ -46,8 +46,23 @@ try {
         const navigation = performance.getEntriesByType("navigation")[0];
         const resources = performance.getEntriesByType("resource");
         const images = [...document.images];
+        const actionButton = document.querySelector(
+          "main a.btn-primary[href], main a.btn-secondary[href], main button[type='submit'], main button.btn, main .calculator-directory-link"
+        );
+        const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
+        const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
         return {
           title: document.title,
+          actionButtonStyle: actionStyle ? {
+            found: true,
+            borderWidth: actionStyle.borderTopWidth,
+            borderRadius: actionStyle.borderTopLeftRadius,
+            borderColor: actionStyle.borderTopColor,
+            backgroundColor: actionStyle.backgroundColor,
+            goldFill: actionBefore?.backgroundColor || null,
+            overflow: actionStyle.overflow,
+            transitionDuration: actionStyle.transitionDuration
+          } : { found: false },
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
           domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
@@ -73,6 +88,16 @@ try {
       });
       const item = { viewport: viewport.name, route, ...state };
       results.push(item);
+      if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route)) {
+        const b = state.actionButtonStyle;
+        if (!b.found) failures.push(viewport.name + " " + route + " missing a primary action button for Uiverse style verification");
+        else {
+          if (b.borderWidth !== "2px") failures.push(viewport.name + " " + route + " action button border is not 2px");
+          if (b.borderRadius !== "34px") failures.push(viewport.name + " " + route + " action button does not use the Uiverse pill radius");
+          if (b.goldFill !== "rgb(193, 163, 98)") failures.push(viewport.name + " " + route + " action button hover fill is not Uiverse gold");
+          if (b.overflow !== "hidden") failures.push(viewport.name + " " + route + " action button does not clip its animated fill");
+        }
+      }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
       if (state.brokenImages.length) failures.push(viewport.name + " " + route + " broken images: " + state.brokenImages.join(", "));
       if (!state.privacyLauncher) failures.push(viewport.name + " " + route + " is missing the Privacy choices control");
