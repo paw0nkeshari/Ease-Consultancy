@@ -172,8 +172,29 @@ try {
               const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
             };
             const style = selector => {
-              const el=document.querySelector(selector);if(!el)return null;
-              const s=getComputedStyle(el);return {color:s.color,background:s.backgroundColor};
+              const el = document.querySelector(selector);
+              if (!el) return null;
+              const computed = getComputedStyle(el);
+              const parseColor = value => {
+                const match = String(value || "").match(/rgba?\\(([^)]+)\\)/i);
+                if (!match) return null;
+                const parts = match[1].split(/[,\\s/]+/).filter(Boolean).map(Number);
+                return { rgb: parts.slice(0, 3), alpha: Number.isFinite(parts[3]) ? parts[3] : 1 };
+              };
+              const layers = [];
+              for (let node = el; node; node = node.parentElement) {
+                const layer = parseColor(getComputedStyle(node).backgroundColor);
+                if (layer && layer.alpha > 0) layers.push(layer);
+              }
+              let background = [255, 255, 255];
+              for (let i = layers.length - 1; i >= 0; i--) {
+                const layer = layers[i];
+                background = background.map((channel, index) =>
+                  layer.rgb[index] * layer.alpha + channel * (1 - layer.alpha)
+                );
+              }
+              const compositeBackground = "rgb(" + background.map(value => Math.round(value)).join(", ") + ")";
+              return { color: computed.color, background: compositeBackground };
             };
             const output=[];
             for(const theme of themes){
