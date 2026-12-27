@@ -2435,10 +2435,10 @@ html body :is(
   box-sizing: border-box;
   min-height: 44px;
   padding: 10px 24px !important;
-  border: 2px solid var(--theme-accent, #876326) !important;
+  border: 2px solid var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
   border-radius: 34px !important;
   background: transparent !important;
-  color: var(--theme-accent, #876326) !important;
+  color: var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
   font-size: 18px !important;
   font-weight: 600 !important;
   text-decoration: none !important;
@@ -2788,10 +2788,10 @@ html body :is(
   min-height: 44px;
   box-sizing: border-box;
   padding: 10px 22px !important;
-  border: 2px solid var(--theme-accent, #876326) !important;
+  border: 2px solid var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
   border-radius: 34px !important;
   background: transparent !important;
-  color: var(--theme-accent, #876326) !important;
+  color: var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
   font-size: 16px !important;
   font-weight: 700 !important;
   line-height: 1.25;
@@ -3017,7 +3017,7 @@ html body.midnight main a.primary:link,
 html body.midnight main a.primary:visited,
 html body.theme-midnight main a.primary:link,
 html body.theme-midnight main a.primary:visited {
-  color: var(--theme-accent, #876326) !important;
+  color: var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
 }
 html body.dark footer .ease-bottom-quicklinks > a:link,
 html body.dark footer .ease-bottom-quicklinks > a:visited,
@@ -3025,5 +3025,17 @@ html body.midnight footer .ease-bottom-quicklinks > a:link,
 html body.midnight footer .ease-bottom-quicklinks > a:visited,
 html body.theme-midnight footer .ease-bottom-quicklinks > a:link,
 html body.theme-midnight footer .ease-bottom-quicklinks > a:visited {
-  color: var(--theme-accent, #876326) !important;
+  color: var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
+}
+
+/* Contrast-tuned gold for transparent Uiverse buttons across the three themes. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) {
+  --ease-uiverse-button-accent: #75531D;
+}
+html body.dark:not(.midnight):not(.theme-midnight) {
+  --ease-uiverse-button-accent: #D8B46A;
+}
+html body.midnight:not(.dark),
+html body.theme-midnight:not(.dark) {
+  --ease-uiverse-button-accent: #D2B06C;
 }
