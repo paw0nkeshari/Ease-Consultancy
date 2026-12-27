@@ -1,7 +1,5 @@
-# Asset cache refresh request — 25 December 2026
+# Asset cache refresh request — 27 December 2026
 
-The SEO, Uiverse-inspired UI and temporary public-email suppression changes have been merged to `main`. Refresh shared browser asset URLs across all HTML pages so clients load the current shared theme stylesheet and navigation assets.
+The shared theme stylesheet now includes the Uiverse.io gold-outline hover interaction for site-wide action buttons. Bump the shared theme stylesheet URL on all HTML pages to `20261227-uiverse-gold-buttons-v1` so browsers load the new button treatment.
 
-Run the existing `scripts/bump-asset-cache.mjs` workflow without changing its version map or asset contents. The shared theme stylesheet must load with the current version `20261225-email-hide-uiverse-v1`; paired navigation assets must use the current version map already defined in the script.
-
-Preserve the script's existing behaviour for inline style ordering and keep the standalone 404 page independent from the shared theme cascade. Do not change Worker source, production Worker configuration, secrets, document-intake, form-handler or assistant behaviour as part of this cache refresh.
+Use the existing `scripts/bump-asset-cache.mjs` workflow and its updated version map. Preserve the current three-theme styling, inline style ordering, standalone 404 behaviour and all existing asset references. Do not change calculator logic, form handling, privacy consent, the AI assistant or production Worker configuration as part of the cache refresh.
