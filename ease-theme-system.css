@@ -2228,3 +2228,164 @@ html body .nav #modeToggle {
     transition: none !important;
   }
 }
+
+
+/*
+ * From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
+ * MIT License, Copyright (c) dylanharriscameron (Dylan)
+ *
+ * Responsive adaptation for the site's existing content-card components.
+ * The card surface remains theme-aware; the blurred blob stays decorative
+ * and never intercepts text selection, links, form controls or pointer input.
+ */
+html body main :is(
+  .service-card,
+  .about-detail-card,
+  .about-purpose-card.light,
+  .about-focus-card,
+  .values-card,
+  .team-card,
+  .story,
+  .timeline-wrap,
+  .info-card,
+  .form-card,
+  .ease-faq-item,
+  .legal-card,
+  .service-guide-related,
+  .calculator-card,
+  .calc-card,
+  .tool-card,
+  .panel,
+  .schedule,
+  .card
+) {
+  position: relative;
+  isolation: isolate;
+}
+html body main :is(
+  .service-card,
+  .about-detail-card,
+  .about-purpose-card.light,
+  .about-focus-card,
+  .values-card,
+  .team-card,
+  .story,
+  .timeline-wrap,
+  .info-card,
+  .form-card,
+  .ease-faq-item,
+  .legal-card,
+  .service-guide-related,
+  .calculator-card,
+  .calc-card,
+  .tool-card,
+  .panel,
+  .schedule,
+  .card
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 0, 0, .92) 0%,
+    rgba(255, 0, 0, .52) 42%,
+    rgba(255, 0, 0, 0) 76%
+  );
+  background-repeat: no-repeat;
+  background-size: 150px 150px;
+  background-position: left top;
+  filter: blur(12px);
+  animation: ease-uiverse-mole-blob-bounce 5s infinite ease;
+  pointer-events: none;
+}
+html body main :is(
+  .service-card,
+  .about-detail-card,
+  .about-purpose-card.light,
+  .about-focus-card,
+  .values-card,
+  .team-card,
+  .story,
+  .timeline-wrap,
+  .info-card,
+  .form-card,
+  .ease-faq-item,
+  .legal-card,
+  .service-guide-related,
+  .calculator-card,
+  .calc-card,
+  .tool-card,
+  .panel,
+  .schedule,
+  .card
+)::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 1;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--theme-surface, #fffaf0) 95%, transparent);
+  backdrop-filter: blur(24px);
+  outline: 2px solid color-mix(in srgb, var(--theme-surface-raised, #fff) 85%, transparent);
+  pointer-events: none;
+}
+html body main :is(
+  .service-card,
+  .about-detail-card,
+  .about-purpose-card.light,
+  .about-focus-card,
+  .values-card,
+  .team-card,
+  .story,
+  .timeline-wrap,
+  .info-card,
+  .form-card,
+  .ease-faq-item,
+  .legal-card,
+  .service-guide-related,
+  .calculator-card,
+  .calc-card,
+  .tool-card,
+  .panel,
+  .schedule,
+  .card
+) > * {
+  position: relative;
+  z-index: 2;
+}
+@keyframes ease-uiverse-mole-blob-bounce {
+  0%, 100% { background-position: left top; }
+  25% { background-position: right top; }
+  50% { background-position: right bottom; }
+  75% { background-position: left bottom; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main :is(
+    .service-card,
+    .about-detail-card,
+    .about-purpose-card.light,
+    .about-focus-card,
+    .values-card,
+    .team-card,
+    .story,
+    .timeline-wrap,
+    .info-card,
+    .form-card,
+    .ease-faq-item,
+    .legal-card,
+    .service-guide-related,
+    .calculator-card,
+    .calc-card,
+    .tool-card,
+    .panel,
+    .schedule,
+    .card
+  )::before {
+    animation: none;
+    background-position: center;
+  }
+}
