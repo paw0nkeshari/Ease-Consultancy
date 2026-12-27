@@ -43,7 +43,7 @@ Third-party keyword-idea data also returned many high-volume navigational querie
 | `Other Tax Services.html` | Professional-tax support | Professional Tax registration, PT challan, PT return and compliance review |
 | `Representation Litigation.html` | Income-tax and GST proceeding support | notice replies, scrutiny replies, faceless assessment, rectification and appeals |
 | `updates.html` | Indian tax and business compliance updates | GST updates, CBDT, MCA, RBI, SEBI, EPFO and labour notifications |
-| `contact.html` | Office contact and nationwide online enquiries | office address listed office location, GST consultant office address, online consultation India |
+| `contact.html` | Office contact and nationwide online enquiries | office address and visit details, online consultation India, remote accounting support |
 
 ## Service coverage and location wording
 
