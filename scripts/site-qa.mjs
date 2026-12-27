@@ -726,10 +726,12 @@ function main() {
     if (!layoutCss.includes(requiredRule)) FAILURES.push("Shared layout stylesheet is missing rule: " + requiredRule);
   }
   const layoutAuditScript = read("scripts/layout-audit.mjs");
-  if (!layoutAuditScript.includes("sitemap.xml") || !layoutAuditScript.includes("1440") ||
-      !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput") ||
+  const requiredViewportWidths = [320, 375, 430, 768, 1024, 1366, 1920];
+  if (!layoutAuditScript.includes("sitemap.xml") ||
+      requiredViewportWidths.some(width => !layoutAuditScript.includes("width: " + width)) ||
+      !layoutAuditScript.includes("easeNavSearchInput") ||
       !layoutAuditScript.includes("accessibilityWarnings")) {
-    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
+    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage, one or more required viewport widths, or mobile/desktop search checks.");
   }
 
   const updatesPage = htmlMap.get("updates.html") || "";
