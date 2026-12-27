@@ -110,11 +110,9 @@ try {
             : "main a.btn-primary[href], main a.btn-secondary[href]";
         const actionButton = page.locator(actionSelector).first();
         if (await actionButton.count()) {
-          await actionButton.evaluate(element => element.scrollIntoView({ block: "center", behavior: "auto" }));
-          await page.waitForTimeout(180);
-          const buttonBounds = await actionButton.boundingBox();
-          if (buttonBounds) await page.mouse.move(buttonBounds.x + buttonBounds.width / 2, buttonBounds.y + buttonBounds.height / 2);
-          await page.waitForTimeout(650);
+          await actionButton.scrollIntoViewIfNeeded();
+          await actionButton.hover({ timeout: 10000 });
+          await page.waitForTimeout(700);
           const hoverStyle = await actionButton.evaluate(element => {
             const rect = element.getBoundingClientRect();
             const point = document.elementFromPoint(rect.left + 6, rect.top + 6);
