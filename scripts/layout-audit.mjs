@@ -129,8 +129,9 @@ try {
           const allPadding = values => values.length
             ? Math.min(...values.map(value => Math.min(value[1], value[3])))
             : null;
-          const overflowElements = [...document.querySelectorAll("body *")]
-            .map(element => {
+          const documentWidth = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
+          const overflowElements = documentWidth > window.innerWidth + 2
+            ? [...document.querySelectorAll("body *")].map(element => {
               const rect = element.getBoundingClientRect();
               const style = getComputedStyle(element);
               const parent = element.parentElement;
@@ -156,11 +157,12 @@ try {
             })
             .filter(item => item.width > 0 && (item.left < -1 || item.right > window.innerWidth + 1))
             .sort((a, b) => Math.max(Math.abs(a.left), a.right - window.innerWidth) - Math.max(Math.abs(b.left), b.right - window.innerWidth))
-            .slice(-18);
+            .slice(-18)
+            : [];
           return {
             title: document.title,
             width: window.innerWidth,
-            documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+            documentWidth,
             overflowElements,
             hasMain: Boolean(document.querySelector("main")),
             sectionCount: sectionNodes.length,
