@@ -444,9 +444,9 @@ try {
               if (!element) return null;
               const style = getComputedStyle(element, pseudo || null);
               const parseLayer = value => {
-                const match = String(value || "").match(/rgba?\\(([^)]+)\\)/i);
+                const match = String(value || "").match(/rgba?\(([^)]+)\)/i);
                 if (!match) return null;
-                const parts = match[1].split(/[,\\s/]+/).filter(Boolean).map(Number);
+                const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
                 return { rgb: parts.slice(0, 3), alpha: Number.isFinite(parts[3]) ? parts[3] : 1 };
               };
               const probe = document.createElement("span");
