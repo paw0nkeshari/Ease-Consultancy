@@ -1139,6 +1139,70 @@ html body .hero-card .stat {
     animation: none !important;
   }
 }
+
+/* From Uiverse.io by gharsh11032000 — gold expanding-fill interaction adapted for calculator category controls. */
+html body .calculator-category-nav .nav-dropdown > button {
+  position: relative !important;
+  isolation: isolate !important;
+  z-index: 2 !important;
+  overflow: hidden !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 18px !important;
+  border: 2px solid rgb(193, 163, 98) !important;
+  border-radius: 34px !important;
+  background: transparent !important;
+  color: var(--theme-accent, #876326) !important;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .3s cubic-bezier(.23, 1, .32, 1) !important;
+}
+html body .calculator-category-nav .nav-dropdown > button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  border-radius: inherit;
+  transform: scale(0);
+  transform-origin: center;
+  z-index: -1;
+  background: rgb(193, 163, 98);
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1);
+  pointer-events: none;
+}
+html body .calculator-category-nav .nav-dropdown > button:hover,
+html body .calculator-category-nav .nav-dropdown > button:focus-visible {
+  color: #212121 !important;
+  scale: 1.1;
+  box-shadow: 0 0 20px rgba(193, 163, 98, .4);
+}
+html body .calculator-category-nav .nav-dropdown > button:hover::before,
+html body .calculator-category-nav .nav-dropdown > button:focus-visible::before {
+  transform: scale(3);
+}
+html body .calculator-category-nav .nav-dropdown > button:active {
+  scale: 1;
+}
+html body .calculator-category-nav .nav-dropdown > button:focus-visible {
+  outline: 3px solid var(--theme-focus, #876326);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .calculator-category-nav .nav-dropdown > button,
+  html body .calculator-category-nav .nav-dropdown > button::before {
+    transition: none !important;
+  }
+  html body .calculator-category-nav .nav-dropdown > button:hover {
+    scale: 1 !important;
+  }
+}
+
 </style>
 </head><body><div class="topbar"><span><i class="fa-solid fa-circle-check"></i> Lending, credit &amp; financial calculation tools</span><span><i class="fa-solid fa-calendar"></i> 2026 Edition</span></div>
 <nav class="navbar">

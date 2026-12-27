@@ -47,12 +47,18 @@ try {
         const resources = performance.getEntriesByType("resource");
         const images = [...document.images];
         const actionButton = document.querySelector(
-          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
+          ".calculator-category-nav .nav-dropdown > button, main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
         );
         const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
         const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
-        const directoryButton = document.querySelector(".calculator-directory-link");
-        const directoryStyle = directoryButton ? getComputedStyle(directoryButton) : null;
+        const categoryButton = document.querySelector(".calculator-category-nav .nav-dropdown > button");
+        const categoryButtonStyle = categoryButton ? getComputedStyle(categoryButton) : null;
+        const categoryLinks = [...document.querySelectorAll(".calculator-category-nav [data-calc-link]")];
+        const categoryNavigation = {
+          groupCount: document.querySelectorAll(".calculator-category-nav .nav-dropdown").length,
+          toolCount: categoryLinks.length,
+          uniqueToolCount: new Set(categoryLinks.map(link => link.getAttribute("data-calc-link"))).size
+        };
         return {
           title: document.title,
           actionButtonStyle: actionStyle ? {
@@ -67,13 +73,16 @@ try {
             overflow: actionStyle.overflow,
             transitionDuration: actionStyle.transitionDuration
           } : { found: false },
-          calculatorDirectoryButtonStyle: directoryStyle ? {
+          calculatorCategoryButtonStyle: categoryButtonStyle ? {
             found: true,
-            fontSize: directoryStyle.fontSize,
-            paddingLeft: directoryStyle.paddingLeft,
-            paddingRight: directoryStyle.paddingRight,
-            borderRadius: directoryStyle.borderTopLeftRadius
+            borderWidth: categoryButtonStyle.borderTopWidth,
+            borderRadius: categoryButtonStyle.borderTopLeftRadius,
+            fontSize: categoryButtonStyle.fontSize,
+            paddingLeft: categoryButtonStyle.paddingLeft,
+            paddingRight: categoryButtonStyle.paddingRight,
+            overflow: categoryButtonStyle.overflow
           } : { found: false },
+          calculatorCategoryNavigation: categoryNavigation,
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
           domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
@@ -112,11 +121,15 @@ try {
         }
       }
       if (route === "/finance.html") {
-        const d = state.calculatorDirectoryButtonStyle;
-        if (!d.found) failures.push(viewport.name + " finance page is missing calculator directory buttons");
+        const nav = state.calculatorCategoryNavigation;
+        const button = state.calculatorCategoryButtonStyle;
+        if (nav.groupCount !== 4) failures.push(viewport.name + " finance page must show all four calculator categories");
+        if (nav.toolCount !== 26 || nav.uniqueToolCount !== 26) failures.push(viewport.name + " finance category menus must expose 26 unique calculators");
+        if (!button.found) failures.push(viewport.name + " finance page is missing category navigation buttons");
         else {
-          if (d.fontSize !== "14px") failures.push(viewport.name + " finance calculator directory choices must remain 14px");
-          if (d.paddingLeft !== "12px" || d.paddingRight !== "12px") failures.push(viewport.name + " finance calculator directory choices must keep compact horizontal padding");
+          if (button.borderWidth !== "2px") failures.push(viewport.name + " finance category buttons must use the Uiverse 2px outline");
+          if (button.borderRadius !== "34px") failures.push(viewport.name + " finance category buttons must use the Uiverse pill radius");
+          if (button.overflow !== "hidden") failures.push(viewport.name + " finance category buttons must clip their animated gold fill");
         }
       }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
@@ -127,7 +140,7 @@ try {
         const actionSelector = route === "/contact.html"
           ? "main form button.submit:not(:disabled)"
           : route === "/finance.html"
-            ? "main .calculator-directory-jump[href]"
+            ? ".calculator-category-nav .nav-dropdown > button"
             : "main a.btn-primary[href], main a.btn-secondary[href]";
         const actionButton = page.locator(actionSelector).first();
         if (await actionButton.count()) {
