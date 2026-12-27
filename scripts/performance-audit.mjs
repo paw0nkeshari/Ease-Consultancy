@@ -110,8 +110,12 @@ try {
           await actionButton.hover();
           const hoverStyle = await actionButton.evaluate(element => ({
             scale: getComputedStyle(element).scale,
+            transform: getComputedStyle(element).transform,
+            boundsWidth: element.getBoundingClientRect().width,
+            layoutWidth: element.offsetWidth,
             fillTransform: getComputedStyle(element, "::before").transform
           }));
+          console.log("BUTTON HOVER STYLE", route, JSON.stringify(hoverStyle));
           if (hoverStyle.scale !== "1.1") failures.push(route + " action button hover scale is not 1.1");
           if (hoverStyle.fillTransform === "none") failures.push(route + " action button hover fill did not animate");
           await page.mouse.move(1, 1);
