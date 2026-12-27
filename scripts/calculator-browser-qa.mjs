@@ -19,14 +19,16 @@ try {
   await page.goto(base + "/finance.html", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#tool-body");
 
-  // The visible directory must list every calculator and open the selected tool.
-  const directoryTools = page.locator("#calculator-directory [data-calc-link]");
-  assert.equal(await directoryTools.count(), 26, "visible calculator directory must show all 26 tools");
-  assert.equal(await page.locator("#calculator-directory .calculator-directory-group").count(), 4,
-    "visible calculator directory must show all four tool groups");
-  await page.locator('#calculator-directory [data-calc-link="foir"]').click();
+  // All 26 calculator choices must remain available in the four compact category menus.
+  const calculatorOptions = page.locator(".nav-dropdown [data-calc-link]");
+  const calculatorGroups = page.locator(".nav-dropdown");
+  assert.equal(await calculatorOptions.count(), 26, "category navigation must expose all 26 calculator tools");
+  assert.equal(await calculatorGroups.count(), 4, "category navigation must retain all four tool groups");
+  assert.equal(await page.locator("#calculator-directory").count(), 0, "duplicate 26-card directory must be removed");
+  await calculatorGroups.first().locator("button").click();
+  await page.locator('.nav-dropdown [data-calc-link="foir"]').click();
   await page.waitForFunction(() => document.querySelector("#tool-title")?.textContent === "FOIR Calculator");
-  passed.push("visible 26-tool directory and grouped navigation");
+  passed.push("26-tool category navigation without duplicate directory");
 
   const choose = async key => {
     await page.evaluate(key => {
