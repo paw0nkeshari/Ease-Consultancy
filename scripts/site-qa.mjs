@@ -336,24 +336,32 @@ function main() {
   for (const label of ["Online service coverage", "Consultations &amp; document exchange", "Defined service workflows"]) {
     if (!statisticsBlock.includes(label)) FAILURES.push("Homepage is missing a verified service-delivery fact: " + label);
   }
-  if (!statisticsBlock || !statisticsBlock.includes("UP-wide") ||
+  if (!statisticsBlock || !statisticsBlock.includes("India-wide") ||
       !/We do not publish unverified client, project or success-rate totals/i.test(statisticsBlock) ||
       /12\+|500\+|150\+|98%/.test(statisticsBlock)) {
-    FAILURES.push("Homepage must describe statewide online delivery without unsupported client, project, experience or satisfaction totals.");
+    FAILURES.push("Homepage must describe nationwide online delivery without unsupported client, project, experience or satisfaction totals.");
   }
-  if (!/areaServed["']?\s*:\s*\{\s*"@type"\s*:\s*"AdministrativeArea",\s*"name"\s*:\s*"Uttar Pradesh"/i.test(homePage)) {
-    FAILURES.push("Homepage structured data must identify Uttar Pradesh as the online service area.");
+  if (!/areaServed["']?\s*:\s*\{\s*"@type"\s*:\s*"Country",\s*"name"\s*:\s*"India"/i.test(homePage)) {
+    FAILURES.push("Homepage structured data must identify India as the online service area.");
   }
   if (!sharedNavigation.includes("normalizeDuplicateServiceHeadings") ||
       !sharedNavigation.includes("h1TitleByFile")) {
     FAILURES.push("Shared navigation must normalise repeated service headings and filter duplicate H1 search hits.");
   }
   const aboutPage = htmlMap.get("about.html") || "";
+  const regionLimitedMetadata = [...htmlMap.entries()].filter(([, body]) => {
+    const title = (body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "";
+    const description = (body.match(/<meta\\s+name=["']description["'][^>]*>/i) || [])[0] || "";
+    return /\\b(?:Uttar Pradesh|Prayagraj|Allahabad)\\b/i.test(title + " " + description);
+  });
+  if (regionLimitedMetadata.length) {
+    FAILURES.push("Page titles and meta descriptions must not restrict service coverage to a city or state: " + regionLimitedMetadata.map(([name]) => name).join(", "));
+  }
   if (/<div class=["']stat["']>\s*<strong>\s*\d+[+]?\s*<\/strong>/i.test(aboutPage)) {
     FAILURES.push("About page must not present structural counts as business-performance statistics.");
   }
-  if (!/online consultations and document-based support are available to clients across Uttar Pradesh/i.test(aboutPage)) {
-    FAILURES.push("About page must explain statewide online service coverage.");
+  if (!/online consultations and document-based support are available to clients across India/i.test(aboutPage)) {
+    FAILURES.push("About page must explain nationwide online service coverage.");
   }
   if (/<section\s+class=["']testimonials["']/i.test(homePage) ||
       /<section\s+class=["']testimonials["']/i.test(aboutPage) ||
