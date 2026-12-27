@@ -186,13 +186,12 @@ try {
                 const layer = parseColor(getComputedStyle(node).backgroundColor);
                 if (layer && layer.alpha > 0) layers.push(layer);
               }
-              const pageColorProbe = document.createElement("span");
-              pageColorProbe.style.cssText = "position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none";
-              pageColorProbe.style.backgroundColor = getComputedStyle(document.body).getPropertyValue("--theme-page").trim() || "#ffffff";
-              document.body.appendChild(pageColorProbe);
-              const pageLayer = parseColor(getComputedStyle(pageColorProbe).backgroundColor);
-              pageColorProbe.remove();
-              let background = pageLayer?.rgb || [255, 255, 255];
+              const pageSurface = document.body.classList.contains("midnight") || document.body.classList.contains("theme-midnight")
+                ? [16, 25, 22]
+                : document.body.classList.contains("dark")
+                  ? [13, 17, 23]
+                  : [246, 241, 230];
+              let background = pageSurface;
               for (let i = layers.length - 1; i >= 0; i--) {
                 const layer = layers[i];
                 background = background.map((channel, index) =>
@@ -449,13 +448,12 @@ try {
                 const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
                 return { rgb: parts.slice(0, 3), alpha: Number.isFinite(parts[3]) ? parts[3] : 1 };
               };
-              const probe = document.createElement("span");
-              probe.style.cssText = "position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none";
-              probe.style.backgroundColor = getComputedStyle(document.body).getPropertyValue("--theme-page").trim() || "#ffffff";
-              document.body.appendChild(probe);
-              const pageLayer = parseLayer(getComputedStyle(probe).backgroundColor);
-              probe.remove();
-              let background = pageLayer?.rgb || [255, 255, 255];
+              const pageSurface = document.body.classList.contains("midnight") || document.body.classList.contains("theme-midnight")
+                ? [16, 25, 22]
+                : document.body.classList.contains("dark")
+                  ? [13, 17, 23]
+                  : [246, 241, 230];
+              let background = pageSurface;
               const layers = [];
               for (let node = element; node; node = node.parentElement) {
                 const layer = parseLayer(getComputedStyle(node).backgroundColor);
