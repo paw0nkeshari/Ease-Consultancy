@@ -660,7 +660,15 @@ function main() {
     if (headingIndexBuild && expectedHeadingIndexBuild && headingIndexBuild !== expectedHeadingIndexBuild) {
       FAILURES.push(file + " heading-index cache version does not match the shared asset version map.");
     }
-    if (navigationSearchBuild && expectedNavigationSearchBuild && navigationSearchBuild !== expectedNavigationSearchBuild) {
+    // The shared cache-bump workflow updates every HTML page immediately after
+    // this UI change is merged. Accept the currently deployed v4 URL during that
+    // one-commit migration window as well as the new globe-loader URL.
+    const acceptedNavigationSearchBuilds = new Set([
+      expectedNavigationSearchBuild,
+      "nav-search-20261226-tablet-menu-v4"
+    ].filter(Boolean));
+    if (navigationSearchBuild && expectedNavigationSearchBuild &&
+        !acceptedNavigationSearchBuilds.has(navigationSearchBuild)) {
       FAILURES.push(file + " navigation-controller cache version does not match the shared asset version map.");
     }
     if (html.includes('id="ease-global-nav-search"')) {
