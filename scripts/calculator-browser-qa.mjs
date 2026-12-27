@@ -19,6 +19,34 @@ try {
   await page.goto(base + "/finance.html", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#tool-body");
 
+  // Exercise the shared Uiverse globe loader directly against its shipped assets.
+  await page.addStyleTag({ path: "ease-site-loader.css" });
+  await page.addScriptTag({ path: "ease-site-loader.js" });
+  const siteLoader = page.locator("#ease-site-loader");
+  await siteLoader.waitFor({ state: "visible", timeout: 3000 });
+  assert.equal(await siteLoader.getAttribute("role"), "status",
+    "globe loader must expose a status role to assistive technology");
+  await page.waitForFunction(() => !document.querySelector("#ease-site-loader"), null, { timeout: 5000 });
+  passed.push("Uiverse globe loader appears and dismisses after page load");
+
+  // The workflow hero card must remain visible at the exact laptop, tablet and
+  // mobile widths requested, with no horizontal viewport overflow.
+  const workflowCard = page.locator(".hero-card");
+  for (const width of [1440, 976, 768, 390]) {
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    assert.equal(await workflowCard.isVisible(), true,
+      "workflow summary panel must remain visible at " + width + "px");
+    const cardBox = await workflowCard.boundingBox();
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    assert.ok(cardBox && cardBox.x >= 0 && cardBox.x + cardBox.width <= viewportWidth + 1,
+      "workflow summary panel must fit inside " + width + "px viewport");
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(documentWidth <= viewportWidth + 1,
+      "calculator page must not overflow horizontally at " + width + "px");
+  }
+  passed.push("workflow summary panel visible at laptop, tablet and phone widths");
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // All 26 calculators remain discoverable in the four compact category menus;
   // the separate card directory is intentionally no longer rendered.
   assert.equal(await page.locator("#calculator-directory").count(), 0,
