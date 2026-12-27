@@ -36,6 +36,9 @@ try {
     page.setDefaultNavigationTimeout(30000);
 
     for (const route of ROUTES) {
+      // The requested tablet breakpoint is scoped to the calculator page; the
+      // site-wide mobile/desktop matrix continues to cover every sampled route.
+      if (viewport.name === "tablet" && route !== "/finance.html") continue;
       const response = await page.goto(BASE + route, { waitUntil: "load" });
       if (!response || !response.ok()) {
         failures.push(viewport.name + " " + route + " returned HTTP " + (response ? response.status() : "no response"));
