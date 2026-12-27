@@ -40,17 +40,11 @@ function walk(directory) {
       return attr + "=" + quote + prefix + filename + "?build=" + versions[filename] + quote;
     });
 
-    // Remove prior loader tags before re-inserting them once, making reruns idempotent.
-    let removedLoaderCss = 0;
-    let removedLoaderJs = 0;
-    after = after.replace(/<link\b(?=[^>]*\bhref=["'][./]*ease-site-loader[.]css(?:[?][^"']*)?["'])[^>]*>\s*/gi, () => {
-      removedLoaderCss += 1;
-      return "";
-    });
-    after = after.replace(/<script\b(?=[^>]*\bsrc=["'][./]*ease-site-loader[.]js(?:[?][^"']*)?["'])[^>]*>\s*<\/script\s*>\s*/gi, () => {
-      removedLoaderJs += 1;
-      return "";
-    });
+    // Existing loader URLs are updated by assetPattern above. Detect them and
+    // inject only missing references, keeping the refresh idempotent without
+    // parsing or stripping HTML script elements.
+    const hasLoaderCssReference = /\shref\s*=\s*["'][./]*ease-site-loader[.]css(?:[?][^"']*)?["']/i.test(after);
+    const hasLoaderJsReference = /\ssrc\s*=\s*["'][./]*ease-site-loader[.]js(?:[?][^"']*)?["']/i.test(after);
 
     // Older pages contain inline <style> elements inside <body>, where they
     // currently appear after head styles and override the shared theme tokens.
@@ -88,10 +82,10 @@ function walk(directory) {
     const themeLink = isStandalone404 ? "" :
       '<link rel="stylesheet" href="' + relativeThemePath + "?build=" +
       versions["ease-theme-system.css"] + '">';
-    const loaderCssLink =
+    const loaderCssLink = hasLoaderCssReference ? "" :
       '<link rel="stylesheet" href="' + relativeLoaderCssPath + "?build=" +
       versions["ease-site-loader.css"] + '">';
-    const loaderScript =
+    const loaderScript = hasLoaderJsReference ? "" :
       '<script defer src="' + relativeLoaderJsPath + "?build=" +
       versions["ease-site-loader.js"] + '"></script>';
 
@@ -102,7 +96,7 @@ function walk(directory) {
       after.slice(headClose, bodyOpenEnd + 1);
     after = headWithStyles + cleanBodyContent + after.slice(bodyClose);
     fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length +
-      (themeLink ? 1 : 0) + removedLoaderCss + removedLoaderJs + 2;
+      (themeLink ? 1 : 0) + (loaderCssLink ? 1 : 0) + (loaderScript ? 1 : 0);
     if (after !== before) {
       fs.writeFileSync(filePath, after);
       changed += 1;
