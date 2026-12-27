@@ -104,7 +104,7 @@ try {
       if (state.privacyLauncherOverlapsContact) failures.push(viewport.name + " " + route + " privacy launcher overlaps the floating contact actions");
       if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route) && viewport.name === "desktop") {
         const actionSelector = route === "/contact.html"
-          ? "main .cta-box > a[href]"
+          ? "main form button.submit:not(:disabled)"
           : route === "/finance.html"
             ? "main .calculator-directory-jump[href]"
             : "main a.btn-primary[href], main a.btn-secondary[href]";
