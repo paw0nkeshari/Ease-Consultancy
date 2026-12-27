@@ -8,10 +8,10 @@ const excluded = new Set([".git", "node_modules", "dist", "firebase-release", ".
 const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261214-self-ai-compliance-v4",
-  "ease-theme-system.css": "20261227-uiverse-gold-buttons-v1",
+  "ease-theme-system.css": "20261227-uiverse-global-ui-v2",
   "favicon.svg": "20261224-brand-v1",
   "favicon-96.png": "20261224-brand-v1",
-  "ease-nav-search.js": "nav-search-20261226-tablet-menu-v4",
+  "ease-nav-search.js": "nav-search-20261227-globe-loader-v1",
   "ease-document-intake.js": "20261212-doc-intake-v2",
   "ease-form-handler.js": "20261214-success-popup-v1",
   "ease-privacy-consent.js": "20261222-privacy-choice-v2",
