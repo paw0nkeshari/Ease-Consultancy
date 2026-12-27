@@ -3080,3 +3080,30 @@ html body.theme-midnight:not(.dark) {
     padding: 8px 10px !important;
   }
 }
+
+/* homepage tablet footer shrink constraints */
+
+/* Keep the homepage footer action row shrinkable at tablet widths. */
+@media (max-width: 820px) {
+  html body main .quick-service-footer {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html body main .quick-service-footer > p {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  html body main .quick-service-footer-actions {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  html body main .quick-service-footer-actions > a[href] {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
