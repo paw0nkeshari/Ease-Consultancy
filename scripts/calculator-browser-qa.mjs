@@ -19,14 +19,52 @@ try {
   await page.goto(base + "/finance.html", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#tool-body");
 
-  // The visible directory must list every calculator and open the selected tool.
-  const directoryTools = page.locator("#calculator-directory [data-calc-link]");
-  assert.equal(await directoryTools.count(), 26, "visible calculator directory must show all 26 tools");
-  assert.equal(await page.locator("#calculator-directory .calculator-directory-group").count(), 4,
-    "visible calculator directory must show all four tool groups");
-  await page.locator('#calculator-directory [data-calc-link="foir"]').click();
+  // Exercise the shared Uiverse globe loader directly against its shipped assets.
+  await page.addStyleTag({ path: "ease-site-loader.css" });
+  await page.addScriptTag({ path: "ease-site-loader.js" });
+  const siteLoader = page.locator("#ease-site-loader");
+  await siteLoader.waitFor({ state: "visible", timeout: 3000 });
+  assert.equal(await siteLoader.getAttribute("role"), "status",
+    "globe loader must expose a status role to assistive technology");
+  await page.waitForFunction(() => !document.querySelector("#ease-site-loader"), null, { timeout: 5000 });
+  passed.push("Uiverse globe loader appears and dismisses after page load");
+
+  // The workflow hero card must remain visible at the exact laptop, tablet and
+  // mobile widths requested, with no horizontal viewport overflow.
+  const workflowCard = page.locator(".hero-card");
+  for (const width of [1440, 976, 768, 390]) {
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    assert.equal(await workflowCard.isVisible(), true,
+      "workflow summary panel must remain visible at " + width + "px");
+    const cardBox = await workflowCard.boundingBox();
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    assert.ok(cardBox && cardBox.x >= 0 && cardBox.x + cardBox.width <= viewportWidth + 1,
+      "workflow summary panel must fit inside " + width + "px viewport");
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(documentWidth <= viewportWidth + 1,
+      "calculator page must not overflow horizontally at " + width + "px");
+  }
+  passed.push("workflow summary panel visible at laptop, tablet and phone widths");
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // All 26 calculators remain discoverable in the four compact category menus;
+  // the separate card directory is intentionally no longer rendered.
+  assert.equal(await page.locator("#calculator-directory").count(), 0,
+    "the standalone 26-card calculator directory must remain removed");
+  const categoryGroups = page.locator(".calculator-category-nav .nav-dropdown");
+  assert.equal(await categoryGroups.count(), 4, "all four calculator category menus must remain visible");
+  const categoryTools = page.locator(".calculator-category-nav [data-calc-link]");
+  assert.equal(await categoryTools.count(), 26, "the four category menus must expose all 26 calculator tools");
+  const categoryIds = await categoryTools.evaluateAll(links => links.map(link => link.getAttribute("data-calc-link")));
+  assert.equal(new Set(categoryIds).size, 26, "calculator category links must be unique");
+  const groupCounts = await categoryGroups.evaluateAll(groups =>
+    groups.map(group => group.querySelectorAll(".dropdown-menu [data-calc-link]").length)
+  );
+  assert.deepEqual(groupCounts, [6, 10, 5, 5], "category menus must retain their six, ten, five and five tools");
+  await categoryGroups.first().locator(":scope > button").click();
+  await page.locator('.calculator-category-nav [data-calc-link="foir"]').click();
   await page.waitForFunction(() => document.querySelector("#tool-title")?.textContent === "FOIR Calculator");
-  passed.push("visible 26-tool directory and grouped navigation");
+  passed.push("26 unique calculator tools available in four category menus without the card directory");
 
   const choose = async key => {
     await page.evaluate(key => {

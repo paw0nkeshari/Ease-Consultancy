@@ -8,7 +8,9 @@ const excluded = new Set([".git", "node_modules", "dist", "firebase-release", ".
 const versions = {
   "ease-ai-assistant.css": "20261212-a11y-v3",
   "ease-ai-assistant.js": "20261214-self-ai-compliance-v4",
-  "ease-theme-system.css": "20261227-uiverse-gold-buttons-v1",
+  "ease-theme-system.css": "uiverse-global-refresh-20261227-v3",
+  "ease-site-loader.css": "uiverse-globe-loader-20261227-v1",
+  "ease-site-loader.js": "uiverse-globe-loader-20261227-v1",
   "favicon.svg": "20261224-brand-v1",
   "favicon-96.png": "20261224-brand-v1",
   "ease-nav-search.js": "nav-search-20261226-tablet-menu-v4",
@@ -17,7 +19,7 @@ const versions = {
   "ease-privacy-consent.js": "20261222-privacy-choice-v2",
   "heading-search-index.js": "nav-search-20261226-service-scopes-v3"
 };
-const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-nav-search[.]js|heading-search-index[.]js|ease-document-intake[.]js|ease-form-handler[.]js|ease-privacy-consent[.]js|favicon[.]svg|favicon-96[.]png)(?:[?][^"']*)?\2`, "g");
+const assetPattern = new RegExp(String.raw`(href|src)=("|')([./]*)(ease-ai-assistant[.]css|ease-ai-assistant[.]js|ease-theme-system[.]css|ease-site-loader[.]css|ease-site-loader[.]js|ease-nav-search[.]js|heading-search-index[.]js|ease-document-intake[.]js|ease-form-handler[.]js|ease-privacy-consent[.]js|favicon[.]svg|favicon-96[.]png)(?:[?][^"']*)?\2`, "g");
 let scanned = 0;
 let changed = 0;
 let replacements = 0;
@@ -36,6 +38,18 @@ function walk(directory) {
     let after = before.replace(assetPattern, (match, attr, quote, prefix = "", filename) => {
       fileReplacements += 1;
       return attr + "=" + quote + prefix + filename + "?build=" + versions[filename] + quote;
+    });
+
+    // Remove prior loader tags before re-inserting them once, making reruns idempotent.
+    let removedLoaderCss = 0;
+    let removedLoaderJs = 0;
+    after = after.replace(/<link\b(?=[^>]*\bhref=["'][./]*ease-site-loader[.]css(?:[?][^"']*)?["'])[^>]*>\s*/gi, () => {
+      removedLoaderCss += 1;
+      return "";
+    });
+    after = after.replace(/<script\b(?=[^>]*\bsrc=["'][./]*ease-site-loader[.]js(?:[?][^"']*)?["'])[^>]*>\s*<\/script\s*>\s*/gi, () => {
+      removedLoaderJs += 1;
+      return "";
     });
 
     // Older pages contain inline <style> elements inside <body>, where they
@@ -66,18 +80,29 @@ function walk(directory) {
     });
 
     // Keep the standalone 404 canvas dark and independent from the shared theme cascade.
-    // Its privacy-consent asset is still versioned by the common replacement above.
+    // The separate globe loader assets are added on this page too.
     const isStandalone404 = path.basename(filePath).toLowerCase() === "404.html";
     const relativeThemePath = path.relative(path.dirname(filePath), path.join(root, "ease-theme-system.css")).split(path.sep).join("/") || "ease-theme-system.css";
+    const relativeLoaderCssPath = path.relative(path.dirname(filePath), path.join(root, "ease-site-loader.css")).split(path.sep).join("/") || "ease-site-loader.css";
+    const relativeLoaderJsPath = path.relative(path.dirname(filePath), path.join(root, "ease-site-loader.js")).split(path.sep).join("/") || "ease-site-loader.js";
     const themeLink = isStandalone404 ? "" :
       '<link rel="stylesheet" href="' + relativeThemePath + "?build=" +
       versions["ease-theme-system.css"] + '">';
+    const loaderCssLink =
+      '<link rel="stylesheet" href="' + relativeLoaderCssPath + "?build=" +
+      versions["ease-site-loader.css"] + '">';
+    const loaderScript =
+      '<script defer src="' + relativeLoaderJsPath + "?build=" +
+      versions["ease-site-loader.js"] + '"></script>';
 
     const headWithStyles = after.slice(0, headClose) +
-      (bodyStyles.length ? "\n" + bodyStyles.join("\n") + "\n" : (themeLink ? "\n" : "")) +
-      (themeLink ? themeLink + "\n" : "") + after.slice(headClose, bodyOpenEnd + 1);
+      (bodyStyles.length ? "\n" + bodyStyles.join("\n") + "\n" : "\n") +
+      (themeLink ? themeLink + "\n" : "") +
+      loaderCssLink + "\n" + loaderScript + "\n" +
+      after.slice(headClose, bodyOpenEnd + 1);
     after = headWithStyles + cleanBodyContent + after.slice(bodyClose);
-    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length + (themeLink ? 1 : 0);
+    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length +
+      (themeLink ? 1 : 0) + removedLoaderCss + removedLoaderJs + 2;
     if (after !== before) {
       fs.writeFileSync(filePath, after);
       changed += 1;
