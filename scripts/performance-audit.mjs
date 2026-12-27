@@ -6,6 +6,7 @@ const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
 const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html", "/finance.html"];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844, mobile: true },
+  { name: "tablet", width: 768, height: 1024, mobile: true },
   { name: "desktop", width: 1440, height: 900, mobile: false }
 ];
 const results = [];
@@ -54,6 +55,9 @@ try {
         const calculatorNavLinks = [...document.querySelectorAll(".nav-dropdown [data-calc-link]")];
         const calculatorNavGroups = [...document.querySelectorAll(".nav-dropdown")];
         const calculatorChoiceStyle = calculatorNavLinks[0] ? getComputedStyle(calculatorNavLinks[0]) : null;
+        const heroCard = document.querySelector(".hero-card");
+        const heroCardStyle = heroCard ? getComputedStyle(heroCard) : null;
+        const heroCardRect = heroCard ? heroCard.getBoundingClientRect() : null;
         return {
           title: document.title,
           actionButtonStyle: actionStyle ? {
@@ -73,6 +77,16 @@ try {
             groupCount: calculatorNavGroups.length,
             choiceFontSize: calculatorChoiceStyle?.fontSize || null,
             duplicateDirectoryPresent: Boolean(document.querySelector("#calculator-directory"))
+          },
+          heroSummaryCard: {
+            found: Boolean(heroCard),
+            visible: Boolean(heroCard && heroCardStyle && heroCardRect &&
+              heroCardStyle.display !== "none" && heroCardStyle.visibility !== "hidden" &&
+              Number(heroCardStyle.opacity) > 0 && heroCardRect.width > 0 && heroCardRect.height > 0 &&
+              heroCardRect.right > 0 && heroCardRect.left < window.innerWidth),
+            display: heroCardStyle?.display || null,
+            width: heroCardRect ? Math.round(heroCardRect.width) : 0,
+            viewportWidth: window.innerWidth
           },
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
@@ -116,6 +130,9 @@ try {
         if (menu.linkCount !== 26) failures.push(viewport.name + " finance page must expose all 26 calculator choices in category navigation (found " + menu.linkCount + ")");
         if (menu.groupCount !== 4) failures.push(viewport.name + " finance page must retain all four calculator categories (found " + menu.groupCount + ")");
         if (menu.duplicateDirectoryPresent) failures.push(viewport.name + " finance page still contains the duplicate calculator directory");
+        if (!state.heroSummaryCard.found || !state.heroSummaryCard.visible) {
+          failures.push(viewport.name + " finance hero summary card is hidden or clipped");
+        }
       }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
       if (state.brokenImages.length) failures.push(viewport.name + " " + route + " broken images: " + state.brokenImages.join(", "));
