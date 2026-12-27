@@ -2406,6 +2406,9 @@ html body main :is(
 /* Gold outline, expanding fill and hover scale for primary actions across the site. */
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   input[type="submit"],
@@ -2452,6 +2455,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   .ease-feedback-submit,
@@ -2482,6 +2488,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   .ease-feedback-submit,
@@ -2501,6 +2510,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   .ease-feedback-submit,
@@ -2521,6 +2533,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   .ease-feedback-submit,
@@ -2539,6 +2554,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   .ease-feedback-submit,
@@ -2557,6 +2575,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   .ease-feedback-submit,
@@ -2576,6 +2597,9 @@ html body :is(
 }
 html body :is(
   .btn,
+  .btn-primary,
+  a.primary,
+  button.primary,
   .submit,
   button[type="submit"],
   input[type="submit"],
