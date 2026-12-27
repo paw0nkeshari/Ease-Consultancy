@@ -2788,10 +2788,10 @@ html body :is(
   min-height: 44px;
   box-sizing: border-box;
   padding: 10px 22px !important;
-  border: 2px solid rgb(193, 163, 98) !important;
+  border: 2px solid var(--theme-accent, #876326) !important;
   border-radius: 34px !important;
   background: transparent !important;
-  color: rgb(193, 163, 98) !important;
+  color: var(--theme-accent, #876326) !important;
   font-size: 16px !important;
   font-weight: 700 !important;
   line-height: 1.25;
@@ -3006,4 +3006,24 @@ html body main a.update-read[href] {
   ):focus-visible {
     scale: 1;
   }
+}
+
+/* Keep visited primary CTA links gold in every theme, overriding legacy white-link rules. */
+html body main a.primary:link,
+html body main a.primary:visited,
+html body.dark main a.primary:link,
+html body.dark main a.primary:visited,
+html body.midnight main a.primary:link,
+html body.midnight main a.primary:visited,
+html body.theme-midnight main a.primary:link,
+html body.theme-midnight main a.primary:visited {
+  color: var(--theme-accent, #876326) !important;
+}
+html body.dark footer .ease-bottom-quicklinks > a:link,
+html body.dark footer .ease-bottom-quicklinks > a:visited,
+html body.midnight footer .ease-bottom-quicklinks > a:link,
+html body.midnight footer .ease-bottom-quicklinks > a:visited,
+html body.theme-midnight footer .ease-bottom-quicklinks > a:link,
+html body.theme-midnight footer .ease-bottom-quicklinks > a:visited {
+  color: var(--theme-accent, #876326) !important;
 }
