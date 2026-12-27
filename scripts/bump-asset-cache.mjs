@@ -40,6 +40,19 @@ function walk(directory) {
       return attr + "=" + quote + prefix + filename + "?build=" + versions[filename] + quote;
     });
 
+    // Remove any existing loader references before reinserting them once, making
+    // this asset refresh safe to rerun on the same tree.
+    let removedLoaderCss = 0;
+    let removedLoaderJs = 0;
+    after = after.replace(/<link\\b(?=[^>]*\\bhref=["'][./]*ease-site-loader[.]css(?:[?][^"']*)?["'])[^>]*>\\s*/gi, () => {
+      removedLoaderCss += 1;
+      return "";
+    });
+    after = after.replace(/<script\\b(?=[^>]*\\bsrc=["'][./]*ease-site-loader[.]js(?:[?][^"']*)?["'])[^>]*>\\s*<\\/script\\s*>\\s*/gi, () => {
+      removedLoaderJs += 1;
+      return "";
+    });
+
     // Older pages contain inline <style> elements inside <body>, where they
     // currently appear after head styles and override the shared theme tokens.
     // Move those existing blocks (unchanged) into <head>, preserving their order,
@@ -68,7 +81,7 @@ function walk(directory) {
     });
 
     // Keep the standalone 404 canvas dark and independent from the shared theme cascade.
-    // Its privacy-consent asset is still versioned by the common replacement above.
+    // The separate loader assets are intentionally added to every page, including 404.
     const isStandalone404 = path.basename(filePath).toLowerCase() === "404.html";
     const relativeThemePath = path.relative(path.dirname(filePath), path.join(root, "ease-theme-system.css")).split(path.sep).join("/") || "ease-theme-system.css";
     const relativeLoaderCssPath = path.relative(path.dirname(filePath), path.join(root, "ease-site-loader.css")).split(path.sep).join("/") || "ease-site-loader.css";
@@ -89,7 +102,8 @@ function walk(directory) {
       loaderCssLink + "\n" + loaderScript + "\n" +
       after.slice(headClose, bodyOpenEnd + 1);
     after = headWithStyles + cleanBodyContent + after.slice(bodyClose);
-    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length + (themeLink ? 1 : 0);
+    fileReplacements += Math.max(1, removedThemeLinks) + bodyStyles.length +
+      (themeLink ? 1 : 0) + removedLoaderCss + removedLoaderJs + 2;
     if (after !== before) {
       fs.writeFileSync(filePath, after);
       changed += 1;

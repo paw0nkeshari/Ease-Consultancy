@@ -6,7 +6,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: rgba(246, 241, 230, .91);
+  background: color-mix(in srgb, var(--theme-page, #F6F1E6) 91%, transparent);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
   opacity: 1;
