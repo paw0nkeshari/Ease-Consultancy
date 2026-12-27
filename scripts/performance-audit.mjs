@@ -107,14 +107,23 @@ try {
           "main a.btn-primary[href], main a.btn-secondary[href], main button[type='submit'], main button.btn, main .calculator-directory-link"
         ).first();
         if (await actionButton.count()) {
-          await actionButton.hover();
-          const hoverStyle = await actionButton.evaluate(element => ({
-            scale: getComputedStyle(element).scale,
-            transform: getComputedStyle(element).transform,
-            boundsWidth: element.getBoundingClientRect().width,
-            layoutWidth: element.offsetWidth,
-            fillTransform: getComputedStyle(element, "::before").transform
-          }));
+          const buttonBounds = await actionButton.boundingBox();
+          if (buttonBounds) await page.mouse.move(buttonBounds.x + 6, buttonBounds.y + 6);
+          await page.waitForTimeout(80);
+          const hoverStyle = await actionButton.evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            const point = document.elementFromPoint(rect.left + 6, rect.top + 6);
+            return {
+              scale: getComputedStyle(element).scale,
+              transform: getComputedStyle(element).transform,
+              matchesHover: element.matches(":hover"),
+              pointerTargetIsButton: point === element || element.contains(point),
+              pointerTarget: point ? point.tagName + "." + String(point.className || "") : "none",
+              beforeTransform: getComputedStyle(element, "::before").transform,
+              boundsWidth: rect.width,
+              layoutWidth: element.offsetWidth
+            };
+          });
           console.log("BUTTON HOVER STYLE", route, JSON.stringify(hoverStyle));
           if (hoverStyle.scale !== "1.1") failures.push(route + " action button hover scale is not 1.1");
           if (hoverStyle.fillTransform === "none") failures.push(route + " action button hover fill did not animate");
