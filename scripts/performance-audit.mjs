@@ -108,7 +108,7 @@ try {
         ).first();
         if (await actionButton.count()) {
           const buttonBounds = await actionButton.boundingBox();
-          if (buttonBounds) await page.mouse.move(buttonBounds.x + 6, buttonBounds.y + 6);
+          if (buttonBounds) await page.mouse.move(buttonBounds.x + buttonBounds.width / 2, buttonBounds.y + buttonBounds.height / 2);
           await page.waitForTimeout(80);
           const hoverStyle = await actionButton.evaluate(element => {
             const rect = element.getBoundingClientRect();
