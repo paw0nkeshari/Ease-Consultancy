@@ -192,6 +192,7 @@ function main() {
     }
     const hasPrivacyChoicesLoader =
       html.includes("ease-nav-search.js?build=nav-search-20261226-tablet-menu-v4") ||
+      html.includes("ease-nav-search.js?build=nav-search-20261227-globe-loader-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
       html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
