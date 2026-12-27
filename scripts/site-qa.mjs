@@ -351,8 +351,14 @@ function main() {
   const aboutPage = htmlMap.get("about.html") || "";
   const regionLimitedMetadata = [...htmlMap.entries()].filter(([, body]) => {
     const title = (body.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "";
-    const description = (body.match(/<meta\s+name=["']description["'][^>]*>/i) || [])[0] || "";
-    return /\b(?:Uttar Pradesh|Prayagraj|Allahabad)\b/i.test(title + " " + description);
+    const socialMetadata = [
+      attr(meta(body, "name", "description"), "content"),
+      attr(meta(body, "property", "og:title"), "content"),
+      attr(meta(body, "property", "og:description"), "content"),
+      attr(meta(body, "name", "twitter:title"), "content"),
+      attr(meta(body, "name", "twitter:description"), "content")
+    ].join(" ");
+    return /\b(?:Uttar Pradesh|Prayagraj|Allahabad)\b/i.test(title + " " + socialMetadata);
   });
   if (regionLimitedMetadata.length) {
     FAILURES.push("Page titles and meta descriptions must not restrict service coverage to a city or state: " + regionLimitedMetadata.map(([name]) => name).join(", "));
