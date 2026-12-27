@@ -51,8 +51,9 @@ try {
         );
         const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
         const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
-        const directoryButton = document.querySelector(".calculator-directory-link");
-        const directoryStyle = directoryButton ? getComputedStyle(directoryButton) : null;
+        const calculatorNavLinks = [...document.querySelectorAll(".nav-dropdown [data-calc-link]")];
+        const calculatorNavGroups = [...document.querySelectorAll(".nav-dropdown")];
+        const calculatorChoiceStyle = calculatorNavLinks[0] ? getComputedStyle(calculatorNavLinks[0]) : null;
         return {
           title: document.title,
           actionButtonStyle: actionStyle ? {
@@ -67,13 +68,12 @@ try {
             overflow: actionStyle.overflow,
             transitionDuration: actionStyle.transitionDuration
           } : { found: false },
-          calculatorDirectoryButtonStyle: directoryStyle ? {
-            found: true,
-            fontSize: directoryStyle.fontSize,
-            paddingLeft: directoryStyle.paddingLeft,
-            paddingRight: directoryStyle.paddingRight,
-            borderRadius: directoryStyle.borderTopLeftRadius
-          } : { found: false },
+          calculatorNavigation: {
+            linkCount: calculatorNavLinks.length,
+            groupCount: calculatorNavGroups.length,
+            choiceFontSize: calculatorChoiceStyle?.fontSize || null,
+            duplicateDirectoryPresent: Boolean(document.querySelector("#calculator-directory"))
+          },
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
           domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
@@ -112,12 +112,10 @@ try {
         }
       }
       if (route === "/finance.html") {
-        const d = state.calculatorDirectoryButtonStyle;
-        if (!d.found) failures.push(viewport.name + " finance page is missing calculator directory buttons");
-        else {
-          if (d.fontSize !== "14px") failures.push(viewport.name + " finance calculator directory choices must remain 14px");
-          if (d.paddingLeft !== "12px" || d.paddingRight !== "12px") failures.push(viewport.name + " finance calculator directory choices must keep compact horizontal padding");
-        }
+        const menu = state.calculatorNavigation;
+        if (menu.linkCount !== 26) failures.push(viewport.name + " finance page must expose all 26 calculator choices in category navigation (found " + menu.linkCount + ")");
+        if (menu.groupCount !== 4) failures.push(viewport.name + " finance page must retain all four calculator categories (found " + menu.groupCount + ")");
+        if (menu.duplicateDirectoryPresent) failures.push(viewport.name + " finance page still contains the duplicate calculator directory");
       }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
       if (state.brokenImages.length) failures.push(viewport.name + " " + route + " broken images: " + state.brokenImages.join(", "));
