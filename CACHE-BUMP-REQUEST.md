@@ -1,7 +1,9 @@
-# Asset cache refresh request — 25 December 2026
+# Shared asset cache refresh request — 27 December 2026
 
-The SEO, Uiverse-inspired UI and temporary public-email suppression changes have been merged to `main`. Refresh shared browser asset URLs across all HTML pages so clients load the current shared theme stylesheet and navigation assets.
+The Uiverse-wide button treatment, responsive calculator hero, updated form styling and globe loader are ready for release.
 
-Run the existing `scripts/bump-asset-cache.mjs` workflow without changing its version map or asset contents. The shared theme stylesheet must load with the current version `20261225-email-hide-uiverse-v1`; paired navigation assets must use the current version map already defined in the script.
+After this change reaches `main`, run the existing `scripts/bump-asset-cache.mjs` workflow using the updated version map. Update the shared theme stylesheet URL and add the dedicated `ease-site-loader.css` and `ease-site-loader.js` assets to every HTML page, including the standalone 404 and thank-you pages.
 
-Preserve the script's existing behaviour for inline style ordering and keep the standalone 404 page independent from the shared theme cascade. Do not change Worker source, production Worker configuration, secrets, document-intake, form-handler or assistant behaviour as part of this cache refresh.
+Keep the standalone 404 page independent from the shared theme stylesheet, but do load the separate globe-loader assets there. Preserve existing inline-style ordering and form markup.
+
+Do not change calculator formulas, calculator inputs, document-intake endpoints, Formspree endpoints, form-handler logic, Worker source or production Worker configuration as part of this cache refresh.

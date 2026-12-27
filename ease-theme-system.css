@@ -2591,7 +2591,7 @@ html body :is(.btn, .submit)[aria-disabled="true"] {
 
 /* From Uiverse.io by mahbowal — form-card and control styling adapted to the site's brand.
    Existing field names, labels, validation, endpoints, uploads and social/login behaviour are not altered. */
-html body .form-card {
+html body :is(.form-card, .card:has(> form[data-ease-async="true"])) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -2601,7 +2601,7 @@ html body .form-card {
   background: linear-gradient(155deg, var(--theme-surface-raised), var(--theme-surface-soft)) !important;
   box-shadow: 0 24px 55px rgba(35, 52, 39, .12) !important;
 }
-html body .form-card::before {
+html body :is(.form-card, .card:has(> form[data-ease-async="true"]))::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2613,11 +2613,11 @@ html body .form-card::before {
   background: radial-gradient(circle, rgba(193, 163, 98, .18), transparent 70%);
   pointer-events: none;
 }
-html body .form-card > * {
+html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > * {
   position: relative;
   z-index: 1;
 }
-html body .form-card form[data-ease-async="true"] {
+html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -2661,11 +2661,11 @@ html body form[data-ease-async="true"] .field :is(input, select, textarea):focus
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-focus) 22%, transparent), 0 10px 20px rgba(32, 48, 36, .07) !important;
   outline: none;
 }
-html body .form-card form[data-ease-async="true"] .field:has(textarea),
-html body .form-card form[data-ease-async="true"] > :is(.ease-form-status, .submit, .form-note) {
+html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] .field:has(textarea),
+html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] > :is(.ease-form-status, .submit, .form-note) {
   grid-column: 1 / -1;
 }
-html body .form-card form[data-ease-async="true"] .submit {
+html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] .submit {
   justify-self: start;
   min-width: 190px;
   margin-top: 2px;
@@ -2678,16 +2678,16 @@ html body form[data-ease-async="true"] input[type="file"] {
   background: var(--theme-surface-soft) !important;
 }
 @media (max-width: 680px) {
-  html body .form-card {
+  html body :is(.form-card, .card:has(> form[data-ease-async="true"])) {
     padding: 20px 16px !important;
     border-radius: 22px !important;
   }
-  html body .form-card form[data-ease-async="true"] {
+  html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  html body .form-card form[data-ease-async="true"] .field:has(textarea),
-  html body .form-card form[data-ease-async="true"] > :is(.ease-form-status, .submit, .form-note) {
+  html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] .field:has(textarea),
+  html body :is(.form-card, .card:has(> form[data-ease-async="true"])) > form[data-ease-async="true"] > :is(.ease-form-status, .submit, .form-note) {
     grid-column: 1;
   }
 }
@@ -2744,148 +2744,5 @@ html body form[data-ease-async="true"] input[type="file"] {
     .hero-actions .uiverse-action
   ):hover {
     transform: none !important;
-  }
-}
-
-/* From Uiverse.io by JkHuger — globe loader, class names scoped to avoid site collisions. */
-.ease-site-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: rgba(246, 241, 230, .91);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-  opacity: 1;
-  visibility: visible;
-  transition: opacity .34s ease, visibility .34s ease;
-}
-html body.dark .ease-site-loader,
-html body.midnight .ease-site-loader,
-html body.theme-midnight .ease-site-loader {
-  background: rgba(9, 19, 31, .92);
-}
-.ease-site-loader.is-leaving {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.ease-loader-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-.ease-loader-section-center {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  z-index: 1;
-  width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  transform: translateY(-50%);
-}
-.ease-loader-section-path {
-  position: relative;
-  width: 238px;
-  height: 76px;
-  margin: 0 auto;
-  overflow: hidden;
-  border: 3px groove rgba(225, 225, 225, .07);
-  border-radius: 35px;
-  background: #e6e6e6;
-  box-shadow:
-    inset -2px 20px 10px 0 rgba(0, 0, 0, .06),
-    inset -2px 30px 10px 0 rgba(0, 0, 0, .04);
-}
-.ease-loader-globe {
-  position: relative;
-  width: 66px;
-  height: 66px;
-  margin: 2px 0 0 2px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #5c477d;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .65);
-  animation: easeLoaderRotateBall 4s ease infinite;
-}
-.ease-loader-globe::after {
-  position: absolute;
-  top: 15px;
-  left: 40px;
-  z-index: 2;
-  width: 5px;
-  height: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .1);
-  box-shadow: 0 0 14px 7px rgba(255, 255, 255, .1);
-  content: "";
-}
-.ease-loader-globe::before {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 15px #1a252f;
-  opacity: .4;
-  content: "";
-}
-.ease-loader-wrapper {
-  position: absolute;
-  top: 0;
-  left: -462px;
-  width: 528px;
-  height: 528px;
-  animation: easeLoaderMoveBall 4s ease infinite;
-}
-.ease-loader-wrapper span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 33px;
-  height: 528px;
-  background: #5c477d;
-  box-shadow: inset 0 0 25px #5c487c;
-}
-.ease-loader-wrapper span:nth-child(even) {
-  background: #503e6d;
-}
-.ease-loader-wrapper span:nth-child(1) { left: 0; }
-.ease-loader-wrapper span:nth-child(2) { left: 33px; }
-.ease-loader-wrapper span:nth-child(3) { left: 66px; }
-.ease-loader-wrapper span:nth-child(4) { left: 99px; }
-.ease-loader-wrapper span:nth-child(5) { left: 132px; }
-.ease-loader-wrapper span:nth-child(6) { left: 165px; }
-.ease-loader-wrapper span:nth-child(7) { left: 198px; }
-.ease-loader-wrapper span:nth-child(8) { left: 231px; }
-.ease-loader-wrapper span:nth-child(9) { left: 264px; }
-.ease-loader-wrapper span:nth-child(10) { left: 297px; }
-.ease-loader-wrapper span:nth-child(11) { left: 330px; }
-.ease-loader-wrapper span:nth-child(12) { left: 363px; }
-.ease-loader-wrapper span:nth-child(13) { left: 396px; }
-.ease-loader-wrapper span:nth-child(14) { left: 429px; }
-.ease-loader-wrapper span:nth-child(15) { left: 462px; }
-.ease-loader-wrapper span:nth-child(16) { left: 495px; }
-@keyframes easeLoaderRotateBall {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(162px); }
-}
-@keyframes easeLoaderMoveBall {
-  0%, 100% { left: -462px; }
-  50% { left: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ease-loader-globe,
-  .ease-loader-wrapper {
-    animation: none !important;
-  }
-  .ease-loader-wrapper { left: 0; }
-  .ease-site-loader {
-    transition-duration: .01ms;
   }
 }
