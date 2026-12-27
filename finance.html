@@ -747,6 +747,243 @@ html body :focus-visible{outline:3px solid var(--theme-focus)!important;outline-
 
 
 <link rel="stylesheet" href="ease-theme-system.css?build=20261226-theme-toggle-v2">
+
+<style id="uiverse-calculator-refresh-20261227">
+/* Uiverse-inspired component refresh: locally integrated, no external UI runtime. */
+html body .hero{
+  border:1px solid var(--theme-border);
+  border-radius:0 0 34px 34px;
+  margin-bottom:26px;
+  padding:clamp(34px,4vw,58px) 28px;
+  box-shadow:0 18px 44px rgba(26,49,37,.07);
+}
+html body .hero-inner{max-width:1320px;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:clamp(24px,4vw,64px)}
+html body .eyebrow{border:1px solid var(--theme-border);box-shadow:0 5px 14px rgba(35,60,42,.07)}
+html body .hero h1{font-size:clamp(38px,5.2vw,62px);letter-spacing:-1.7px;line-height:1.04}
+html body .hero p{font-size:clamp(14px,1.3vw,16px);max-width:660px}
+html body .hero-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:28px;padding:clamp(22px,3vw,32px);
+  background:linear-gradient(145deg,var(--theme-surface-raised),var(--theme-surface-soft))!important;
+  border:1px solid var(--theme-control-border)!important;
+  box-shadow:0 20px 46px rgba(25,51,34,.12),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  transition:transform .28s ease,box-shadow .28s ease;
+}
+html body .hero-card::before{
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-90px;top:-105px;
+  border-radius:50%;background:radial-gradient(circle,rgba(155,181,145,.42),transparent 70%);
+}
+html body .hero-card:hover{transform:translateY(-3px);box-shadow:0 25px 54px rgba(25,51,34,.16)!important}
+html body .hero-card-icon{width:58px;height:58px;border-radius:17px;font-size:23px;box-shadow:0 10px 22px rgba(28,67,45,.2)}
+html body .stats{gap:10px}
+html body .stat{border-radius:15px;padding:13px 9px;background:var(--theme-surface-raised)!important;transition:transform .22s ease,border-color .22s ease}
+html body .stat:hover{transform:translateY(-3px);border-color:var(--theme-link)!important}
+html body .stat strong{font-size:clamp(18px,2vw,22px);letter-spacing:-.4px;color:var(--theme-heading)!important}
+html body .stat span{font-size:11px;line-height:1.3}
+html body .calculator-category-nav{
+  background:var(--theme-surface)!important;border-color:var(--theme-border)!important;
+  box-shadow:0 8px 24px rgba(24,45,31,.06);
+}
+html body .calculator-category-nav .calculator-tool-links{gap:9px}
+html body .calculator-category-nav .nav-dropdown>button{
+  border:1px solid var(--theme-border)!important;border-radius:999px;
+  background:var(--theme-surface-soft)!important;color:var(--theme-ink)!important;
+  padding:10px 15px;min-height:42px;font-weight:800;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+html body .calculator-category-nav .nav-dropdown>button:hover,
+html body .calculator-category-nav .nav-dropdown.open>button{
+  transform:translateY(-2px);border-color:var(--theme-link)!important;
+  box-shadow:0 8px 18px rgba(25,60,39,.1);
+}
+html body .calculator-category-nav .dropdown-menu{
+  border-radius:18px;border-color:var(--theme-border)!important;
+  background:var(--theme-surface)!important;box-shadow:0 20px 48px rgba(12,28,18,.18);
+}
+html body .calculator-category-nav .dropdown-menu a{border-radius:11px;min-height:40px}
+html body .shell{grid-template-columns:minmax(270px,300px) minmax(0,1fr);gap:22px;align-items:start}
+html body .sidebar{
+  position:sticky;top:92px;max-height:calc(100vh - 108px);overflow:auto;
+  padding:16px;border-radius:24px;border:1px solid var(--theme-border)!important;
+  background:linear-gradient(155deg,var(--theme-surface),var(--theme-surface-raised))!important;
+  box-shadow:0 16px 40px rgba(24,45,31,.08)!important;
+  scrollbar-width:thin;scrollbar-color:var(--theme-control-border) transparent;
+}
+html body .side-title{padding:4px 4px 13px;font-size:12px;letter-spacing:.13em}
+.calc-library-search{
+  padding:13px;margin:0 0 14px;border:1px solid var(--theme-border);
+  border-radius:17px;background:var(--theme-surface-soft);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+}
+.calc-library-search>label{display:block;font-size:11px;font-weight:900;letter-spacing:.04em;margin:0 0 8px;color:var(--theme-heading)}
+.calc-search-control{position:relative;display:flex;align-items:center}
+.calc-search-control>i{position:absolute;left:13px;color:var(--theme-muted);font-size:13px;pointer-events:none}
+.calc-search-control input{
+  width:100%;min-width:0;height:44px;border-radius:12px;padding:10px 42px 10px 37px;
+  border:1px solid var(--theme-control-border)!important;background:var(--theme-input)!important;
+  color:var(--theme-ink)!important;font-size:13px;box-shadow:0 3px 9px rgba(15,35,23,.04);
+}
+.calc-search-control input::placeholder{color:var(--theme-placeholder)!important;opacity:1}
+.calc-search-control input:focus{border-color:var(--theme-focus)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-focus) 25%,transparent)!important}
+.calc-search-control button{
+  position:absolute;right:6px;width:32px;height:32px;border:0;border-radius:9px;
+  display:grid;place-items:center;background:var(--theme-surface-soft);color:var(--theme-muted);cursor:pointer;
+}
+.calc-search-control button:hover{background:var(--theme-primary-bg);color:var(--theme-primary-fg)}
+.calc-search-control button[hidden]{display:none!important}
+.calc-library-search-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:10px;color:var(--theme-muted)}
+.calc-library-search-meta span:first-child{font-weight:900;color:var(--theme-link)}
+html body .side-group{margin:0 0 8px;border:1px solid var(--theme-border)!important;border-radius:15px;background:var(--theme-surface-raised);overflow:hidden}
+html body .side-group.open{background:var(--theme-surface-soft)!important;border-color:var(--theme-control-border)!important}
+html body .side-group-head{
+  width:100%;min-height:48px;padding:12px;border-radius:13px;
+  color:var(--theme-ink)!important;transition:background .2s ease,color .2s ease;
+}
+html body .side-group-head:hover{background:var(--theme-surface-soft)}
+html body .side-group-head:focus-visible,
+html body .nav-card:focus-visible,
+html body .btn:focus-visible,
+html body .pill:focus-visible{outline:3px solid var(--theme-focus)!important;outline-offset:3px}
+html body .side-group.open .side-group-body{padding:3px 6px 7px}
+html body .nav-card{
+  position:relative;overflow:hidden;grid-template-columns:34px minmax(0,1fr) 16px;
+  min-height:62px;margin:4px 0;padding:10px 9px;border-radius:13px;
+  border:1px solid transparent!important;background:var(--theme-surface)!important;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+html body .nav-card::before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 8px 8px 0;
+  background:var(--theme-link);transform:scaleY(0);transition:transform .2s ease;
+}
+html body .nav-card:hover{transform:translateX(2px);border-color:var(--theme-control-border)!important;box-shadow:0 6px 15px rgba(25,50,34,.07)}
+html body .nav-card.active{
+  background:linear-gradient(115deg,var(--theme-surface-soft),var(--theme-surface-raised))!important;
+  border-color:var(--theme-control-border)!important;box-shadow:0 8px 18px rgba(24,55,35,.09);
+}
+html body .nav-card.active::before{transform:scaleY(1)}
+html body .nav-index{
+  width:31px;height:31px;border-radius:10px;font-size:10px;
+  background:var(--theme-surface-soft)!important;border:1px solid var(--theme-border);
+}
+html body .nav-card b{font-size:12px;line-height:1.35;color:var(--theme-heading)}
+html body .nav-card small{font-size:10px;line-height:1.4;margin-top:3px;color:var(--theme-muted)!important}
+html body .nav-card[hidden],html body .side-group[hidden]{display:none!important}
+.calc-library-empty{
+  display:grid;justify-items:center;gap:7px;padding:20px 12px;border:1px dashed var(--theme-control-border);
+  border-radius:15px;text-align:center;color:var(--theme-muted);font-size:11px;
+}
+.calc-library-empty[hidden]{display:none!important}
+.calc-library-empty i{font-size:18px;color:var(--theme-link)}
+.calc-library-empty strong{font-size:13px;color:var(--theme-heading)}
+.calc-library-empty span{line-height:1.5}
+html body .category-badge{justify-content:center;border-radius:999px;font-size:10px;padding:9px 12px}
+html body .main{min-width:0;display:grid;gap:17px}
+html body .panel{
+  padding:clamp(18px,2.5vw,30px);border-radius:26px;
+  border:1px solid var(--theme-border)!important;
+  box-shadow:0 16px 42px rgba(24,45,31,.08)!important;
+}
+html body .panel-head{
+  padding:0 0 17px;margin:0 0 18px;border-bottom:1px solid var(--theme-border);
+  align-items:center;
+}
+html body .panel h2{font-size:clamp(22px,2.5vw,30px);letter-spacing:-.45px}
+html body .kicker{font-size:10px;letter-spacing:.14em}
+html body .panel-desc{font-size:13px;line-height:1.65}
+html body .version{font-size:10px;letter-spacing:.03em;padding:9px 12px}
+html body #tool-body>.card,
+html body #tool-body .card{
+  border-radius:20px;padding:clamp(16px,2vw,22px);
+  border:1px solid var(--theme-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 8px 20px rgba(20,42,28,.04);
+}
+html body #tool-body .preemi-section-title h3,
+html body #tool-body .card h3{font-size:15px;letter-spacing:-.15px}
+html body #tool-body .field-grid{gap:15px}
+html body #tool-body .field label{font-size:12px;line-height:1.4}
+html body #tool-body input:not([type=checkbox]):not([type=radio]),
+html body #tool-body select{min-height:46px;border-radius:12px;font-size:14px}
+html body .actions .btn{min-height:45px;padding:12px 19px;border-radius:13px}
+html body .btn{
+  position:relative;overflow:hidden;isolation:isolate;
+  border:1px solid var(--theme-primary-bg)!important;
+  background:linear-gradient(135deg,var(--theme-primary-bg),var(--theme-primary-bg-2))!important;
+  box-shadow:0 9px 19px rgba(29,67,43,.18)!important;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+html body .btn::after{
+  content:"";position:absolute;z-index:-1;top:-60%;left:-70%;width:45%;height:220%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:skewX(-22deg);transition:left .48s ease;
+}
+html body .btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 14px 25px rgba(29,67,43,.22)!important}
+html body .btn:hover::after{left:130%}
+html body .btn:active{transform:translateY(0) scale(.985)}
+html body .btn.secondary{
+  background:var(--theme-surface)!important;color:var(--theme-link)!important;
+  border:1px solid var(--theme-control-border)!important;box-shadow:none!important;
+}
+html body .btn.secondary::after{display:none}
+html body .pill{border:1px solid transparent;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+html body .pill:hover{transform:translateY(-1px);border-color:var(--theme-control-border)}
+html body .pill.active{box-shadow:0 7px 16px rgba(29,67,43,.17)!important}
+html body .result{border-radius:15px;padding:14px;transition:transform .2s ease,box-shadow .2s ease}
+html body .result:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(23,43,29,.07)}
+html body .result strong{overflow-wrap:anywhere;line-height:1.35}
+html body .schedule{border-radius:22px;border:1px solid var(--theme-border)!important;box-shadow:0 14px 34px rgba(24,45,31,.07)}
+html body .schedule-head{align-items:center}
+html body .table-wrap{max-height:62vh}
+html body table th{font-size:11px;letter-spacing:.02em}
+html body table td{font-variant-numeric:tabular-nums}
+@keyframes calcLibraryReveal{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+html body .calc-library-search,
+html body .side-group,
+html body .panel{animation:calcLibraryReveal .42s ease both}
+@media(max-width:1100px){
+  html body .shell{grid-template-columns:minmax(250px,280px) minmax(0,1fr);gap:16px}
+  html body .hero-inner{grid-template-columns:minmax(0,1fr) minmax(280px,.8fr)}
+}
+@media(max-width:960px){
+  html body .shell{grid-template-columns:1fr}
+  html body .sidebar{position:relative;top:auto;max-height:none;overflow:visible}
+  html body .hero-inner{grid-template-columns:1fr}
+  html body .hero-card{max-width:none}
+  html body .tool-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  html body .hero{border-radius:0 0 24px 24px;padding:34px 16px 38px}
+  html body .hero-inner{gap:20px}
+  html body .hero h1{font-size:clamp(36px,10vw,48px)}
+  html body .hero-card{padding:20px}
+  html body .shell{gap:14px}
+  html body .sidebar{padding:13px;border-radius:19px}
+  html body .panel{padding:16px;border-radius:20px}
+  html body .panel-head{align-items:flex-start}
+  html body .panel-head>div:first-child{width:100%}
+  html body .panel-head .version{margin-top:2px}
+  html body .field-grid,html body .result-grid{grid-template-columns:1fr}
+  html body .actions{display:grid;grid-template-columns:1fr}
+  html body .actions .btn{width:100%}
+  html body .schedule{padding:13px}
+  html body .table-wrap{max-height:55vh}
+  html body .calculator-category-nav .nav-inner{padding:8px 14px}
+  html body .calculator-category-nav .calculator-tool-links{flex-direction:column;align-items:stretch}
+  html body .calculator-category-nav .nav-dropdown>button{border-radius:12px;width:100%;justify-content:space-between}
+  html body .calculator-category-nav .dropdown-menu{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  html body .hero-card,html body .stat,html body .nav-card,html body .btn,
+  html body .pill,html body .result,html body .panel,.calc-library-search,.side-group{
+    animation:none!important;transition:none!important;scroll-behavior:auto!important;
+  }
+  html body .hero-card:hover,html body .stat:hover,html body .nav-card:hover,
+  html body .btn:hover,html body .result:hover{transform:none!important}
+}
+</style>
+
 </head><body><div class="topbar"><span><i class="fa-solid fa-circle-check"></i> Lending, credit &amp; financial calculation tools</span><span><i class="fa-solid fa-calendar"></i> 2026 Edition</span></div>
 <nav class="navbar">
 <div class="nav-inner">
@@ -763,11 +1000,11 @@ html body :focus-visible{outline:3px solid var(--theme-focus)!important;outline-
 </div>
 </nav><nav class="calculator-category-nav"><div class="nav-inner"><ul class="nav-links calculator-tool-links"><li class="nav-dropdown"><button type="button">Credit &amp; Underwriting <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu">
 <div class="group-label">Credit Assessment</div><a data-calc-link="foir" href="#suite">FOIR Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="eligibility" href="#suite">Loan Eligibility <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="ltv" href="#suite">LTV Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="dscr" href="#suite">DSCR Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="dti" href="#suite">DTI Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="collateral" href="#suite">Collateral Coverage <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Loan Calculators <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu">
-<div class="group-label">Loan Tools</div><a data-calc-link="preemi" href="#suite">Pre-EMI Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="emi" href="#suite">EMI &amp; Amortization <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="rps" href="#suite">Repayment Schedule Generator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="prepayment" href="#suite">Prepayment <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="balance" href="#suite">Balance Transfer <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="foreclosure" href="#suite">Foreclosure <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="renewal" href="#suite">Loan Renewal <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="compare" href="#suite">Loan Comparison <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Personal Finance <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu">
-<div class="group-label">Personal Calculators</div><a data-calc-link="pf" href="#suite">PF Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="esic" href="#suite">ESIC Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="mutual" href="#suite">Mutual Fund Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="salary" href="#suite">Salary / Take-Home <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="gratuity" href="#suite">Gratuity Calculator <i class="fa-solid fa-arrow-right"></i></a></div></li></ul></div></nav>
-<main class="container"><section class="hero" id="suite"><div class="hero-inner"><div><span class="eyebrow"><i class="fa-solid fa-layer-group"></i> Finance &amp; Lending Tools</span><h1 id="calculate-with-clarity">Calculate with <span>clarity.</span></h1><p>A professional workspace for loan, credit and repayment calculations. All business inputs remain manual; the system calculates only the derived results and schedules.</p></div><div class="hero-card"><div class="hero-card-icon"><i class="fa-solid fa-calculator"></i></div><h3 id="one-suite-every-lending-workflow">One suite. Every lending workflow.</h3><p>Choose a calculator from the library, enter your actual figures, and generate detailed results, repayment schedules and exports.</p><div class="stats"><div class="stat"><strong>20+</strong><span>Calculators</span></div><div class="stat"><strong>RPS</strong><span>Full schedule</span></div><div class="stat"><strong>2026</strong><span>Edition</span></div></div></div></div></section>
-<div class="shell"><aside class="sidebar"><div class="side-title">Calculator Categories</div>
-<div class="side-group open"><button class="side-group-head" type="button"><span><i class="fa-solid fa-shield-halved"></i> Credit &amp; Underwriting</span><span class="group-meta">6 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
+<div class="group-label">Loan Tools</div><a data-calc-link="preemi" href="#suite">Pre-EMI Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="emi" href="#suite">EMI &amp; Amortization <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="rps" href="#suite">Repayment Schedule Generator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="prepayment" href="#suite">Prepayment <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="balance" href="#suite">Balance Transfer <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="foreclosure" href="#suite">Foreclosure <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="renewal" href="#suite">Loan Renewal <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="compare" href="#suite">Loan Comparison <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="affordability" href="#suite">Loan Affordability <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="interest" href="#suite">Interest Calculator <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Personal Finance <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu">
+<div class="group-label">Personal Calculators</div><a data-calc-link="pf" href="#suite">PF Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="esic" href="#suite">ESIC Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="mutual" href="#suite">Mutual Fund Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="salary" href="#suite">Salary / Take-Home <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="gratuity" href="#suite">Gratuity Calculator <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Business &amp; Finance <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu"><div class="group-label">Business tools</div><a data-calc-link="business" href="#suite">Business Loan <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="de" href="#suite">Debt-to-Equity <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="bounce" href="#suite">Bounce &amp; Collection <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="overdue" href="#suite">Overdue &amp; Penal Interest <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="working" href="#suite">Working Capital <i class="fa-solid fa-arrow-right"></i></a></div></li></ul></div></nav>
+<main class="container"><section class="hero" id="suite"><div class="hero-inner"><div><span class="eyebrow"><i class="fa-solid fa-layer-group"></i> Finance &amp; Lending Tools</span><h1 id="calculate-with-clarity">Calculate with <span>clarity.</span></h1><p>A professional workspace for loan, credit and repayment calculations. All business inputs remain manual; the system calculates only the derived results and schedules.</p></div><div class="hero-card"><div class="hero-card-icon"><i class="fa-solid fa-calculator"></i></div><h3 id="one-suite-every-lending-workflow">One suite. Every lending workflow.</h3><p>Choose a calculator from the library, enter your actual figures, and generate detailed results, repayment schedules and exports.</p><div class="stats"><div class="stat"><strong>26</strong><span>Calculators</span></div><div class="stat"><strong>4</strong><span>Tool groups</span></div><div class="stat"><strong>CSV</strong><span>Schedule export</span></div></div></div></div></section>
+<div class="shell"><aside class="sidebar" aria-label="Calculator library"><div class="side-title">Explore calculators</div><div class="calc-library-search"><label for="calc-library-search-input">Find a tool</label><div class="calc-search-control"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="calc-library-search-input" type="search" placeholder="Search EMI, FOIR, PF, salary…" autocomplete="off" aria-describedby="calc-library-search-count"/><button type="button" id="calc-library-search-clear" aria-label="Clear calculator search" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="calc-library-search-meta"><span id="calc-library-search-count" aria-live="polite">26 calculators · 4 groups</span><span>Instant search</span></div></div>
+<div class="side-group"><button class="side-group-head" type="button" aria-expanded="false"><span><i class="fa-solid fa-shield-halved"></i> Credit &amp; Underwriting</span><span class="group-meta">6 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
 <button class="nav-card" data-calc="foir"><span class="nav-index">01</span><span><b>FOIR Calculator</b><small>Fixed-obligation ratio and available EMI capacity.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="eligibility"><span class="nav-index">02</span><span><b>Loan Eligibility</b><small>Income, FOIR, rate and tenure-based eligibility.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="ltv"><span class="nav-index">03</span><span><b>LTV Calculator</b><small>Loan-to-value and maximum finance.</small></span><span class="arrow">›</span></button>
@@ -775,7 +1012,7 @@ html body :focus-visible{outline:3px solid var(--theme-focus)!important;outline-
 <button class="nav-card" data-calc="dti"><span class="nav-index">05</span><span><b>Debt-to-Income</b><small>DTI and available debt capacity.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="collateral"><span class="nav-index">06</span><span><b>Collateral Coverage</b><small>Haircut and secured exposure analysis.</small></span><span class="arrow">›</span></button>
 </div></div>
-<div class="side-group"><button class="side-group-head" type="button"><span><i class="fa-solid fa-hand-holding-dollar"></i> Loan Calculators</span><span class="group-meta">11 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
+<div class="side-group open"><button class="side-group-head" type="button" aria-expanded="true"><span><i class="fa-solid fa-hand-holding-dollar"></i> Loan Calculators</span><span class="group-meta">10 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
 <button class="nav-card" data-calc="preemi"><span class="nav-index">07</span><span><b>Pre-EMI Calculator</b><small>Pre-EMI from sanction date to manual first EMI date.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="emi"><span class="nav-index">08</span><span><b>EMI &amp; Amortization</b><small>Periodic EMI and full repayment schedule.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="rps"><span class="nav-index">17</span><span><b>Repayment Schedule Generator</b><small>Generate full RPS with interest type selection and CSV export.</small></span><span class="arrow">›</span></button>
@@ -786,20 +1023,22 @@ html body :focus-visible{outline:3px solid var(--theme-focus)!important;outline-
 <button class="nav-card" data-calc="foreclosure"><span class="nav-index">13</span><span><b>Foreclosure</b><small>Settlement amount and foreclosure charges.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="renewal"><span class="nav-index">14</span><span><b>Loan Renewal</b><small>Renewed balance, fresh terms and EMI.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="interest"><span class="nav-index">15</span><span><b>Interest Calculator</b><small>Simple, compound and reducing-balance interest.</small></span><span class="arrow">›</span></button>
-<button class="nav-card" data-calc="business"><span class="nav-index">16</span><span><b>Business Loan</b><small>Business loan EMI, FOIR and DSCR review.</small></span><span class="arrow">›</span></button>
 </div></div>
-<div class="side-group"><button class="side-group-head" type="button"><span><i class="fa-solid fa-user"></i> Personal Calculators</span><span class="group-meta">5 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
+<div class="side-group"><button class="side-group-head" type="button" aria-expanded="false"><span><i class="fa-solid fa-user"></i> Personal Calculators</span><span class="group-meta">5 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
 <button class="nav-card" data-calc="pf"><span class="nav-index">P1</span><span><b>PF Calculator</b><small>Provident Fund and retirement contribution planning.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="esic"><span class="nav-index">P2</span><span><b>ESIC Calculator</b><small>Employee and employer ESIC contribution planning.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="mutual"><span class="nav-index">P3</span><span><b>Mutual Fund Calculator</b><small>SIP, lump-sum and return scenarios.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="salary"><span class="nav-index">P4</span><span><b>Salary / Take-Home</b><small>Salary deductions and take-home estimation.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="gratuity"><span class="nav-index">P5</span><span><b>Gratuity Calculator</b><small>Manual gratuity planning and service-period calculation.</small></span><span class="arrow">›</span></button>
 </div></div>
-<div class="side-group"><button class="side-group-head" type="button"><span><i class="fa-solid fa-chart-pie"></i> Business &amp; Finance</span><span class="group-meta">3 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
+<div class="side-group"><button class="side-group-head" type="button" aria-expanded="false"><span><i class="fa-solid fa-chart-pie"></i> Business &amp; Finance</span><span class="group-meta">5 tools</span><i class="fa-solid fa-chevron-down group-chevron"></i></button><div class="side-group-body">
+<button class="nav-card" data-calc="business"><span class="nav-index">16</span><span><b>Business Loan</b><small>Business loan EMI, FOIR and DSCR review.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="bounce"><span class="nav-index">B1</span><span><b>Bounce &amp; Collection</b><small>EMI due, bounce charges and collection total.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="overdue"><span class="nav-index">B2</span><span><b>Overdue &amp; Penal Interest</b><small>Overdue days, penal interest and total dues.</small></span><span class="arrow">›</span></button>
 <button class="nav-card" data-calc="working"><span class="nav-index">B3</span><span><b>Working Capital</b><small>Working-capital gap and funding requirement.</small></span><span class="arrow">›</span></button>
+<button class="nav-card" data-calc="de"><span class="nav-index">B4</span><span><b>Debt-to-Equity</b><small>Compare total debt with recorded equity.</small></span><span class="arrow">›</span></button>
 </div></div>
+<div id="calc-library-search-empty" class="calc-library-empty" hidden><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><strong>No calculator found</strong><span>Try another keyword or clear the search.</span></div>
 <div class="category-badge"><i class="fa-solid fa-circle-info"></i> Manual-input calculators · 2026</div>
 </aside><div class="main"><section class="panel"><div class="panel-head"><div><div class="kicker">Manual Input Engine</div><h2 id="tool-title">Pre-EMI Calculator</h2><div class="panel-desc" id="tool-desc"></div></div><div class="version">₹ Indian Format</div></div><div id="tool-body"></div></section><section class="schedule hidden" id="schedule-box"><div class="schedule-head"><div><b id="schedule-title">Repayment Schedule</b><div class="schedule-note" id="schedule-note"></div></div><div class="actions"><button class="btn secondary" id="download-csv">Download CSV</button></div></div><div class="table-wrap"><table id="schedule-table"><thead></thead><tbody></tbody></table></div></section>
 <div class="ease-vintage-note"><strong>Service information note:</strong> This page provides general guidance, not a substitute for a case-specific review. Statutory rules, forms, thresholds, fees and deadlines can change; confirm the latest position from the relevant official portal before acting. <span></span></div>
@@ -1363,4 +1602,80 @@ __menu.addEventListener('click',()=>{__links.classList.toggle('open');__menu.inn
   }
  });
 })();
-</script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js?build=20261214-self-ai-compliance-v4"></script></body></html>
+</script><script defer="True" src="ease-ai-config.js"></script><script defer="True" src="ease-ai-knowledge.js"></script><script defer="True" src="ease-ai-assistant.js?build=20261214-self-ai-compliance-v4"></script>
+<script id="calc-library-search-behaviour-20261227">
+(()=>{
+  const search=document.getElementById("calc-library-search-input");
+  const clear=document.getElementById("calc-library-search-clear");
+  const count=document.getElementById("calc-library-search-count");
+  const empty=document.getElementById("calc-library-search-empty");
+  const cards=[...document.querySelectorAll(".nav-card[data-calc]")];
+  const groups=[...document.querySelectorAll(".sidebar .side-group")];
+  if(!search||!clear||!count||!empty||!cards.length||!groups.length)return;
+
+  const setActiveGroup=()=>{
+    const active=document.querySelector(".nav-card.active");
+    const activeGroup=active?active.closest(".side-group"):null;
+    if(!search.value.trim()){
+      groups.forEach(group=>group.classList.toggle("open",group===activeGroup));
+    }
+    groups.forEach(group=>{
+      const head=group.querySelector(".side-group-head");
+      if(head)head.setAttribute("aria-expanded",String(group.classList.contains("open")));
+    });
+    cards.forEach(card=>card.setAttribute("aria-pressed",String(card.classList.contains("active"))));
+  };
+
+  const filterCards=()=>{
+    const query=search.value.trim().toLocaleLowerCase();
+    let visible=0;
+    groups.forEach(group=>{
+      const groupCards=[...group.querySelectorAll(".nav-card")];
+      let groupVisible=0;
+      groupCards.forEach(card=>{
+        const match=!query||card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden=!match;
+        if(match){groupVisible++;visible++;}
+      });
+      group.hidden=groupVisible===0;
+      if(query&&groupVisible>0)group.classList.add("open");
+      if(!query)group.classList.toggle("open",groupCards.some(card=>card.classList.contains("active")));
+      const head=group.querySelector(".side-group-head");
+      if(head)head.setAttribute("aria-expanded",String(group.classList.contains("open")));
+    });
+    empty.hidden=visible>0;
+    clear.hidden=!query;
+    count.textContent=query
+      ? visible+" matching calculator"+(visible===1?"":"s")
+      : cards.length+" calculators · 4 groups";
+    setActiveGroup();
+  };
+
+  search.addEventListener("input",filterCards);
+  clear.addEventListener("click",()=>{
+    search.value="";
+    filterCards();
+    search.focus();
+  });
+  search.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&search.value){
+      search.value="";
+      filterCards();
+    }
+  });
+  cards.forEach(card=>card.addEventListener("click",()=>{
+    cards.forEach(item=>item.classList.toggle("active",item===card));
+    setActiveGroup();
+  }));
+  document.querySelectorAll("[data-calc-link]").forEach(link=>link.addEventListener("click",setActiveGroup));
+  groups.forEach(group=>{
+    const head=group.querySelector(".side-group-head");
+    if(head)head.addEventListener("click",()=>{
+      head.setAttribute("aria-expanded",String(group.classList.contains("open")));
+    });
+  });
+  filterCards();
+})();
+</script>
+
+</body></html>
