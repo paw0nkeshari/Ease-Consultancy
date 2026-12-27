@@ -103,9 +103,12 @@ try {
       if (!state.privacyLauncher) failures.push(viewport.name + " " + route + " is missing the Privacy choices control");
       if (state.privacyLauncherOverlapsContact) failures.push(viewport.name + " " + route + " privacy launcher overlaps the floating contact actions");
       if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route) && viewport.name === "desktop") {
-        const actionButton = page.locator(
-          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
-        ).first();
+        const actionSelector = route === "/contact.html"
+          ? "main .cta-box > a[href]"
+          : route === "/finance.html"
+            ? "main .calculator-directory-jump[href]"
+            : "main a.btn-primary[href], main a.btn-secondary[href]";
+        const actionButton = page.locator(actionSelector).first();
         if (await actionButton.count()) {
           await actionButton.evaluate(element => element.scrollIntoView({ block: "center", behavior: "auto" }));
           await page.waitForTimeout(180);
@@ -129,7 +132,7 @@ try {
           console.log("BUTTON HOVER STYLE", route, JSON.stringify(hoverStyle));
           if (!hoverStyle.matchesHover) failures.push(route + " action button did not receive the pointer hover state");
           if (hoverStyle.scale !== "1.1") failures.push(route + " action button hover scale is not 1.1");
-          if (hoverStyle.fillTransform === "none" || hoverStyle.fillTransform === "matrix(0, 0, 0, 0, 0, 0)") failures.push(route + " action button hover fill did not animate");
+          if (hoverStyle.beforeTransform === "none" || hoverStyle.beforeTransform === "matrix(0, 0, 0, 0, 0, 0)") failures.push(route + " action button hover fill did not animate");
           await page.mouse.move(1, 1);
         } else {
           failures.push(route + " is missing a hoverable action button");
