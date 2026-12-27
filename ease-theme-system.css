@@ -2230,13 +2230,13 @@ html body .nav #modeToggle {
 }
 
 
+
 /*
  * From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
  * MIT License, Copyright (c) dylanharriscameron (Dylan)
  *
  * Responsive adaptation for the site's existing content-card components.
- * The card surface remains theme-aware; the blurred blob stays decorative
- * and never intercepts text selection, links, form controls or pointer input.
+ * The decorative layers do not intercept text selection, links, form controls or pointer input.
  */
 html body main :is(
   .service-card,
@@ -2261,6 +2261,11 @@ html body main :is(
 ) {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
+  box-shadow:
+    20px 20px 60px color-mix(in srgb, var(--theme-border, #bebebe) 65%, transparent),
+    -20px -20px 60px color-mix(in srgb, var(--theme-surface-raised, #ffffff) 50%, transparent),
+    var(--shadow, 0 8px 22px rgba(0, 0, 0, .08));
 }
 html body main :is(
   .service-card,
@@ -2285,19 +2290,14 @@ html body main :is(
 )::before {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: 0;
-  border-radius: inherit;
-  overflow: hidden;
-  background-image: radial-gradient(
-    circle,
-    rgba(255, 0, 0, .92) 0%,
-    rgba(255, 0, 0, .52) 42%,
-    rgba(255, 0, 0, 0) 76%
-  );
-  background-repeat: no-repeat;
-  background-size: 150px 150px;
-  background-position: left top;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background-color: #ff0000;
+  opacity: 1;
   filter: blur(12px);
   animation: ease-uiverse-mole-blob-bounce 5s infinite ease;
   pointer-events: none;
@@ -2327,10 +2327,11 @@ html body main :is(
   position: absolute;
   inset: 5px;
   z-index: 1;
-  border-radius: 10px;
   background: color-mix(in srgb, var(--theme-surface, #fffaf0) 95%, transparent);
   backdrop-filter: blur(24px);
-  outline: 2px solid color-mix(in srgb, var(--theme-surface-raised, #fff) 85%, transparent);
+  border-radius: 10px;
+  overflow: hidden;
+  outline: 2px solid color-mix(in srgb, var(--theme-surface-raised, #ffffff) 85%, transparent);
   pointer-events: none;
 }
 html body main :is(
@@ -2358,10 +2359,21 @@ html body main :is(
   z-index: 2;
 }
 @keyframes ease-uiverse-mole-blob-bounce {
-  0%, 100% { background-position: left top; }
-  25% { background-position: right top; }
-  50% { background-position: right bottom; }
-  75% { background-position: left bottom; }
+  0% {
+    transform: translate(-100%, -100%) translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate(-100%, -100%) translate3d(100%, 0, 0);
+  }
+  50% {
+    transform: translate(-100%, -100%) translate3d(100%, 100%, 0);
+  }
+  75% {
+    transform: translate(-100%, -100%) translate3d(0, 100%, 0);
+  }
+  100% {
+    transform: translate(-100%, -100%) translate3d(0, 0, 0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html body main :is(
@@ -2386,6 +2398,5 @@ html body main :is(
     .card
   )::before {
     animation: none;
-    background-position: center;
   }
 }
