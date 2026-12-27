@@ -107,9 +107,10 @@ try {
           "main a.btn-primary[href], main a.btn-secondary[href], main button[type='submit'], main button.btn, main .calculator-directory-link"
         ).first();
         if (await actionButton.count()) {
+          await actionButton.scrollIntoViewIfNeeded();
           const buttonBounds = await actionButton.boundingBox();
           if (buttonBounds) await page.mouse.move(buttonBounds.x + buttonBounds.width / 2, buttonBounds.y + buttonBounds.height / 2);
-          await page.waitForTimeout(80);
+          await page.waitForTimeout(650);
           const hoverStyle = await actionButton.evaluate(element => {
             const rect = element.getBoundingClientRect();
             const point = document.elementFromPoint(rect.left + 6, rect.top + 6);
@@ -125,8 +126,9 @@ try {
             };
           });
           console.log("BUTTON HOVER STYLE", route, JSON.stringify(hoverStyle));
+          if (!hoverStyle.matchesHover) failures.push(route + " action button did not receive the pointer hover state");
           if (hoverStyle.scale !== "1.1") failures.push(route + " action button hover scale is not 1.1");
-          if (hoverStyle.fillTransform === "none") failures.push(route + " action button hover fill did not animate");
+          if (hoverStyle.fillTransform === "none" || hoverStyle.fillTransform === "matrix(0, 0, 0, 0, 0, 0)") failures.push(route + " action button hover fill did not animate");
           await page.mouse.move(1, 1);
         } else {
           failures.push(route + " is missing a hoverable action button");
