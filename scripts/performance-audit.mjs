@@ -102,6 +102,23 @@ try {
       if (state.brokenImages.length) failures.push(viewport.name + " " + route + " broken images: " + state.brokenImages.join(", "));
       if (!state.privacyLauncher) failures.push(viewport.name + " " + route + " is missing the Privacy choices control");
       if (state.privacyLauncherOverlapsContact) failures.push(viewport.name + " " + route + " privacy launcher overlaps the floating contact actions");
+      if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route) && viewport.name === "desktop") {
+        const actionButton = page.locator(
+          "main a.btn-primary[href], main a.btn-secondary[href], main button[type='submit'], main button.btn, main .calculator-directory-link"
+        ).first();
+        if (await actionButton.count()) {
+          await actionButton.hover();
+          const hoverStyle = await actionButton.evaluate(element => ({
+            scale: getComputedStyle(element).scale,
+            fillTransform: getComputedStyle(element, "::before").transform
+          }));
+          if (hoverStyle.scale !== "1.1") failures.push(route + " action button hover scale is not 1.1");
+          if (hoverStyle.fillTransform === "none") failures.push(route + " action button hover fill did not animate");
+          await page.mouse.move(1, 1);
+        } else {
+          failures.push(route + " is missing a hoverable action button");
+        }
+      }
       if (state.missingImageAlt.length) warnings.push(viewport.name + " " + route + " images missing alt: " + state.missingImageAlt.length);
       if (state.lcpMs > 5000) warnings.push(viewport.name + " " + route + " LCP exceeds 5 seconds: " + state.lcpMs + "ms");
       if (state.loadEventMs > 12000) warnings.push(viewport.name + " " + route + " load event exceeds 12 seconds: " + state.loadEventMs + "ms");
