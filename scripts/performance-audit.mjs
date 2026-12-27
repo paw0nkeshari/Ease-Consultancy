@@ -3,7 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
-const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html"];
+const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html", "/finance.html"];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844, mobile: true },
   { name: "desktop", width: 1440, height: 900, mobile: false }
@@ -46,8 +46,34 @@ try {
         const navigation = performance.getEntriesByType("navigation")[0];
         const resources = performance.getEntriesByType("resource");
         const images = [...document.images];
+        const actionButton = document.querySelector(
+          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
+        );
+        const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
+        const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
+        const directoryButton = document.querySelector(".calculator-directory-link");
+        const directoryStyle = directoryButton ? getComputedStyle(directoryButton) : null;
         return {
           title: document.title,
+          actionButtonStyle: actionStyle ? {
+            found: true,
+            borderWidth: actionStyle.borderTopWidth,
+            borderRadius: actionStyle.borderTopLeftRadius,
+            borderColor: actionStyle.borderTopColor,
+            backgroundColor: actionStyle.backgroundColor,
+            goldFill: actionBefore?.backgroundColor || null,
+            fillWidth: actionBefore?.width || null,
+            fillHeight: actionBefore?.height || null,
+            overflow: actionStyle.overflow,
+            transitionDuration: actionStyle.transitionDuration
+          } : { found: false },
+          calculatorDirectoryButtonStyle: directoryStyle ? {
+            found: true,
+            fontSize: directoryStyle.fontSize,
+            paddingLeft: directoryStyle.paddingLeft,
+            paddingRight: directoryStyle.paddingRight,
+            borderRadius: directoryStyle.borderTopLeftRadius
+          } : { found: false },
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
           domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
@@ -73,10 +99,64 @@ try {
       });
       const item = { viewport: viewport.name, route, ...state };
       results.push(item);
+      if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route)) {
+        const b = state.actionButtonStyle;
+        if (!b.found) failures.push(viewport.name + " " + route + " missing a primary action button for Uiverse style verification");
+        else {
+          if (b.borderWidth !== "2px") failures.push(viewport.name + " " + route + " action button border is not 2px");
+          if (b.borderRadius !== "34px") failures.push(viewport.name + " " + route + " action button does not use the Uiverse pill radius");
+          if (b.goldFill !== "rgb(193, 163, 98)") failures.push(viewport.name + " " + route + " action button hover fill is not Uiverse gold");
+          if (b.overflow !== "hidden") failures.push(viewport.name + " " + route + " action button does not clip its animated fill");
+          const fillWidth = Number.parseFloat(b.fillWidth || "0");
+          if (!fillWidth || fillWidth < 140) failures.push(viewport.name + " " + route + " gold fill is too narrow for a wide action button");
+        }
+      }
+      if (route === "/finance.html") {
+        const d = state.calculatorDirectoryButtonStyle;
+        if (!d.found) failures.push(viewport.name + " finance page is missing calculator directory buttons");
+        else {
+          if (d.fontSize !== "14px") failures.push(viewport.name + " finance calculator directory choices must remain 14px");
+          if (d.paddingLeft !== "12px" || d.paddingRight !== "12px") failures.push(viewport.name + " finance calculator directory choices must keep compact horizontal padding");
+        }
+      }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
       if (state.brokenImages.length) failures.push(viewport.name + " " + route + " broken images: " + state.brokenImages.join(", "));
       if (!state.privacyLauncher) failures.push(viewport.name + " " + route + " is missing the Privacy choices control");
       if (state.privacyLauncherOverlapsContact) failures.push(viewport.name + " " + route + " privacy launcher overlaps the floating contact actions");
+      if (["/", "/services.html", "/contact.html", "/finance.html"].includes(route) && viewport.name === "desktop") {
+        const actionSelector = route === "/contact.html"
+          ? "main form button.submit:not(:disabled)"
+          : route === "/finance.html"
+            ? "main .calculator-directory-jump[href]"
+            : "main a.btn-primary[href], main a.btn-secondary[href]";
+        const actionButton = page.locator(actionSelector).first();
+        if (await actionButton.count()) {
+          await actionButton.scrollIntoViewIfNeeded();
+          await actionButton.hover({ timeout: 10000 });
+          await page.waitForTimeout(700);
+          const hoverStyle = await actionButton.evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            const point = document.elementFromPoint(rect.left + 6, rect.top + 6);
+            return {
+              scale: getComputedStyle(element).scale,
+              transform: getComputedStyle(element).transform,
+              matchesHover: element.matches(":hover"),
+              pointerTargetIsButton: point === element || element.contains(point),
+              pointerTarget: point ? point.tagName + "." + String(point.className || "") : "none",
+              beforeTransform: getComputedStyle(element, "::before").transform,
+              boundsWidth: rect.width,
+              layoutWidth: element.offsetWidth
+            };
+          });
+          console.log("BUTTON HOVER STYLE", route, JSON.stringify(hoverStyle));
+          if (!hoverStyle.matchesHover) failures.push(route + " action button did not receive the pointer hover state");
+          if (hoverStyle.scale !== "1.1") failures.push(route + " action button hover scale is not 1.1");
+          if (hoverStyle.beforeTransform === "none" || hoverStyle.beforeTransform === "matrix(0, 0, 0, 0, 0, 0)") failures.push(route + " action button hover fill did not animate");
+          await page.mouse.move(1, 1);
+        } else {
+          failures.push(route + " is missing a hoverable action button");
+        }
+      }
       if (state.missingImageAlt.length) warnings.push(viewport.name + " " + route + " images missing alt: " + state.missingImageAlt.length);
       if (state.lcpMs > 5000) warnings.push(viewport.name + " " + route + " LCP exceeds 5 seconds: " + state.lcpMs + "ms");
       if (state.loadEventMs > 12000) warnings.push(viewport.name + " " + route + " load event exceeds 12 seconds: " + state.loadEventMs + "ms");
