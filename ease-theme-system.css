@@ -2400,3 +2400,492 @@ html body main :is(
     animation: none;
   }
 }
+
+
+/* From Uiverse.io by gharsh11032000 — MIT-style button interaction adapted for Ease Consultancy. */
+/* Gold outline, expanding fill and hover scale for primary actions across the site. */
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  input[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 22px;
+  border: 2px solid rgb(193, 163, 98) !important;
+  border-radius: 34px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--theme-accent, rgb(193, 163, 98)) !important;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  text-decoration: none !important;
+  box-shadow: none;
+  cursor: pointer;
+  transform: scale(1);
+  transition:
+    color .3s cubic-bezier(.23, 1, .32, 1),
+    border-color .3s cubic-bezier(.23, 1, .32, 1),
+    transform .3s cubic-bezier(.23, 1, .32, 1),
+    box-shadow .3s cubic-bezier(.23, 1, .32, 1);
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50px;
+  height: 50px;
+  margin: auto;
+  border-radius: inherit;
+  background: rgb(193, 163, 98);
+  transform: scale(0);
+  transform-origin: center;
+  z-index: -1;
+  pointer-events: none;
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1);
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+) > * {
+  position: relative;
+  z-index: 1;
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+):hover:not(:disabled):not([aria-disabled="true"]) {
+  color: #212121 !important;
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(193, 163, 98, .4);
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+):hover:not(:disabled):not([aria-disabled="true"])::before {
+  transform: scale(3);
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+):active:not(:disabled) {
+  transform: scale(1);
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done,
+  .calculator-directory-jump,
+  .calculator-directory-link,
+  .ease-submit-documents-link,
+  .service-guide-action--primary,
+  .legal-contact > a,
+  .cta-box > a,
+  .contact-strip .btn-primary,
+  .calculator-category-nav .nav-dropdown > button,
+  .hero-actions .uiverse-action
+):focus-visible {
+  outline: 3px solid var(--theme-focus, #876326) !important;
+  outline-offset: 4px;
+}
+html body :is(
+  .btn,
+  .submit,
+  button[type="submit"],
+  input[type="submit"],
+  .ease-feedback-submit,
+  .ease-success-done
+):disabled,
+html body :is(.btn, .submit)[aria-disabled="true"] {
+  opacity: .58;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* From Uiverse.io by mahbowal — form-card and control styling adapted to the site's brand.
+   Existing field names, labels, validation, endpoints, uploads and social/login behaviour are not altered. */
+html body .form-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 36px) !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(155deg, var(--theme-surface-raised), var(--theme-surface-soft)) !important;
+  box-shadow: 0 24px 55px rgba(35, 52, 39, .12) !important;
+}
+html body .form-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -95px;
+  right: -80px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(193, 163, 98, .18), transparent 70%);
+  pointer-events: none;
+}
+html body .form-card > * {
+  position: relative;
+  z-index: 1;
+}
+html body .form-card form[data-ease-async="true"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+html body form[data-ease-async="true"] .field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+html body form[data-ease-async="true"] .field label {
+  margin: 0;
+  color: var(--theme-heading);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+html body form[data-ease-async="true"] .field :is(
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea
+) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 13px 16px;
+  border: 1px solid var(--theme-control-border) !important;
+  border-radius: 15px !important;
+  background: var(--theme-input) !important;
+  color: var(--theme-ink) !important;
+  box-shadow: 0 8px 18px rgba(32, 48, 36, .055);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+html body form[data-ease-async="true"] .field textarea {
+  min-height: 145px;
+  resize: vertical;
+}
+html body form[data-ease-async="true"] .field :is(input, select, textarea):focus {
+  border-color: var(--theme-focus) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-focus) 22%, transparent), 0 10px 20px rgba(32, 48, 36, .07) !important;
+  outline: none;
+}
+html body .form-card form[data-ease-async="true"] .field:has(textarea),
+html body .form-card form[data-ease-async="true"] > :is(.ease-form-status, .submit, .form-note) {
+  grid-column: 1 / -1;
+}
+html body .form-card form[data-ease-async="true"] .submit {
+  justify-self: start;
+  min-width: 190px;
+  margin-top: 2px;
+}
+html body form[data-ease-async="true"] input[type="file"] {
+  max-width: 100%;
+  padding: 12px;
+  border: 1px dashed var(--theme-control-border) !important;
+  border-radius: 14px !important;
+  background: var(--theme-surface-soft) !important;
+}
+@media (max-width: 680px) {
+  html body .form-card {
+    padding: 20px 16px !important;
+    border-radius: 22px !important;
+  }
+  html body .form-card form[data-ease-async="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  html body .form-card form[data-ease-async="true"] .field:has(textarea),
+  html body .form-card form[data-ease-async="true"] > :is(.ease-form-status, .submit, .form-note) {
+    grid-column: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(
+    .btn,
+    .submit,
+    button[type="submit"],
+    .ease-feedback-submit,
+    .ease-success-done,
+    .calculator-directory-link,
+    .calculator-directory-jump,
+    .ease-submit-documents-link,
+    .service-guide-action--primary,
+    .legal-contact > a,
+    .cta-box > a,
+    .contact-strip .btn-primary,
+    .calculator-category-nav .nav-dropdown > button,
+    .hero-actions .uiverse-action
+  ),
+  html body :is(
+    .btn,
+    .submit,
+    button[type="submit"],
+    .ease-feedback-submit,
+    .ease-success-done,
+    .calculator-directory-link,
+    .calculator-directory-jump,
+    .ease-submit-documents-link,
+    .service-guide-action--primary,
+    .legal-contact > a,
+    .cta-box > a,
+    .contact-strip .btn-primary,
+    .calculator-category-nav .nav-dropdown > button,
+    .hero-actions .uiverse-action
+  )::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  html body :is(
+    .btn,
+    .submit,
+    button[type="submit"],
+    .ease-feedback-submit,
+    .ease-success-done,
+    .calculator-directory-link,
+    .calculator-directory-jump,
+    .ease-submit-documents-link,
+    .service-guide-action--primary,
+    .legal-contact > a,
+    .cta-box > a,
+    .contact-strip .btn-primary,
+    .calculator-category-nav .nav-dropdown > button,
+    .hero-actions .uiverse-action
+  ):hover {
+    transform: none !important;
+  }
+}
+
+/* From Uiverse.io by JkHuger — globe loader, class names scoped to avoid site collisions. */
+.ease-site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(246, 241, 230, .91);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .34s ease, visibility .34s ease;
+}
+html body.dark .ease-site-loader,
+html body.midnight .ease-site-loader,
+html body.theme-midnight .ease-site-loader {
+  background: rgba(9, 19, 31, .92);
+}
+.ease-site-loader.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ease-loader-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.ease-loader-section-center {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  transform: translateY(-50%);
+}
+.ease-loader-section-path {
+  position: relative;
+  width: 238px;
+  height: 76px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px groove rgba(225, 225, 225, .07);
+  border-radius: 35px;
+  background: #e6e6e6;
+  box-shadow:
+    inset -2px 20px 10px 0 rgba(0, 0, 0, .06),
+    inset -2px 30px 10px 0 rgba(0, 0, 0, .04);
+}
+.ease-loader-globe {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  margin: 2px 0 0 2px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #5c477d;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .65);
+  animation: easeLoaderRotateBall 4s ease infinite;
+}
+.ease-loader-globe::after {
+  position: absolute;
+  top: 15px;
+  left: 40px;
+  z-index: 2;
+  width: 5px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  box-shadow: 0 0 14px 7px rgba(255, 255, 255, .1);
+  content: "";
+}
+.ease-loader-globe::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 15px #1a252f;
+  opacity: .4;
+  content: "";
+}
+.ease-loader-wrapper {
+  position: absolute;
+  top: 0;
+  left: -462px;
+  width: 528px;
+  height: 528px;
+  animation: easeLoaderMoveBall 4s ease infinite;
+}
+.ease-loader-wrapper span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33px;
+  height: 528px;
+  background: #5c477d;
+  box-shadow: inset 0 0 25px #5c487c;
+}
+.ease-loader-wrapper span:nth-child(even) {
+  background: #503e6d;
+}
+.ease-loader-wrapper span:nth-child(1) { left: 0; }
+.ease-loader-wrapper span:nth-child(2) { left: 33px; }
+.ease-loader-wrapper span:nth-child(3) { left: 66px; }
+.ease-loader-wrapper span:nth-child(4) { left: 99px; }
+.ease-loader-wrapper span:nth-child(5) { left: 132px; }
+.ease-loader-wrapper span:nth-child(6) { left: 165px; }
+.ease-loader-wrapper span:nth-child(7) { left: 198px; }
+.ease-loader-wrapper span:nth-child(8) { left: 231px; }
+.ease-loader-wrapper span:nth-child(9) { left: 264px; }
+.ease-loader-wrapper span:nth-child(10) { left: 297px; }
+.ease-loader-wrapper span:nth-child(11) { left: 330px; }
+.ease-loader-wrapper span:nth-child(12) { left: 363px; }
+.ease-loader-wrapper span:nth-child(13) { left: 396px; }
+.ease-loader-wrapper span:nth-child(14) { left: 429px; }
+.ease-loader-wrapper span:nth-child(15) { left: 462px; }
+.ease-loader-wrapper span:nth-child(16) { left: 495px; }
+@keyframes easeLoaderRotateBall {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(162px); }
+}
+@keyframes easeLoaderMoveBall {
+  0%, 100% { left: -462px; }
+  50% { left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ease-loader-globe,
+  .ease-loader-wrapper {
+    animation: none !important;
+  }
+  .ease-loader-wrapper { left: 0; }
+  .ease-site-loader {
+    transition-duration: .01ms;
+  }
+}
