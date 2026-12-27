@@ -3039,3 +3039,44 @@ html body.midnight:not(.dark),
 html body.theme-midnight:not(.dark) {
   --ease-uiverse-button-accent: #D2B06C;
 }
+
+/* Quick-action tablet overflow correction. */
+
+
+/* Compact action sizing at tablet widths prevents the homepage quick-action
+   group from widening its flex parent while preserving the Uiverse hover. */
+@media (max-width: 820px) {
+  html body main .quick-service-footer {
+    flex-wrap: wrap;
+  }
+  html body main .quick-service-footer > p {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  html body main .quick-service-footer-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  html body main .quick-service-footer-actions > a[href] {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 8px 13px !important;
+    font-size: 13px !important;
+    white-space: normal;
+    scale: 1;
+  }
+  html body main .quick-service-footer-actions > a[href]:hover,
+  html body main .quick-service-footer-actions > a[href]:focus-visible {
+    scale: 1.03;
+  }
+}
+@media (max-width: 620px) {
+  html body main .quick-service-footer-actions > a[href] {
+    width: 100%;
+    padding: 8px 10px !important;
+  }
+}
