@@ -984,6 +984,38 @@ html body .panel{animation:calcLibraryReveal .42s ease both}
 }
 </style>
 
+<style id="ease-finance-footer-layout-fix">
+/* Finance page footer: use the full viewport width and balance footer content */
+footer{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:clamp(26px,3vw,42px) 0 24px!important;
+  text-align:center!important;
+}
+footer .ease-bottom-quicklinks{
+  width:min(calc(100% - 40px),1200px)!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important;
+  margin:0 auto 24px!important;
+}
+footer .footer-links{
+  justify-content:center!important;
+  text-align:center!important;
+}
+footer .ease-live-clock{
+  width:min(calc(100% - 40px),560px)!important;
+  max-width:560px!important;
+  min-width:0!important;
+  margin:16px auto 0!important;
+}
+@media(max-width:680px){
+  footer .ease-bottom-quicklinks{
+    width:calc(100% - 28px)!important;
+    grid-template-columns:1fr!important;
+  }
+  footer .ease-live-clock{width:calc(100% - 28px)!important}
+}
+</style>
 </head><body><div class="topbar"><span><i class="fa-solid fa-circle-check"></i> Lending, credit &amp; financial calculation tools</span><span><i class="fa-solid fa-calendar"></i> 2026 Edition</span></div>
 <nav class="navbar">
 <div class="nav-inner">
