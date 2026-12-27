@@ -3027,3 +3027,205 @@ html body.theme-midnight footer .ease-bottom-quicklinks > a:link,
 html body.theme-midnight footer .ease-bottom-quicklinks > a:visited {
   color: var(--theme-accent, #876326) !important;
 }
+
+
+/* Global extension of the Uiverse gold action style.
+   Covers remaining primary buttons and CTA links outside the main content. */
+html body input[type="submit"],
+html body button[type="submit"],
+html body .contact-direct a,
+html body .quick-service-footer-actions a,
+html body .ease-submit-documents-link,
+html body .ease-submit-documents-footer-link,
+html body a.primary,
+html body button.primary,
+html body .cta-box a,
+html body .btn-primary,
+html body .submit,
+html body .ease-feedback-submit,
+html body #ease-ai-send {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border: 2px solid var(--theme-accent, rgb(193, 163, 98)) !important;
+  border-radius: 34px !important;
+  background: transparent !important;
+  color: var(--theme-accent, rgb(193, 163, 98)) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: all .3s cubic-bezier(.23, 1, .32, 1) !important;
+}
+html body input[type="submit"]::before,
+html body button[type="submit"]::before,
+html body .contact-direct a::before,
+html body .quick-service-footer-actions a::before,
+html body .ease-submit-documents-link::before,
+html body .ease-submit-documents-footer-link::before,
+html body a.primary::before,
+html body button.primary::before,
+html body .cta-box a::before,
+html body .btn-primary::before,
+html body .submit::before,
+html body .ease-feedback-submit::before,
+html body #ease-ai-send::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: inherit;
+  transform: scale(0);
+  z-index: -1;
+  background: rgb(193, 163, 98);
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1);
+  pointer-events: none;
+}
+html body input[type="submit"]:hover::before,
+html body button[type="submit"]:hover::before,
+html body .contact-direct a:hover::before,
+html body .quick-service-footer-actions a:hover::before,
+html body .ease-submit-documents-link:hover::before,
+html body .ease-submit-documents-footer-link:hover::before,
+html body a.primary:hover::before,
+html body button.primary:hover::before,
+html body .cta-box a:hover::before,
+html body .btn-primary:hover::before,
+html body .submit:hover::before,
+html body .ease-feedback-submit:hover::before,
+html body #ease-ai-send:hover::before { transform: scale(3); }
+html body input[type="submit"]:hover,
+html body button[type="submit"]:hover,
+html body .contact-direct a:hover,
+html body .quick-service-footer-actions a:hover,
+html body .ease-submit-documents-link:hover,
+html body .ease-submit-documents-footer-link:hover,
+html body a.primary:hover,
+html body button.primary:hover,
+html body .cta-box a:hover,
+html body .btn-primary:hover,
+html body .submit:hover,
+html body .ease-feedback-submit:hover,
+html body #ease-ai-send:hover {
+  color: #212121 !important;
+  scale: 1.06;
+  box-shadow: 0 0 20px rgba(193, 163, 98, .4) !important;
+  filter: none !important;
+}
+html body input[type="submit"]:active,
+html body button[type="submit"]:active,
+html body .contact-direct a:active,
+html body .quick-service-footer-actions a:active,
+html body .ease-submit-documents-link:active,
+html body .ease-submit-documents-footer-link:active,
+html body a.primary:active,
+html body button.primary:active,
+html body .cta-box a:active,
+html body .btn-primary:active,
+html body .submit:active,
+html body .ease-feedback-submit:active,
+html body #ease-ai-send:active { scale: 1; }
+
+/* From Uiverse.io by JkHuger — responsive globe preloader. */
+html body .ease-site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: var(--theme-page, #f6f1e6);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+  transition: opacity .42s ease, visibility .42s ease;
+}
+html body .ease-site-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.ease-site-loader .section-center { position: relative; top: auto; left: auto; z-index: auto; transform: none; width: 100%; margin: 0 auto; text-align: center; }
+.ease-site-loader .section-path {
+  position: relative;
+  width: min(238px, calc(100vw - 48px));
+  height: 76px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 35px;
+  border: 3px groove rgba(225,225,225,.07);
+  background: #e6e6e6;
+  box-shadow: inset -2px 20px 10px 0 rgba(0,0,0,.06), inset -2px 30px 10px 0 rgba(0,0,0,.04);
+}
+.ease-site-loader .globe {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  margin: 2px 0 0 2px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 10px 40px rgba(0,0,0,.65);
+  animation: ease-loader-rotate-ball 4s ease infinite;
+}
+.ease-site-loader .globe::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 15px;
+  left: 40px;
+  width: 5px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.1);
+  box-shadow: 0 0 14px 7px rgba(255,255,255,.1);
+}
+.ease-site-loader .globe::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 15px #1a252f;
+  opacity: .4;
+}
+.ease-site-loader .globe .wrapper {
+  position: absolute;
+  top: 0;
+  left: -462px;
+  width: 528px;
+  height: 528px;
+  animation: ease-loader-move-ball 4s ease infinite;
+}
+.ease-site-loader .globe .wrapper span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33px;
+  height: 528px;
+  background: #5c477d;
+  box-shadow: inset 0 0 25px #5c487c;
+}
+.ease-site-loader .globe .wrapper span:nth-child(2n) { background: #503e6d; }
+.ease-site-loader .globe .wrapper span:nth-child(2) { left: 33px; }
+.ease-site-loader .globe .wrapper span:nth-child(3) { left: 66px; }
+.ease-site-loader .globe .wrapper span:nth-child(4) { left: 99px; }
+.ease-site-loader .globe .wrapper span:nth-child(5) { left: 132px; }
+.ease-site-loader .globe .wrapper span:nth-child(6) { left: 165px; }
+.ease-site-loader .globe .wrapper span:nth-child(7) { left: 198px; }
+.ease-site-loader .globe .wrapper span:nth-child(8) { left: 231px; }
+.ease-site-loader .globe .wrapper span:nth-child(9) { left: 264px; }
+.ease-site-loader .globe .wrapper span:nth-child(10) { left: 297px; }
+.ease-site-loader .globe .wrapper span:nth-child(11) { left: 330px; }
+.ease-site-loader .globe .wrapper span:nth-child(12) { left: 363px; }
+.ease-site-loader .globe .wrapper span:nth-child(13) { left: 396px; }
+.ease-site-loader .globe .wrapper span:nth-child(14) { left: 429px; }
+.ease-site-loader .globe .wrapper span:nth-child(15) { left: 462px; }
+.ease-site-loader .globe .wrapper span:nth-child(16) { left: 495px; }
+@keyframes ease-loader-rotate-ball {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(162px); }
+}
+@keyframes ease-loader-move-ball {
+  0%, 100% { left: -462px; }
+  50% { left: 0; }
+}
+@media (max-width: 420px) { .ease-site-loader .section-path { width: min(238px, calc(100vw - 36px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .ease-site-loader .globe, .ease-site-loader .globe .wrapper { animation: none !important; }
+}
