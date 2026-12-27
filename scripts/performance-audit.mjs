@@ -51,6 +51,8 @@ try {
         );
         const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
         const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
+        const directoryButton = document.querySelector(".calculator-directory-link");
+        const directoryStyle = directoryButton ? getComputedStyle(directoryButton) : null;
         return {
           title: document.title,
           actionButtonStyle: actionStyle ? {
@@ -60,8 +62,17 @@ try {
             borderColor: actionStyle.borderTopColor,
             backgroundColor: actionStyle.backgroundColor,
             goldFill: actionBefore?.backgroundColor || null,
+            fillWidth: actionBefore?.width || null,
+            fillHeight: actionBefore?.height || null,
             overflow: actionStyle.overflow,
             transitionDuration: actionStyle.transitionDuration
+          } : { found: false },
+          calculatorDirectoryButtonStyle: directoryStyle ? {
+            found: true,
+            fontSize: directoryStyle.fontSize,
+            paddingLeft: directoryStyle.paddingLeft,
+            paddingRight: directoryStyle.paddingRight,
+            borderRadius: directoryStyle.borderTopLeftRadius
           } : { found: false },
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
@@ -96,6 +107,16 @@ try {
           if (b.borderRadius !== "34px") failures.push(viewport.name + " " + route + " action button does not use the Uiverse pill radius");
           if (b.goldFill !== "rgb(193, 163, 98)") failures.push(viewport.name + " " + route + " action button hover fill is not Uiverse gold");
           if (b.overflow !== "hidden") failures.push(viewport.name + " " + route + " action button does not clip its animated fill");
+          const fillWidth = Number.parseFloat(b.fillWidth || "0");
+          if (!fillWidth || fillWidth < 140) failures.push(viewport.name + " " + route + " gold fill is too narrow for a wide action button");
+        }
+      }
+      if (route === "/finance.html") {
+        const d = state.calculatorDirectoryButtonStyle;
+        if (!d.found) failures.push(viewport.name + " finance page is missing calculator directory buttons");
+        else {
+          if (d.fontSize !== "14px") failures.push(viewport.name + " finance calculator directory choices must remain 14px");
+          if (d.paddingLeft !== "12px" || d.paddingRight !== "12px") failures.push(viewport.name + " finance calculator directory choices must keep compact horizontal padding");
         }
       }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");
