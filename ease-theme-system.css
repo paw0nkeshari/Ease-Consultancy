@@ -2760,3 +2760,270 @@ html body main .calculator-directory-link.calculator-directory-link.calculator-d
     font-size: 14px !important;
   }
 }
+
+
+/* ease-uiverse-action-coverage-extension
+   Extend the same gold-fill hover treatment to button-like actions that use
+   legacy page-specific classes. Utility controls and ordinary text links stay
+   untouched.
+*/
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+) {
+  position: relative !important;
+  isolation: isolate !important;
+  z-index: 2 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 22px !important;
+  border: 2px solid var(--theme-accent, #876326) !important;
+  border-radius: 34px !important;
+  background: transparent !important;
+  color: var(--theme-accent, #876326) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-decoration: none !important;
+  cursor: pointer;
+  overflow: hidden !important;
+  transform-origin: center;
+  box-shadow: none !important;
+  transition: all .3s cubic-bezier(.23, 1, .32, 1) !important;
+}
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform: scale(0);
+  z-index: -1;
+  background-color: rgb(193, 163, 98);
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1);
+  pointer-events: none;
+}
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+):hover::before,
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+):focus-visible::before {
+  transform: scale(3);
+}
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+):hover,
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+):focus-visible {
+  z-index: 3 !important;
+  color: #212121 !important;
+  scale: 1.06;
+  box-shadow: 0 0 20px rgba(193, 163, 98, .4) !important;
+}
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+):active {
+  scale: 1;
+}
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+):focus-visible {
+  outline: 3px solid var(--theme-focus, #876326) !important;
+  outline-offset: 4px !important;
+}
+html body :is(
+  main a.primary[href],
+  main a.whatsapp[href],
+  main a.update-read[href],
+  main .pager > a[href],
+  main .quick-service-footer-actions > a[href],
+  main .actions > a[href],
+  main a.service-guide-action--primary[href],
+  main a.service-guide-action--secondary[href],
+  footer .ease-bottom-quicklinks > a[href]
+)[aria-disabled="true"] {
+  opacity: .62;
+  cursor: not-allowed;
+  scale: 1;
+  box-shadow: none !important;
+}
+/* Small repeated actions keep the same gold interaction without oversized hitboxes. */
+html body main a.update-read[href],
+html body main .pager > a[href],
+html body footer .ease-bottom-quicklinks > a[href],
+html body footer nav.ease-bottom-quicklinks > a[href] {
+  min-height: 40px;
+  padding: 8px 15px !important;
+  font-size: 14px !important;
+}
+html body main a.update-read[href] {
+  width: fit-content;
+}
+@media (max-width: 620px) {
+  html body :is(
+    main a.primary[href],
+    main a.whatsapp[href],
+    main a.update-read[href],
+    main .pager > a[href],
+    main .quick-service-footer-actions > a[href],
+    main .actions > a[href],
+    main a.service-guide-action--primary[href],
+    main a.service-guide-action--secondary[href],
+    footer .ease-bottom-quicklinks > a[href]
+  ) {
+    min-height: 44px;
+    padding: 10px 17px !important;
+    font-size: 15px !important;
+  }
+  html body main a.update-read[href],
+  html body main .pager > a[href],
+  html body footer .ease-bottom-quicklinks > a[href],
+  html body footer nav.ease-bottom-quicklinks > a[href] {
+    min-height: 40px;
+    padding: 8px 13px !important;
+    font-size: 14px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(
+    main a.primary[href],
+    main a.whatsapp[href],
+    main a.update-read[href],
+    main .pager > a[href],
+    main .quick-service-footer-actions > a[href],
+    main .actions > a[href],
+    main a.service-guide-action--primary[href],
+    main a.service-guide-action--secondary[href],
+    footer .ease-bottom-quicklinks > a[href]
+  ),
+  html body :is(
+    main a.primary[href],
+    main a.whatsapp[href],
+    main a.update-read[href],
+    main .pager > a[href],
+    main .quick-service-footer-actions > a[href],
+    main .actions > a[href],
+    main a.service-guide-action--primary[href],
+    main a.service-guide-action--secondary[href],
+    footer .ease-bottom-quicklinks > a[href]
+  )::before {
+    transition: none !important;
+  }
+  html body :is(
+    main a.primary[href],
+    main a.whatsapp[href],
+    main a.update-read[href],
+    main .pager > a[href],
+    main .quick-service-footer-actions > a[href],
+    main .actions > a[href],
+    main a.service-guide-action--primary[href],
+    main a.service-guide-action--secondary[href],
+    footer .ease-bottom-quicklinks > a[href]
+  ):hover,
+  html body :is(
+    main a.primary[href],
+    main a.whatsapp[href],
+    main a.update-read[href],
+    main .pager > a[href],
+    main .quick-service-footer-actions > a[href],
+    main .actions > a[href],
+    main a.service-guide-action--primary[href],
+    main a.service-guide-action--secondary[href],
+    footer .ease-bottom-quicklinks > a[href]
+  ):focus-visible {
+    scale: 1;
+  }
+}
+
+/* Keep visited primary CTA links gold in every theme, overriding legacy white-link rules. */
+html body main a.primary:link,
+html body main a.primary:visited,
+html body.dark main a.primary:link,
+html body.dark main a.primary:visited,
+html body.midnight main a.primary:link,
+html body.midnight main a.primary:visited,
+html body.theme-midnight main a.primary:link,
+html body.theme-midnight main a.primary:visited {
+  color: var(--theme-accent, #876326) !important;
+}
+html body.dark footer .ease-bottom-quicklinks > a:link,
+html body.dark footer .ease-bottom-quicklinks > a:visited,
+html body.midnight footer .ease-bottom-quicklinks > a:link,
+html body.midnight footer .ease-bottom-quicklinks > a:visited,
+html body.theme-midnight footer .ease-bottom-quicklinks > a:link,
+html body.theme-midnight footer .ease-bottom-quicklinks > a:visited {
+  color: var(--theme-accent, #876326) !important;
+}
