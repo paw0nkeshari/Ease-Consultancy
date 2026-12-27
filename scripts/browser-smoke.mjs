@@ -176,9 +176,9 @@ try {
               if (!el) return null;
               const computed = getComputedStyle(el);
               const parseColor = value => {
-                const match = String(value || "").match(/rgba?\\(([^)]+)\\)/i);
+                const match = String(value || "").match(/rgba?\(([^)]+)\)/i);
                 if (!match) return null;
-                const parts = match[1].split(/[,\\s/]+/).filter(Boolean).map(Number);
+                const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
                 return { rgb: parts.slice(0, 3), alpha: Number.isFinite(parts[3]) ? parts[3] : 1 };
               };
               const layers = [];
