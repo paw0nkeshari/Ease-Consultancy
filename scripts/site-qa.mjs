@@ -351,8 +351,8 @@ function main() {
   const aboutPage = htmlMap.get("about.html") || "";
   const regionLimitedMetadata = [...htmlMap.entries()].filter(([, body]) => {
     const title = (body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "";
-    const description = (body.match(/<meta\\s+name=["']description["'][^>]*>/i) || [])[0] || "";
-    return /\\b(?:Uttar Pradesh|Prayagraj|Allahabad)\\b/i.test(title + " " + description);
+    const description = (body.match(/<meta\s+name=["']description["'][^>]*>/i) || [])[0] || "";
+    return /\b(?:Uttar Pradesh|Prayagraj|Allahabad)\b/i.test(title + " " + description);
   });
   if (regionLimitedMetadata.length) {
     FAILURES.push("Page titles and meta descriptions must not restrict service coverage to a city or state: " + regionLimitedMetadata.map(([name]) => name).join(", "));
