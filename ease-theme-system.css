@@ -2429,6 +2429,8 @@ html body :is(
 ) {
   position: relative !important;
   isolation: isolate !important;
+  z-index: 2 !important;
+  pointer-events: auto !important;
   overflow: hidden !important;
   box-sizing: border-box;
   min-height: 44px;
