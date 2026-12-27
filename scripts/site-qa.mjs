@@ -571,6 +571,12 @@ function main() {
   if (!/id=["']serviceInterest["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional service selector.");
   if (!/name=["']phone["'][^>]*type=["']tel["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional phone field.");
   if (!/name=["']source_page["']/.test(contactPage)) FAILURES.push("Contact form is missing source-page attribution.");
+  const contactContextScript = contactPage.indexOf("ease-enquiry-context.js");
+  const contactFormHandler = contactPage.indexOf("ease-form-handler.js");
+  if (contactContextScript < 0) FAILURES.push("Contact page is missing the contextual enquiry prefill script.");
+  if (contactContextScript >= 0 && contactFormHandler >= 0 && contactContextScript > contactFormHandler) {
+    FAILURES.push("Contact enquiry context must initialize before the shared form handler.");
+  }
   if (!/href=["']tel:\+919935479764["']/.test(contactPage)) FAILURES.push("Contact page phone link does not match the published business number.");
   if (/href=["']tel:\+919876543210["']/.test(contactPage)) FAILURES.push("Contact page contains a stale phone link.");
   if (!/wa\.me\/919935479764/.test(contactPage)) FAILURES.push("Contact page is missing its direct WhatsApp contact action.");
