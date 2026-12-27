@@ -44,11 +44,11 @@ function walk(directory) {
     // this asset refresh safe to rerun on the same tree.
     let removedLoaderCss = 0;
     let removedLoaderJs = 0;
-    after = after.replace(/<link\\b(?=[^>]*\\bhref=["'][./]*ease-site-loader[.]css(?:[?][^"']*)?["'])[^>]*>\\s*/gi, () => {
+    after = after.replace(/<link\b(?=[^>]*\bhref=["'][./]*ease-site-loader[.]css(?:[?][^"']*)?["'])[^>]*>\s*/gi, () => {
       removedLoaderCss += 1;
       return "";
     });
-    after = after.replace(/<script\\b(?=[^>]*\\bsrc=["'][./]*ease-site-loader[.]js(?:[?][^"']*)?["'])[^>]*>\\s*<\\/script\\s*>\\s*/gi, () => {
+    after = after.replace(/<script\b(?=[^>]*\bsrc=["'][./]*ease-site-loader[.]js(?:[?][^"']*)?["'])[^>]*>\s*<\/script\s*>\s*/gi, () => {
       removedLoaderJs += 1;
       return "";
     });
