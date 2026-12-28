@@ -3028,6 +3028,28 @@ html body.theme-midnight footer .ease-bottom-quicklinks > a:visited {
   color: var(--ease-uiverse-button-accent, var(--theme-accent, #876326)) !important;
 }
 
+/* Ensure the mobile navigation search field remains the true pointer target.
+   Keep the decorative magnifier and wrapper from covering the editable input. */
+html body .navbar .nav-links .ease-nav-search-item {
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
+}
+html body .navbar .nav-links .ease-nav-search {
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
+}
+html body .navbar .nav-links .ease-nav-search > i {
+  pointer-events: none;
+}
+html body .navbar .nav-links .ease-nav-search input {
+  position: relative;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: text;
+}
+
 /* Tablet-width quick-service footer containment.
    Allow the text and action row to wrap before they can widen the page. */
 @media (max-width: 820px) {
