@@ -620,6 +620,13 @@ function main() {
     }
   }
 
+  const sharedThemeCss = read("ease-theme-system.css");
+  if (!sharedThemeCss.includes("flex-wrap: wrap !important") ||
+      !sharedThemeCss.includes(".navbar .nav-inner > .nav-links.open") ||
+      !sharedThemeCss.includes(".navbar .nav-links .ease-nav-search input")) {
+    FAILURES.push("Shared mobile navigation must wrap its open menu and keep the heading-search input reachable.");
+  }
+
   const searchHelper = read("ease-nav-search.js");
   if (!searchHelper.includes("ease-submit-documents-link") ||
       !searchHelper.includes("Submit Documents") ||
