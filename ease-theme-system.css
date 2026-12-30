@@ -3107,3 +3107,13 @@ html body.theme-midnight:not(.dark) {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Respect reduced-motion preferences for compact tablet quick actions. */
+@media (prefers-reduced-motion: reduce) {
+  html body main .quick-service-footer-actions > a[href]:hover,
+  html body main .quick-service-footer-actions > a[href]:focus-visible {
+    scale: 1 !important;
+    transition: none !important;
+  }
+}
