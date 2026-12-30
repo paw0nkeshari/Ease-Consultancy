@@ -341,7 +341,8 @@ function main() {
 
 
   if (!sharedNavigation.includes("normalizePrimaryNavigation") ||
-      !sharedNavigation.includes("list.replaceChildren(...linkItems, ...utilityItems)") ||
+      !sharedNavigation.includes('{ key: "contact", label: "Contact Us", href: "contact.html" }') ||
+      !sharedNavigation.includes('currentFile === "consultation-availability.html" ? "contact"') ||
       !headingIndexSource.includes('delete window.EASE_HEADING_TITLES["Owner Profile Page.html"]') ||
       !headingIndexSource.includes('combined.includes("owner profile page.html")')) {
     FAILURES.push("Every page must use canonical primary navigation, preserve its utility controls and exclude the retired owner page from heading search.");
