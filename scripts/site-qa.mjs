@@ -704,7 +704,8 @@ function main() {
     }
   }
 
-  const sharedThemeCss = read("ease-theme-system.css");
+  // Reuse sharedThemeCss already loaded for the public-email suppression checks.
+
   if (!sharedThemeCss.includes("flex-wrap: wrap !important") ||
       !sharedThemeCss.includes(".navbar .nav-inner > .nav-links.open") ||
       !sharedThemeCss.includes(".navbar .nav-links .ease-nav-search input")) {
