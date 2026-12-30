@@ -3111,3 +3111,63 @@ html body.midnight:not(.dark),
 html body.theme-midnight:not(.dark) {
   --ease-uiverse-button-accent: #D2B06C;
 }
+
+
+/* Make the mobile menu a separate wrapped row so its search input remains
+   a real pointer target instead of overlapping the brand/menu-button row. */
+@media (max-width: 720px) {
+  html body .navbar .nav-inner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    min-width: 0;
+  }
+  html body .navbar .nav-inner > .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  html body .navbar .nav-inner > #menuBtn,
+  html body .navbar .nav-inner > .menu-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  html body .navbar .nav-inner > .nav-links {
+    order: 3;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 20;
+  }
+  html body .navbar .nav-inner > .nav-links:not(.open) {
+    display: none !important;
+  }
+  html body .navbar .nav-inner > .nav-links.open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  html body .navbar .nav-links > li,
+  html body .navbar .nav-links .ease-nav-search-item {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html body .navbar .nav-links .ease-nav-search {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  html body .navbar .nav-links .ease-nav-search input {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
