@@ -347,6 +347,14 @@ function main() {
   if (!read("ease-theme-system.css").includes("@media (min-width: 721px) and (max-width: 1100px)")) {
     FAILURES.push("Tablet navigation must collapse safely when the language control is present.");
   }
+  const accessibleThemeCss = read("ease-theme-system.css");
+  if (!accessibleThemeCss.includes("WCAG 2.2 AA remediation pass 2") ||
+      !accessibleThemeCss.includes(".navbar .nav-links > li > a.active") ||
+      !accessibleThemeCss.includes("button[data-filter][aria-pressed=\"true\"]") ||
+      !accessibleThemeCss.includes("#serviceInterest option") ||
+      !accessibleThemeCss.includes("#ease-bottom-quicklinks > a")) {
+    FAILURES.push("Theme CSS is missing contrast safeguards for active navigation, update filters, service selection or floating quick links.");
+  }
 
   const errorPage = htmlMap.get("404.html") || "";
   if (!/Connection lost/i.test(errorPage) || !/Destination not found/i.test(errorPage) ||
