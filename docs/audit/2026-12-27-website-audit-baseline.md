@@ -16,9 +16,11 @@
 ## Verified findings
 
 ### 1. Legacy owner navigation
-- GitHub code search found 98 HTML files containing the retired “About Owner” navigation label.
-- `Owner Profile Page.html` itself is a noindex redirect to `about.html`; it is not a standalone profile page. The redirect should remain available for old links, but the label should not appear in primary navigation.
-- The older PR #47 was intended to normalize this navigation, but GitHub currently reports that PR as conflicting (`mergeable_state: dirty`). Its branch is stale and should not be merged without rebasing/integration and fresh QA.
+- The initial baseline search found 98 HTML files containing the retired “About Owner” navigation label.
+- `Owner Profile Page.html` itself is a noindex redirect to `about.html`; it is not a standalone profile page. The redirect remains available for old links, while its menu entry is removed.
+- A clean source-level removal across all 98 affected pages is submitted in PR #107. The PR also adds a regression assertion to website QA so the retired link cannot silently return to primary navigation.
+- PR #107 is not merged or production-deployed in this baseline; its required CI and browser checks must pass before it can be considered complete.
+- The older PR #47 remains stale/conflicting and should not be merged.
 
 ### 2. Consultation links corrected in this branch
 - `Auditing.html`: the “Request Consultation” and “Request Free Consultation” CTAs now route to the Auditing & Assurance contact-form context.
