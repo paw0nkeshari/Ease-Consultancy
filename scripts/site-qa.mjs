@@ -41,22 +41,17 @@ function tags(html, name) {
   return [...html.matchAll(new RegExp("<" + name + "\\b[^>]*>", "gi"))].map(match => match[0]);
 }
 
-function elementById(html, tagName, elementId) {
-  const escapedId = elementId.replace(/[.*+?^${}()|[\]\\]/g, "\\function tags(html, name) {
-  return [...html.matchAll(new RegExp("<" + name + "\\b[^>]*>", "gi"))].map(match => match[0]);
-}
-");
-  const openPattern = new RegExp("<" + tagName + "\\b(?=[^>]*\\bid\\s*=\\s*([\\\"'])" + escapedId + "\\1)[^>]*>", "i");
-  const opening = openPattern.exec(html);
+function navLinksBlock(html) {
+  const opening = /<ul\b[^>]*\bid\s*=\s*(['"])navLinks\1[^>]*>/i.exec(html);
   if (!opening) return "";
-  const tokenPattern = new RegExp("<\\/?"+tagName+"\\b[^>]*>", "gi");
-  tokenPattern.lastIndex = opening.index + opening[0].length;
+  const tagPattern = /<\/?ul\b[^>]*>/gi;
+  tagPattern.lastIndex = opening.index + opening[0].length;
   let depth = 1;
   let token;
-  while ((token = tokenPattern.exec(html))) {
-    if (/^<\\//.test(token[0])) depth -= 1;
-    else if (!/\\/\\s*>$/.test(token[0])) depth += 1;
-    if (depth === 0) return html.slice(opening.index, tokenPattern.lastIndex);
+  while ((token = tagPattern.exec(html))) {
+    if (/^<\//.test(token[0])) depth -= 1;
+    else if (!/\/\s*>$/.test(token[0])) depth += 1;
+    if (depth === 0) return html.slice(opening.index, tagPattern.lastIndex);
   }
   return "";
 }
@@ -145,7 +140,7 @@ function main() {
 
   for (const file of htmlPages) {
     const html = read(file);
-    const primaryNav = elementById(html, "ul", "navLinks");
+    const primaryNav = navLinksBlock(html);
     if (primaryNav && /href\\s*=\\s*["'][^"']*Owner(?:%20|\\s)Profile(?:%20|\\s)Page\\.html/i.test(primaryNav)) {
       FAILURES.push(file + " contains the retired About Owner link in primary navigation.");
     }
