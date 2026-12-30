@@ -56,6 +56,7 @@ function navLinksBlock(html) {
   return "";
 }
 
+
 function meta(html, key, value) {
   return tags(html, "meta").find(tag => attr(tag, key).toLowerCase() === value.toLowerCase()) || "";
 }
@@ -590,6 +591,12 @@ function main() {
   if (!/id=["']serviceInterest["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional service selector.");
   if (!/name=["']phone["'][^>]*type=["']tel["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional phone field.");
   if (!/name=["']source_page["']/.test(contactPage)) FAILURES.push("Contact form is missing source-page attribution.");
+  const contactContextScript = contactPage.indexOf("ease-enquiry-context.js");
+  const contactFormHandler = contactPage.indexOf("ease-form-handler.js");
+  if (contactContextScript < 0) FAILURES.push("Contact page is missing the contextual enquiry prefill script.");
+  if (contactContextScript >= 0 && contactFormHandler >= 0 && contactContextScript > contactFormHandler) {
+    FAILURES.push("Contact enquiry context must initialize before the shared form handler.");
+  }
   if (!/href=["']tel:\+919935479764["']/.test(contactPage)) FAILURES.push("Contact page phone link does not match the published business number.");
   if (/href=["']tel:\+919876543210["']/.test(contactPage)) FAILURES.push("Contact page contains a stale phone link.");
   if (!/wa\.me\/919935479764/.test(contactPage)) FAILURES.push("Contact page is missing its direct WhatsApp contact action.");
@@ -631,6 +638,13 @@ function main() {
     if (!/src=["']ease-ai-assistant\.js(?:\?[^"']*)?["']/.test(calculatorHtml)) {
       FAILURES.push(calculatorFile + " is missing the shared Ease AI Assistant used across the website.");
     }
+  }
+
+  const sharedThemeCss = read("ease-theme-system.css");
+  if (!sharedThemeCss.includes("flex-wrap: wrap !important") ||
+      !sharedThemeCss.includes(".navbar .nav-inner > .nav-links.open") ||
+      !sharedThemeCss.includes(".navbar .nav-links .ease-nav-search input")) {
+    FAILURES.push("Shared mobile navigation must wrap its open menu and keep the heading-search input reachable.");
   }
 
   const searchHelper = read("ease-nav-search.js");
@@ -745,10 +759,12 @@ function main() {
     if (!layoutCss.includes(requiredRule)) FAILURES.push("Shared layout stylesheet is missing rule: " + requiredRule);
   }
   const layoutAuditScript = read("scripts/layout-audit.mjs");
-  if (!layoutAuditScript.includes("sitemap.xml") || !layoutAuditScript.includes("1440") ||
-      !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput") ||
+  const requiredViewportWidths = [320, 375, 430, 768, 1024, 1366, 1920];
+  if (!layoutAuditScript.includes("sitemap.xml") ||
+      requiredViewportWidths.some(width => !layoutAuditScript.includes("width: " + width)) ||
+      !layoutAuditScript.includes("easeNavSearchInput") ||
       !layoutAuditScript.includes("accessibilityWarnings")) {
-    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
+    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage, one or more required viewport widths, or mobile/desktop search checks.");
   }
 
   const updatesPage = htmlMap.get("updates.html") || "";

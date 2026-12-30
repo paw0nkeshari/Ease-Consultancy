@@ -5,11 +5,13 @@ import { chromium } from "playwright";
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
 const IS_LOCAL_PREVIEW = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/?$/i.test(BASE);
 const VIEWPORTS = [
-  { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
-  { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
-  { name: "tablet-portrait", width: 768, height: 1024, touch: true, mobile: false },
-  { name: "tablet-landscape", width: 1024, height: 768, touch: true, mobile: false },
-  { name: "desktop", width: 1440, height: 900, touch: false, mobile: false }
+  { name: "mobile-320", width: 320, height: 740, touch: true, mobile: true },
+  { name: "mobile-375", width: 375, height: 812, touch: true, mobile: true },
+  { name: "mobile-430", width: 430, height: 932, touch: true, mobile: true },
+  { name: "tablet-768", width: 768, height: 1024, touch: true, mobile: false },
+  { name: "tablet-1024", width: 1024, height: 768, touch: true, mobile: false },
+  { name: "desktop-1366", width: 1366, height: 900, touch: false, mobile: false },
+  { name: "desktop-1920", width: 1920, height: 1080, touch: false, mobile: false }
 ];
 const failures = [];
 const spacingWarnings = [];
