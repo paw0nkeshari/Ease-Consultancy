@@ -309,6 +309,7 @@ function main() {
   const sharedNavigation = read("ease-nav-search.js");
   const languageScript = read("ease-language-switch.js");
   const policyText = read("privacy-policy.html");
+  const headingIndexSource = read("heading-search-index.js");
   const cacheBumpSource = read("scripts/bump-asset-cache.mjs");
   const keywordPageCount = (sharedNavigation.match(/^\s*"[^"]+\.html"\s*:/gm) || []).length;
   if (keywordPageCount < 100 || !sharedNavigation.includes('rawSource.filter(entry => entry.file !== "Owner Profile Page.html")')) {
@@ -323,6 +324,13 @@ function main() {
     FAILURES.push("Shared navigation does not load the cache-busted privacy-choice notice.");
   }
 
+
+  if (!sharedNavigation.includes("normalizePrimaryNavigation") ||
+      !sharedNavigation.includes("list.replaceChildren(...linkItems, ...utilityItems)") ||
+      !headingIndexSource.includes('delete window.EASE_HEADING_TITLES["Owner Profile Page.html"]') ||
+      !headingIndexSource.includes('combined.includes("owner profile page.html")')) {
+    FAILURES.push("Every page must use canonical primary navigation, preserve its utility controls and exclude the retired owner page from heading search.");
+  }
   if (!sharedNavigation.includes("ease-language-switch.js?build=20261231-bilingual-v1") ||
       !languageScript.includes('const STORAGE_KEY = "ease-site-language"') ||
       !languageScript.includes("data-ease-language-switch") ||
