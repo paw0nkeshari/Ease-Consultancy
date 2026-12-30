@@ -25,10 +25,12 @@
 - `Accounting.html`: the “Request Custom Quote” CTA now routes to the Accounting & Bookkeeping contact-form context.
 - The static “About Owner” navigation item on those and other pages is not yet globally removed in this branch; that remains an open task.
 
-### 3. Calculator page inconsistency
-- `finance.html` says 26 calculators.
-- `Finance and Loan.html.html` says 38 calculators.
-- Both routes return HTTP 200. The correct canonical calculator experience and actual registered tool count need reconciliation before editing page claims or removing a route.
+### 3. Calculator count reconciliation
+- `finance.html` registers 26 core calculators. Its category navigation and visible directory expose 26 unique calculator IDs; the directory links duplicate those IDs rather than adding new tools.
+- `Finance and Loan.html.html` registers 38 selectable calculator options: the same 26 core calculators plus 12 loan-product variants (Personal, Home, Housing, Loan Against Property, Vehicle, Car, Two-Wheeler, Education, Gold, Agriculture, Equipment Finance and Consumer Durable).
+- The 12 product variants each have a metadata entry, a form-rendering branch and a calculation branch. They share the generic loan repayment engine, so they are product-specific options rather than 12 unique formulas.
+- Static source verification confirms 26/26 canonical IDs are linked in `finance.html` and 38/38 registered IDs are linked in `Finance and Loan.html.html`; both routes return HTTP 200.
+- The two page counts reflect different scopes, not a broken registration mismatch. Keep both routes and their internal links unless a later product decision explicitly consolidates them.
 
 ### 4. Current main-branch responsive QA failure
 - The latest main responsive browser workflow failed.
