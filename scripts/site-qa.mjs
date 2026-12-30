@@ -126,17 +126,17 @@ function main() {
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
   if (!allSet.has("ease-language-switch.js")) FAILURES.push("English/Hindi language-switch script is missing.");
 
-  const updatesPage = read("updates.html");
-  if (!updatesPage.includes("RBI releases the Financial Stability Report, December 2026") ||
-      !updatesPage.includes("Press Release 2026-2027/1810") ||
-      !updatesPage.includes("2026-2027/1800") ||
-      !updatesPage.includes("DRAFT — COMMENTS INVITED") ||
-      !updatesPage.includes("19 Jan 2027") ||
-      !updatesPage.includes("not a final operative amendment") ||
-      !updatesPage.includes("Last checked: 30 Dec 2026")) {
+  const rbiUpdatesPage = read("updates.html");
+  if (!rbiUpdatesPage.includes("RBI releases the Financial Stability Report, December 2026") ||
+      !rbiUpdatesPage.includes("Press Release 2026-2027/1810") ||
+      !rbiUpdatesPage.includes("2026-2027/1800") ||
+      !rbiUpdatesPage.includes("DRAFT — COMMENTS INVITED") ||
+      !rbiUpdatesPage.includes("19 Jan 2027") ||
+      !rbiUpdatesPage.includes("not a final operative amendment") ||
+      !rbiUpdatesPage.includes("Last checked: 30 Dec 2026")) {
     FAILURES.push("Official RBI update cards must include the 30 December FSR and clearly marked 29 December NBFC consultation draft.");
   }
-  if ((updatesPage.match(/<article\b[^>]*class=["']update-row["'][^>]*>/g) || []).length !== 18) {
+  if ((rbiUpdatesPage.match(/<article\b[^>]*class=["']update-row["'][^>]*>/g) || []).length !== 18) {
     FAILURES.push("Business updates page must contain 18 update cards after the new RBI entries are added.");
   }
 
@@ -854,7 +854,7 @@ function main() {
   if (updateCards.length < 13 || clientImpactCards !== updateCards.length) {
     FAILURES.push("Every official business update card must include a scoped client-impact note.");
   }
-  if (!/Last checked:\s*25 Dec 2026/i.test(updatesPage)) {
+  if (!/Last checked:\s*30 Dec 2026/i.test(updatesPage)) {
     FAILURES.push("Business Updates page must retain a dated last-checked label for live-smoke verification.");
   }
 
