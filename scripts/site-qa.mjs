@@ -211,6 +211,7 @@ function main() {
       FAILURES.push(file + " still displays a plain-text email address.");
     }
     const hasPrivacyChoicesLoader =
+      html.includes("ease-nav-search.js?build=nav-search-20261231-globe-loader-v2") ||
       html.includes("ease-nav-search.js?build=nav-search-20261226-tablet-menu-v4") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
@@ -645,6 +646,18 @@ function main() {
       !sharedThemeCss.includes(".navbar .nav-inner > .nav-links.open") ||
       !sharedThemeCss.includes(".navbar .nav-links .ease-nav-search input")) {
     FAILURES.push("Shared mobile navigation must wrap its open menu and keep the heading-search input reachable.");
+  }
+
+  if (!sharedThemeCss.includes(".ease-site-loader .globe") ||
+      !sharedThemeCss.includes("@media (prefers-reduced-motion: reduce)")) {
+    FAILURES.push("Shared theme CSS is missing the responsive globe loader or reduced-motion handling.");
+  }
+  const loaderSource = read("ease-nav-search.js");
+  if (!loaderSource.includes("__EASE_GLOBE_LOADER_INITIALIZED__") ||
+      !loaderSource.includes('role", "status') ||
+      !loaderSource.includes("Loading Ease Consultancy") ||
+      !loaderSource.includes("7000")) {
+    FAILURES.push("Shared navigation script is missing the accessible globe loader or its failsafe timeout.");
   }
 
   const searchHelper = read("ease-nav-search.js");

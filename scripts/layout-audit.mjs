@@ -131,10 +131,41 @@ try {
           const allPadding = values => values.length
             ? Math.min(...values.map(value => Math.min(value[1], value[3])))
             : null;
+          const documentWidth = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
+          const overflowElements = documentWidth > window.innerWidth + 2
+            ? [...document.querySelectorAll("body *")].map(element => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              const parent = element.parentElement;
+              const parentRect = parent?.getBoundingClientRect();
+              return {
+                tag: element.tagName.toLowerCase(),
+                id: element.id || "",
+                className: typeof element.className === "string" ? element.className.trim().slice(0, 100) : "",
+                text: (element.getAttribute("aria-label") || element.textContent || "").trim().replace(/\s+/g, " ").slice(0, 70),
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                scrollWidth: element.scrollWidth,
+                clientWidth: element.clientWidth,
+                position: style.position,
+                display: style.display,
+                flexShrink: style.flexShrink,
+                whiteSpace: style.whiteSpace,
+                overflowX: style.overflowX,
+                parent: parent ? parent.tagName.toLowerCase() + (parent.id ? "#" + parent.id : "") + (typeof parent.className === "string" && parent.className.trim() ? "." + parent.className.trim().replace(/\s+/g, ".").slice(0, 70) : "") : "",
+                parentRight: parentRect ? Math.round(parentRect.right) : null
+              };
+            })
+            .filter(item => item.width > 0 && (item.left < -1 || item.right > window.innerWidth + 1))
+            .sort((a, b) => Math.max(Math.abs(a.left), a.right - window.innerWidth) - Math.max(Math.abs(b.left), b.right - window.innerWidth))
+            .slice(-18)
+            : [];
           return {
             title: document.title,
             width: window.innerWidth,
-            documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+            documentWidth,
+            overflowElements,
             hasMain: Boolean(document.querySelector("main")),
             sectionCount: sectionNodes.length,
             cardCount: cards.length,
@@ -152,7 +183,8 @@ try {
         }
         if (metrics.documentWidth > metrics.width + 2) {
           failures.push(viewport.name + " " + route + " horizontal overflow: " +
-            metrics.documentWidth + "px document on " + metrics.width + "px viewport.");
+            metrics.documentWidth + "px document on " + metrics.width + "px viewport. " +
+            "Elements: " + JSON.stringify(metrics.overflowElements));
         }
         let navigationState = null;
         if (metrics.searchExists) {
