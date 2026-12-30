@@ -821,3 +821,44 @@
   script.dataset.easePrivacyNotice = "true";
   document.head.appendChild(script);
 })();
+
+
+/* From Uiverse.io by JkHuger — accessible site-wide page-load animation. */
+(() => {
+  "use strict";
+  if (window.__EASE_GLOBE_LOADER_INITIALIZED__) return;
+  window.__EASE_GLOBE_LOADER_INITIALIZED__ = true;
+  const startedAt = performance.now();
+
+  const mountLoader = () => {
+    if (!document.body || document.querySelector(".ease-site-loader")) return;
+    const loader = document.createElement("div");
+    loader.className = "ease-site-loader";
+    loader.setAttribute("role", "status");
+    loader.setAttribute("aria-label", "Loading Ease Consultancy");
+    const globeStripes = Array.from({ length: 16 }, () => "<span></span>").join("");
+    loader.innerHTML =
+      '<div class="section-center"><div class="section-path"><div class="globe"><div class="wrapper">' +
+      globeStripes +
+      "</div></div></div></div>";
+    document.body.appendChild(loader);
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      const elapsed = performance.now() - startedAt;
+      window.setTimeout(() => {
+        loader.classList.add("is-hidden");
+        window.setTimeout(() => loader.remove(), 480);
+      }, Math.max(0, 560 - elapsed));
+    };
+
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    window.setTimeout(finish, 7000);
+  };
+
+  if (document.body) mountLoader();
+  else document.addEventListener("DOMContentLoaded", mountLoader, { once: true });
+})();
