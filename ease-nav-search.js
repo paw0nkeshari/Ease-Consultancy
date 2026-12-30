@@ -104,7 +104,8 @@
       { key: "services", label: "Services", href: "services.html" },
       { key: "calculator", label: "Calculator", href: "finance.html" },
       { key: "about", label: "About Us", href: "about.html" },
-      { key: "updates", label: "Business Updates", href: "updates.html" }
+      { key: "updates", label: "Business Updates", href: "updates.html" },
+      { key: "contact", label: "Contact Us", href: "contact.html" }
     ];
     const isList = /^(UL|OL)$/i.test(navLinks.tagName);
     const records = new Map();
@@ -179,6 +180,7 @@
       : currentFile === "finance.html" ? "calculator"
       : currentFile === "about.html" ? "about"
       : currentFile === "updates.html" ? "updates"
+      : currentFile === "contact.html" || currentFile === "consultation-availability.html" ? "contact"
       : "services";
 
     items.forEach(item => {
