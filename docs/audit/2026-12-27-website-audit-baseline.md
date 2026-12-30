@@ -1284,18 +1284,23 @@ For each route: `PASS` means HTTP 200 and visible text extraction only. All othe
 ## Change log for this branch
 
 - Updated three consultation CTA destinations across `Auditing.html` and `Accounting.html`.
+- Removed the retired About Owner item from all 98 affected primary menus; source sweep passed. The change is pending CI/merge and is not yet deployed.
+- Added a regression check for owner-link reintroduction and normalized the six primary navigation links while preserving search, Submit Documents and theme controls.
+- Added the Phase 1 English/Hindi control on core sections with nationwide online wording, reduced-motion support and local-storage disclosure.
+- Refreshed the updates page with official RBI releases dated 30 and 29 December 2026; the NBFC item is clearly labelled as a consultation draft.
+- Reconciled the 26-core / 38-option calculator counts at source level and expanded browser checks.
 - No production deployment was performed.
 - No customer submissions or customer documents were used in testing.
 
 ## Remaining work before final acceptance
 
-1. Remove the legacy “About Owner” primary-menu item from every applicable page and confirm no live nav/search references remain.
-2. Reconcile calculator page duplication and the 26-versus-38 tool count against actual calculator registrations.
-3. Run complete route-level rendered-layout checks at every specified viewport and fix all overflow/spacing issues.
-4. Perform page-by-page visual review of typography, images, cards, buttons, loader, transitions and reduced-motion behavior.
-5. Review all service copy and regulatory claims against current official primary sources; do not invent or assume legal facts.
-6. Test contact and document-submission workflows only through a safe, approved test path; verify storage, sheet entry, success response and notifications independently.
-7. Run WCAG 2.2 AA checks, keyboard and screen-reader checks, Lighthouse/performance checks, and a mandatory second audit.
-8. Merge/deploy only after current-branch checks pass and production smoke tests are run after deployment.
+1. Pass all required CI, browser, website, security and CodeQL checks on the current combined PR before merge; do not bypass branch protection.
+2. Merge the combined remediation only after required checks pass, then verify the cache-bump follow-up PR updates the shared stylesheet, navigation, privacy and language asset versions across all 104 HTML pages.
+3. Run complete route-level rendered-layout checks at every specified viewport and fix all remaining overflow, alignment and spacing defects.
+4. Perform page-by-page visual and content review of typography, images, cards, buttons, animations, legal/regulatory claims and reduced-motion behaviour. The two newest RBI items are sourced; the older regulatory cards still need individual freshness/scope review.
+5. Test contact and document-submission workflows through an approved test path only; verify receipt, storage, spreadsheet entry, success response and notifications independently.
+6. Run WCAG 2.2 AA checks, keyboard and screen-reader checks, Lighthouse/performance checks, and a mandatory second audit.
+7. After a successful merge/deployment, run production smoke tests across all affected pages and verify the Worker/form integrations independently.
 
-**Final status: PARTIAL.** The public page inventory and initial findings are documented. The full visual, content, functional and second-pass audit is not complete.
+**Final status: PARTIAL — source remediation prepared, current-branch CI and production release still pending.** The 102-route inventory is recorded; this is not a claim that all 102 pages have completed a visual, legal, functional and responsive sign-off.
+

@@ -125,6 +125,21 @@ function main() {
   }
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
   if (!allSet.has("ease-language-switch.js")) FAILURES.push("English/Hindi language-switch script is missing.");
+
+  const updatesPage = read("updates.html");
+  if (!updatesPage.includes("RBI releases the Financial Stability Report, December 2026") ||
+      !updatesPage.includes("Press Release 2026-2027/1810") ||
+      !updatesPage.includes("2026-2027/1800") ||
+      !updatesPage.includes("DRAFT — COMMENTS INVITED") ||
+      !updatesPage.includes("19 Jan 2027") ||
+      !updatesPage.includes("not a final operative amendment") ||
+      !updatesPage.includes("Last checked: 30 Dec 2026")) {
+    FAILURES.push("Official RBI update cards must include the 30 December FSR and clearly marked 29 December NBFC consultation draft.");
+  }
+  if ((updatesPage.match(/<article\b[^>]*class=["']update-row["'][^>]*>/g) || []).length !== 18) {
+    FAILURES.push("Business updates page must contain 18 update cards after the new RBI entries are added.");
+  }
+
   if (!allSet.has("scripts/language-switch-browser-qa.mjs")) FAILURES.push("English/Hindi browser QA script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
