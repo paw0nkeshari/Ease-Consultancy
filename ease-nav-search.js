@@ -816,7 +816,7 @@
   window.__EASE_PRIVACY_NOTICE_LOADER__ = true;
   if (document.querySelector('script[data-ease-privacy-notice="true"]')) return;
   const script = document.createElement("script");
-  script.src = "/ease-privacy-consent.js?build=20261222-privacy-choice-v2";
+  script.src = "/ease-privacy-consent.js?build=20261231-privacy-choice-language-v3";
   script.async = true;
   script.dataset.easePrivacyNotice = "true";
   document.head.appendChild(script);
@@ -836,6 +836,7 @@
     loader.className = "ease-site-loader";
     loader.setAttribute("role", "status");
     loader.setAttribute("aria-label", "Loading Ease Consultancy");
+    loader.setAttribute("aria-live", "polite");
     const globeStripes = Array.from({ length: 16 }, () => "<span></span>").join("");
     loader.innerHTML =
       '<div class="section-center"><div class="section-path"><div class="globe"><div class="wrapper">' +
@@ -857,8 +858,22 @@
     if (document.readyState === "complete") finish();
     else window.addEventListener("load", finish, { once: true });
     window.setTimeout(finish, 7000);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && loader.isConnected) loader.remove();
+    }, { once: true });
   };
 
   if (document.body) mountLoader();
   else document.addEventListener("DOMContentLoaded", mountLoader, { once: true });
+})();
+
+/* Load the Phase 1 English/Hindi switch after shared navigation is ready. */
+(() => {
+  "use strict";
+  if (window.__EASE_LANGUAGE_SWITCH_LOADER__) return;
+  window.__EASE_LANGUAGE_SWITCH_LOADER__ = true;
+  const script = document.createElement("script");
+  script.src = "/ease-language-switch.js?build=20261231-bilingual-v1";
+  script.async = true;
+  document.head.appendChild(script);
 })();
