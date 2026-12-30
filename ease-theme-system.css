@@ -3129,6 +3129,7 @@ html body .ease-submit-documents-footer-link,
 html body a.primary,
 html body button.primary,
 html body .cta-box a,
+html body .calculator-directory-jump,
 html body .btn-primary,
 html body .submit,
 html body .ease-feedback-submit,
@@ -3154,6 +3155,7 @@ html body .ease-submit-documents-footer-link::before,
 html body a.primary::before,
 html body button.primary::before,
 html body .cta-box a::before,
+html body .calculator-directory-jump::before,
 html body .btn-primary::before,
 html body .submit::before,
 html body .ease-feedback-submit::before,
@@ -3180,6 +3182,7 @@ html body .ease-submit-documents-footer-link:hover::before,
 html body a.primary:hover::before,
 html body button.primary:hover::before,
 html body .cta-box a:hover::before,
+html body .calculator-directory-jump:hover::before,
 html body .btn-primary:hover::before,
 html body .submit:hover::before,
 html body .ease-feedback-submit:hover::before,
@@ -3193,6 +3196,7 @@ html body .ease-submit-documents-footer-link:hover,
 html body a.primary:hover,
 html body button.primary:hover,
 html body .cta-box a:hover,
+html body .calculator-directory-jump:hover,
 html body .btn-primary:hover,
 html body .submit:hover,
 html body .ease-feedback-submit:hover,
@@ -3211,6 +3215,7 @@ html body .ease-submit-documents-footer-link:active,
 html body a.primary:active,
 html body button.primary:active,
 html body .cta-box a:active,
+html body .calculator-directory-jump:active,
 html body .btn-primary:active,
 html body .submit:active,
 html body .ease-feedback-submit:active,
@@ -3375,5 +3380,42 @@ html body .ease-site-loader.is-hidden { opacity: 0; visibility: hidden; pointer-
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  html body input[type="submit"],
+  html body button[type="submit"],
+  html body .contact-direct a,
+  html body .quick-service-footer-actions a,
+  html body .ease-submit-documents-link,
+  html body .ease-submit-documents-footer-link,
+  html body a.primary,
+  html body button.primary,
+  html body .cta-box a,
+  html body .calculator-directory-jump,
+  html body .btn-primary,
+  html body .submit,
+  html body .ease-feedback-submit,
+  html body #ease-ai-send {
+    transition: none !important;
+    scale: 1 !important;
+  }
+  html body input[type="submit"]::before,
+  html body button[type="submit"]::before,
+  html body .contact-direct a::before,
+  html body .quick-service-footer-actions a::before,
+  html body .ease-submit-documents-link::before,
+  html body .ease-submit-documents-footer-link::before,
+  html body a.primary::before,
+  html body button.primary::before,
+  html body .cta-box a::before,
+  html body .calculator-directory-jump::before,
+  html body .btn-primary::before,
+  html body .submit::before,
+  html body .ease-feedback-submit::before,
+  html body #ease-ai-send::before {
+    transition: none !important;
   }
 }

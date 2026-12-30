@@ -52,7 +52,7 @@ try {
         const resources = performance.getEntriesByType("resource");
         const images = [...document.images];
         const actionButton = document.querySelector(
-          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
+          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-jump[href], main button[type='submit']:not(:disabled)"
         );
         const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
         const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
