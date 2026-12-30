@@ -124,6 +124,8 @@ function main() {
     if (!isWebp) FAILURES.push("Official logo asset must contain a valid RIFF/WEBP image, not merely use a .webp filename.");
   }
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
+  if (!allSet.has("ease-language-switch.js")) FAILURES.push("English/Hindi language-switch script is missing.");
+  if (!allSet.has("scripts/language-switch-browser-qa.mjs")) FAILURES.push("English/Hindi browser QA script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
   if (allSet.has("404.html")) {
@@ -131,7 +133,7 @@ function main() {
     if (/href=["\'][^"\']*ease-theme-system[.]css/i.test(standalone404)) {
       FAILURES.push("Standalone Connection Lost 404 must not import the shared theme stylesheet.");
     }
-    if (!standalone404.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+    if (!standalone404.includes("ease-privacy-consent.js?build=20261231-privacy-choice-language-v3")) {
       FAILURES.push("Standalone Connection Lost 404 is missing the current privacy-consent asset version.");
     }
     if (!standalone404.includes("--bg:#071b17") || !/Connection lost[.]<br>Destination not found[.]/i.test(standalone404)) {
@@ -216,7 +218,7 @@ function main() {
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
       html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
-      html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2");
+      html.includes("ease-privacy-consent.js?build=20261231-privacy-choice-language-v3");
     if (!hasPrivacyChoicesLoader) {
       FAILURES.push(file + " is missing the site-wide privacy choices script.");
     }
@@ -305,6 +307,9 @@ function main() {
   const robots = read("robots.txt");
   const privacyNotice = read("ease-privacy-consent.js");
   const sharedNavigation = read("ease-nav-search.js");
+  const languageScript = read("ease-language-switch.js");
+  const policyText = read("privacy-policy.html");
+  const cacheBumpSource = read("scripts/bump-asset-cache.mjs");
   const keywordPageCount = (sharedNavigation.match(/^\s*"[^"]+\.html"\s*:/gm) || []).length;
   if (keywordPageCount < 100 || !sharedNavigation.includes('rawSource.filter(entry => entry.file !== "Owner Profile Page.html")')) {
     FAILURES.push("Search must include curated page keywords across the public page set and exclude the legacy owner-profile URL.");
@@ -314,9 +319,35 @@ function main() {
       !privacyNotice.includes("Essential only")) {
     FAILURES.push("Privacy-choice notice is missing its essential-storage explanation or preference control.");
   }
-  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261231-privacy-choice-language-v3")) {
     FAILURES.push("Shared navigation does not load the cache-busted privacy-choice notice.");
   }
+
+  if (!sharedNavigation.includes("ease-language-switch.js?build=20261231-bilingual-v1") ||
+      !languageScript.includes('const STORAGE_KEY = "ease-site-language"') ||
+      !languageScript.includes("data-ease-language-switch") ||
+      !languageScript.includes("aria-pressed") ||
+      !languageScript.includes('document.documentElement.lang = "en"')) {
+    FAILURES.push("Phase 1 English/Hindi switch must preserve a device preference and use accessible, section-level language labels.");
+  }
+  if (!languageScript.includes("भारत भर में अकाउंटिंग, GST और टैक्स सहायता") ||
+      !languageScript.includes("भारत भर में ऑनलाइन माध्यम") ||
+      /प्रयागराज में अकाउंटिंग|Civil Lines, Prayagraj|Uttar Pradesh|Allahabad/i.test(languageScript)) {
+    FAILURES.push("Hindi homepage copy must preserve nationwide online service positioning.");
+  }
+  if (!privacyNotice.includes("selected website language") ||
+      !privacyNotice.includes("language choice stays on this device") ||
+      !policyText.includes("ease-site-language")) {
+    FAILURES.push("Privacy notice and policy must disclose local storage of the selected website language.");
+  }
+  if (!cacheBumpSource.includes('"ease-language-switch.js": "20261231-bilingual-v1"') ||
+      !cacheBumpSource.includes('"ease-privacy-consent.js": "20261231-privacy-choice-language-v3"')) {
+    FAILURES.push("Shared asset cache version map is missing the bilingual/privacy versions.");
+  }
+  if (!read("ease-theme-system.css").includes("@media (min-width: 721px) and (max-width: 1100px)")) {
+    FAILURES.push("Tablet navigation must collapse safely when the language control is present.");
+  }
+
   const errorPage = htmlMap.get("404.html") || "";
   if (!/Connection lost/i.test(errorPage) || !/Destination not found/i.test(errorPage) ||
       !/ease-privacy-consent\.js/i.test(errorPage)) {
