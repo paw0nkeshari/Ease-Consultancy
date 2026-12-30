@@ -41,6 +41,26 @@ function tags(html, name) {
   return [...html.matchAll(new RegExp("<" + name + "\\b[^>]*>", "gi"))].map(match => match[0]);
 }
 
+function elementById(html, tagName, elementId) {
+  const escapedId = elementId.replace(/[.*+?^${}()|[\]\\]/g, "\\function tags(html, name) {
+  return [...html.matchAll(new RegExp("<" + name + "\\b[^>]*>", "gi"))].map(match => match[0]);
+}
+");
+  const openPattern = new RegExp("<" + tagName + "\\b(?=[^>]*\\bid\\s*=\\s*([\\\"'])" + escapedId + "\\1)[^>]*>", "i");
+  const opening = openPattern.exec(html);
+  if (!opening) return "";
+  const tokenPattern = new RegExp("<\\/?"+tagName+"\\b[^>]*>", "gi");
+  tokenPattern.lastIndex = opening.index + opening[0].length;
+  let depth = 1;
+  let token;
+  while ((token = tokenPattern.exec(html))) {
+    if (/^<\\//.test(token[0])) depth -= 1;
+    else if (!/\\/\\s*>$/.test(token[0])) depth += 1;
+    if (depth === 0) return html.slice(opening.index, tokenPattern.lastIndex);
+  }
+  return "";
+}
+
 function meta(html, key, value) {
   return tags(html, "meta").find(tag => attr(tag, key).toLowerCase() === value.toLowerCase()) || "";
 }
@@ -125,6 +145,10 @@ function main() {
 
   for (const file of htmlPages) {
     const html = read(file);
+    const primaryNav = elementById(html, "ul", "navLinks");
+    if (primaryNav && /href\\s*=\\s*["'][^"']*Owner(?:%20|\\s)Profile(?:%20|\\s)Page\\.html/i.test(primaryNav)) {
+      FAILURES.push(file + " contains the retired About Owner link in primary navigation.");
+    }
     if (html.includes("<section <div")) FAILURES.push(file + " contains a malformed section opening tag.");
     if (indexablePages.includes(file) || ["404.html", "thank-you.html"].includes(file)) {
       const hasIcon = tags(html, "link").some(tag => attr(tag, "rel").toLowerCase().split(/\s+/).includes("icon"));
