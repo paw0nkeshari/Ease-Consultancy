@@ -141,7 +141,7 @@ function main() {
   for (const file of htmlPages) {
     const html = read(file);
     const primaryNav = navLinksBlock(html);
-    if (primaryNav && /href\\s*=\\s*["'][^"']*Owner(?:%20|\\s)Profile(?:%20|\\s)Page\\.html/i.test(primaryNav)) {
+    if (primaryNav && /href\s*=\s*["'][^"']*Owner(?:%20|\s)Profile(?:%20|\s)Page\.html/i.test(primaryNav)) {
       FAILURES.push(file + " contains the retired About Owner link in primary navigation.");
     }
     if (html.includes("<section <div")) FAILURES.push(file + " contains a malformed section opening tag.");
