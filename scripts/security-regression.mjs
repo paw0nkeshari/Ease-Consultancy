@@ -317,7 +317,7 @@ test("official update links stay accessible on the dedicated updates page", () =
   const visibleCount = updatesPageSource.match(/<p aria-live="polite" class="updates-status" id="updates-status">Showing (\d+) updates\.<\/p>/);
   assert.ok(visibleCount, "dedicated updates page must expose its visible update count");
   assert.equal(Number(visibleCount[1]), links.length, "visible update count must match the number of official update cards");
-  for (const [, accessibleName] of links) assert.match(accessibleName, /^View official update\b/);
+  for (const [, accessibleName] of links) assert.match(accessibleName, /^View official (?:update|RBI press release)\b/);
   assert.match(updatesPageSource, />View official update\s*<i/);
   assert.match(homepageSource, /href="updates\.html"/, "homepage navigation must link to the dedicated updates page");
   assert.doesNotMatch(homepageSource, /class="update-read"/, "homepage must not duplicate the regulatory update cards");
