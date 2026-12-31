@@ -940,3 +940,59 @@
   script.async = true;
   document.head.appendChild(script);
 })();
+
+
+/* Shared scroll UX: gentle reveal and accessible Back to top control. */
+(() => {
+  "use strict";
+  if (window.__EASE_SCROLL_UX_INITIALIZED__) return;
+  window.__EASE_SCROLL_UX_INITIALIZED__ = true;
+  const mountScrollUX = () => {
+    if (!document.body) return;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealTargets = document.querySelectorAll([
+      "main .hero-inner", "main .hero-card", "main .service-card",
+      "main .info-card", "main .form-card", "main .ease-faq-item",
+      "main .about-detail-card", "main .about-focus-card", "main .story",
+      "main .values-card", "main .panel", "main .schedule",
+      "main .ease-bottom-quicklinks"
+    ].join(","));
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -36px 0px", threshold: 0.08 });
+      revealTargets.forEach((element, index) => {
+        if (element.closest("[data-ease-no-reveal]")) return;
+        element.classList.add("ease-scroll-reveal");
+        element.style.setProperty("--ease-reveal-delay", (Math.min(index % 5, 4) * 45) + "ms");
+        observer.observe(element);
+      });
+    }
+    if (!document.getElementById("ease-back-to-top")) {
+      const button = document.createElement("button");
+      button.id = "ease-back-to-top";
+      button.className = "ease-back-to-top";
+      button.type = "button";
+      button.setAttribute("aria-label", "Back to top");
+      button.setAttribute("title", "Back to top");
+      button.innerHTML = '<i class="fa-solid fa-arrow-up" aria-hidden="true"></i><span>Back to top</span>';
+      button.addEventListener("click", () => {
+        const noMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: noMotion ? "auto" : "smooth" });
+      });
+      document.body.appendChild(button);
+      const updateVisibility = () => button.classList.toggle("is-visible", window.scrollY > 420);
+      window.addEventListener("scroll", updateVisibility, { passive: true });
+      updateVisibility();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountScrollUX, { once: true });
+  } else {
+    mountScrollUX();
+  }
+})();
