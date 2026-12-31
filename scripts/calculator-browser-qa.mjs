@@ -18,13 +18,20 @@ try {
   });
   await page.goto(base + "/finance.html", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#tool-body");
+  await page.waitForSelector("#ease-back-to-top");
+  assert.ok(await page.locator(".ease-scroll-reveal").count() > 0, "shared scroll-reveal enhancement should be installed");
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await page.waitForFunction(() => document.querySelector("#ease-back-to-top")?.classList.contains("is-visible"));
+  await page.locator("#ease-back-to-top").click();
+  await page.waitForFunction(() => window.scrollY < 10);
+  passed.push("scroll reveal and accessible back-to-top behaviour");
 
   // All 26 calculator choices must remain available in the four compact category menus.
   const calculatorOptions = page.locator(".nav-dropdown [data-calc-link]");
   const calculatorGroups = page.locator(".nav-dropdown");
   assert.equal(await calculatorOptions.count(), 26, "category navigation must expose all 26 calculator tools");
   assert.equal(await calculatorGroups.count(), 4, "category navigation must retain all four tool groups");
-  assert.equal(await page.locator("#calculator-directory").count(), 0, "duplicate 26-card directory must be removed");
+  assert.equal(await page.locator("#calculator-directory, .calculator-directory").count(), 0, "duplicate calculator directory must be removed");
   await calculatorGroups.first().locator("button").click();
   await page.locator('.nav-dropdown [data-calc-link="foir"]').click();
   await page.waitForFunction(() => document.querySelector("#tool-title")?.textContent === "FOIR Calculator");
