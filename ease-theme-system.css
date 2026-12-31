@@ -3596,3 +3596,91 @@ html body .contact-strip > .btn-primary.btn:visited {
   color: #FFFFFF !important;
   border-color: #294737 !important;
 }
+
+
+/* Ease UI refinement — accessible Uiverse-inspired controls, cards and motion. */
+html body .service-card, html body .info-card, html body .form-card,
+html body .hero-card, html body .ease-faq-item, html body .about-detail-card,
+html body .about-focus-card, html body .story, html body .values-card,
+html body .panel, html body .schedule {
+  border-radius: 20px;
+  transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+html body .hero-card, html body .form-card {
+  background: color-mix(in srgb, var(--theme-surface, #fff) 96%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html body .service-card:hover, html body .info-card:hover,
+  html body .ease-faq-item:hover, html body .about-detail-card:hover,
+  html body .about-focus-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--theme-control-border, #c9b98e);
+    box-shadow: 0 14px 34px rgba(25, 40, 30, .10);
+  }
+}
+html body .form-card .field, html body #tool-body .field { min-width: 0; }
+html body .form-card .field input, html body .form-card .field select,
+html body .form-card .field textarea,
+html body #tool-body input:not([type=checkbox]):not([type=radio]),
+html body #tool-body select, html body #tool-body textarea {
+  min-height: 48px; border-radius: 13px; border-width: 1px;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+html body .form-card .field textarea, html body #tool-body textarea {
+  min-height: 136px; resize: vertical;
+}
+html body .form-card .submit, html body #tool-body .btn,
+html body .calculator-directory-jump {
+  min-height: 46px; border-radius: 13px; letter-spacing: .01em;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html body .form-card .submit:hover, html body #tool-body .btn:hover,
+  html body .calculator-directory-jump:hover {
+    transform: translateY(-2px); box-shadow: 0 12px 24px rgba(25, 40, 30, .16);
+  }
+}
+html body .calculator-category-nav .dropdown-menu {
+  max-height: min(68vh, 520px); overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin;
+}
+html body .calculator-category-nav .dropdown-menu a {
+  min-height: 44px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; padding: 10px 12px; line-height: 1.35;
+}
+html body .calculator-category-nav .nav-dropdown > button { min-height: 44px; }
+html body #calculator-workspace, html body #tool-body, html body #schedule-box { scroll-margin-top: 24px; }
+.ease-scroll-reveal {
+  opacity: 0; transform: translate3d(0, 16px, 0);
+  transition: opacity .52s ease, transform .52s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--ease-reveal-delay, 0ms);
+}
+.ease-scroll-reveal.is-visible { opacity: 1; transform: none; }
+.ease-back-to-top {
+  position: fixed; z-index: 1200;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-width: 48px; min-height: 48px; padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.24); border-radius: 999px;
+  background: var(--theme-primary-bg, #294737);
+  color: var(--theme-primary-fg, #fff);
+  box-shadow: 0 9px 26px rgba(0,0,0,.22);
+  font: 800 13px/1 "DM Sans", sans-serif; cursor: pointer;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(9px);
+  transition: opacity .2s ease, visibility .2s ease, transform .2s ease, filter .2s ease;
+}
+.ease-back-to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.ease-back-to-top:hover { filter: brightness(1.12); }
+.ease-back-to-top:focus-visible { outline: 3px solid var(--theme-focus, #b28a45); outline-offset: 4px; }
+@media (max-width: 600px) {
+  .ease-back-to-top { right: max(14px, env(safe-area-inset-right)); bottom: calc(88px + env(safe-area-inset-bottom)); min-height: 46px; padding: 0 14px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ease-scroll-reveal, .ease-scroll-reveal.is-visible, .ease-back-to-top,
+  html body .service-card, html body .info-card, html body .form-card,
+  html body .hero-card, html body .ease-faq-item, html body .about-detail-card,
+  html body .about-focus-card { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
+}
