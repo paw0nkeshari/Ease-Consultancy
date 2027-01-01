@@ -48,8 +48,8 @@ try {
   });
   const translatedIntro = (await aboutIntro.textContent()).trim();
   assert.notEqual(translatedIntro, savedEnglishIntro.trim());
-  assert.ok((await page.locator(".hero-card > p").textContent()).includes("व्यावहारिक सहायता"), "About hero card should use the aligned Hindi description");
-  assert.ok(!(await page.locator(".hero-card > p").textContent()).includes("स्थापना"), "About hero card must not reintroduce the old unverified foundation claim");
+  assert.ok((await page.locator(".hero-card > p:not(.stats-note)").textContent()).includes("व्यावहारिक सहायता"), "About hero card should use the aligned Hindi description");
+  assert.ok(!(await page.locator(".hero-card > p:not(.stats-note)").textContent()).includes("स्थापना"), "About hero card must not reintroduce the old unverified foundation claim");
   assert.ok((await page.locator(".story h3").textContent()).includes("व्यावसायिक"), "About story heading should translate");
   assert.ok((await page.evaluate(() => getComputedStyle(document.body).fontFamily)).includes("Noto Sans Devanagari"), "Hindi content should use the Devanagari font fallback stack");
   await languageButton.click();
