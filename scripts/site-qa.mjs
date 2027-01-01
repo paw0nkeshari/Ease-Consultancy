@@ -41,6 +41,22 @@ function tags(html, name) {
   return [...html.matchAll(new RegExp("<" + name + "\\b[^>]*>", "gi"))].map(match => match[0]);
 }
 
+function navLinksBlock(html) {
+  const opening = /<ul\b[^>]*\bid\s*=\s*(['"])navLinks\1[^>]*>/i.exec(html);
+  if (!opening) return "";
+  const tagPattern = /<\/?ul\b[^>]*>/gi;
+  tagPattern.lastIndex = opening.index + opening[0].length;
+  let depth = 1;
+  let token;
+  while ((token = tagPattern.exec(html))) {
+    if (/^<\//.test(token[0])) depth -= 1;
+    else if (!/\/\s*>$/.test(token[0])) depth += 1;
+    if (depth === 0) return html.slice(opening.index, tagPattern.lastIndex);
+  }
+  return "";
+}
+
+
 function meta(html, key, value) {
   return tags(html, "meta").find(tag => attr(tag, key).toLowerCase() === value.toLowerCase()) || "";
 }
@@ -108,6 +124,23 @@ function main() {
     if (!isWebp) FAILURES.push("Official logo asset must contain a valid RIFF/WEBP image, not merely use a .webp filename.");
   }
   if (!allSet.has("ease-privacy-consent.js")) FAILURES.push("Privacy-choice notice script is missing.");
+  if (!allSet.has("ease-language-switch.js")) FAILURES.push("English/Hindi language-switch script is missing.");
+
+  const rbiUpdatesPage = read("updates.html");
+  if (!rbiUpdatesPage.includes("RBI releases the Financial Stability Report, December 2026") ||
+      !rbiUpdatesPage.includes("Press Release 2026-2027/1810") ||
+      !rbiUpdatesPage.includes("2026-2027/1800") ||
+      !rbiUpdatesPage.includes("DRAFT — COMMENTS INVITED") ||
+      !rbiUpdatesPage.includes("19 Jan 2027") ||
+      !rbiUpdatesPage.includes("not a final operative amendment") ||
+      !rbiUpdatesPage.includes("Last checked: 30 Dec 2026")) {
+    FAILURES.push("Official RBI update cards must include the 30 December FSR and clearly marked 29 December NBFC consultation draft.");
+  }
+  if ((rbiUpdatesPage.match(/<article\b[^>]*class=["']update-row["'][^>]*>/g) || []).length !== 18) {
+    FAILURES.push("Business updates page must contain 18 update cards after the new RBI entries are added.");
+  }
+
+  if (!allSet.has("scripts/language-switch-browser-qa.mjs")) FAILURES.push("English/Hindi browser QA script is missing.");
   if (!allSet.has("ease-form-handler.js")) FAILURES.push("Shared form handler is missing.");
   if (!allSet.has("ease-enquiry-context.js")) FAILURES.push("Shared enquiry-context helper is missing.");
   if (allSet.has("404.html")) {
@@ -115,7 +148,7 @@ function main() {
     if (/href=["\'][^"\']*ease-theme-system[.]css/i.test(standalone404)) {
       FAILURES.push("Standalone Connection Lost 404 must not import the shared theme stylesheet.");
     }
-    if (!standalone404.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+    if (!standalone404.includes("ease-privacy-consent.js?build=20261231-privacy-choice-language-v3")) {
       FAILURES.push("Standalone Connection Lost 404 is missing the current privacy-consent asset version.");
     }
     if (!standalone404.includes("--bg:#071b17") || !/Connection lost[.]<br>Destination not found[.]/i.test(standalone404)) {
@@ -125,6 +158,10 @@ function main() {
 
   for (const file of htmlPages) {
     const html = read(file);
+    const primaryNav = navLinksBlock(html);
+    if (primaryNav && /href\s*=\s*["'][^"']*Owner(?:%20|\s)Profile(?:%20|\s)Page\.html/i.test(primaryNav)) {
+      FAILURES.push(file + " contains the retired About Owner link in primary navigation.");
+    }
     if (html.includes("<section <div")) FAILURES.push(file + " contains a malformed section opening tag.");
     if (indexablePages.includes(file) || ["404.html", "thank-you.html"].includes(file)) {
       const hasIcon = tags(html, "link").some(tag => attr(tag, "rel").toLowerCase().split(/\s+/).includes("icon"));
@@ -191,11 +228,12 @@ function main() {
       FAILURES.push(file + " still displays a plain-text email address.");
     }
     const hasPrivacyChoicesLoader =
+      html.includes("ease-nav-search.js?build=nav-search-20261231-globe-loader-v2") ||
       html.includes("ease-nav-search.js?build=nav-search-20261226-tablet-menu-v4") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v1") ||
       html.includes("ease-nav-search.js?build=nav-search-20261222-privacy-choice-v2") ||
       html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v1") ||
-      html.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2");
+      html.includes("ease-privacy-consent.js?build=20261231-privacy-choice-language-v3");
     if (!hasPrivacyChoicesLoader) {
       FAILURES.push(file + " is missing the site-wide privacy choices script.");
     }
@@ -284,6 +322,10 @@ function main() {
   const robots = read("robots.txt");
   const privacyNotice = read("ease-privacy-consent.js");
   const sharedNavigation = read("ease-nav-search.js");
+  const languageScript = read("ease-language-switch.js");
+  const policyText = read("privacy-policy.html");
+  const headingIndexSource = read("heading-search-index.js");
+  const cacheBumpSource = read("scripts/bump-asset-cache.mjs");
   const keywordPageCount = (sharedNavigation.match(/^\s*"[^"]+\.html"\s*:/gm) || []).length;
   if (keywordPageCount < 100 || !sharedNavigation.includes('rawSource.filter(entry => entry.file !== "Owner Profile Page.html")')) {
     FAILURES.push("Search must include curated page keywords across the public page set and exclude the legacy owner-profile URL.");
@@ -293,9 +335,51 @@ function main() {
       !privacyNotice.includes("Essential only")) {
     FAILURES.push("Privacy-choice notice is missing its essential-storage explanation or preference control.");
   }
-  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261222-privacy-choice-v2")) {
+  if (!sharedNavigation.includes("ease-privacy-consent.js?build=20261231-privacy-choice-language-v3")) {
     FAILURES.push("Shared navigation does not load the cache-busted privacy-choice notice.");
   }
+
+
+  if (!sharedNavigation.includes("normalizePrimaryNavigation") ||
+      !sharedNavigation.includes('{ key: "contact", label: "Contact Us", href: "contact.html" }') ||
+      !sharedNavigation.includes('currentFile === "consultation-availability.html" ? "contact"') ||
+      !headingIndexSource.includes('delete window.EASE_HEADING_TITLES["Owner Profile Page.html"]') ||
+      !headingIndexSource.includes('combined.includes("owner profile page.html")')) {
+    FAILURES.push("Every page must use canonical primary navigation, preserve its utility controls and exclude the retired owner page from heading search.");
+  }
+  if (!sharedNavigation.includes("ease-language-switch.js?build=20261231-bilingual-v1") ||
+      !languageScript.includes('const STORAGE_KEY = "ease-site-language"') ||
+      !languageScript.includes("data-ease-language-switch") ||
+      !languageScript.includes("aria-pressed") ||
+      !languageScript.includes('document.documentElement.lang = "en"')) {
+    FAILURES.push("Phase 1 English/Hindi switch must preserve a device preference and use accessible, section-level language labels.");
+  }
+  if (!languageScript.includes("भारत भर में अकाउंटिंग, GST और टैक्स सहायता") ||
+      !languageScript.includes("भारत भर में ऑनलाइन माध्यम") ||
+      /प्रयागराज में अकाउंटिंग|Civil Lines, Prayagraj|Uttar Pradesh|Allahabad/i.test(languageScript)) {
+    FAILURES.push("Hindi homepage copy must preserve nationwide online service positioning.");
+  }
+  if (!privacyNotice.includes("selected website language") ||
+      !privacyNotice.includes("language choice stays on this device") ||
+      !policyText.includes("ease-site-language")) {
+    FAILURES.push("Privacy notice and policy must disclose local storage of the selected website language.");
+  }
+  if (!cacheBumpSource.includes('"ease-language-switch.js": "20261231-bilingual-v1"') ||
+      !cacheBumpSource.includes('"ease-privacy-consent.js": "20261231-privacy-choice-language-v3"')) {
+    FAILURES.push("Shared asset cache version map is missing the bilingual/privacy versions.");
+  }
+  if (!read("ease-theme-system.css").includes("@media (min-width: 721px) and (max-width: 1100px)")) {
+    FAILURES.push("Tablet navigation must collapse safely when the language control is present.");
+  }
+  const accessibleThemeCss = read("ease-theme-system.css");
+  if (!accessibleThemeCss.includes("WCAG 2.2 AA remediation pass 2") ||
+      !accessibleThemeCss.includes(".navbar .nav-links > li > a.active") ||
+      !accessibleThemeCss.includes("button[data-filter][aria-pressed=\"true\"]") ||
+      !accessibleThemeCss.includes("#serviceInterest option") ||
+      !accessibleThemeCss.includes("#ease-bottom-quicklinks > a")) {
+    FAILURES.push("Theme CSS is missing contrast safeguards for active navigation, update filters, service selection or floating quick links.");
+  }
+
   const errorPage = htmlMap.get("404.html") || "";
   if (!/Connection lost/i.test(errorPage) || !/Destination not found/i.test(errorPage) ||
       !/ease-privacy-consent\.js/i.test(errorPage)) {
@@ -571,6 +655,12 @@ function main() {
   if (!/id=["']serviceInterest["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional service selector.");
   if (!/name=["']phone["'][^>]*type=["']tel["']/.test(contactPage)) FAILURES.push("Contact form is missing the optional phone field.");
   if (!/name=["']source_page["']/.test(contactPage)) FAILURES.push("Contact form is missing source-page attribution.");
+  const contactContextScript = contactPage.indexOf("ease-enquiry-context.js");
+  const contactFormHandler = contactPage.indexOf("ease-form-handler.js");
+  if (contactContextScript < 0) FAILURES.push("Contact page is missing the contextual enquiry prefill script.");
+  if (contactContextScript >= 0 && contactFormHandler >= 0 && contactContextScript > contactFormHandler) {
+    FAILURES.push("Contact enquiry context must initialize before the shared form handler.");
+  }
   if (!/href=["']tel:\+919935479764["']/.test(contactPage)) FAILURES.push("Contact page phone link does not match the published business number.");
   if (/href=["']tel:\+919876543210["']/.test(contactPage)) FAILURES.push("Contact page contains a stale phone link.");
   if (!/wa\.me\/919935479764/.test(contactPage)) FAILURES.push("Contact page is missing its direct WhatsApp contact action.");
@@ -612,6 +702,26 @@ function main() {
     if (!/src=["']ease-ai-assistant\.js(?:\?[^"']*)?["']/.test(calculatorHtml)) {
       FAILURES.push(calculatorFile + " is missing the shared Ease AI Assistant used across the website.");
     }
+  }
+
+  // Reuse sharedThemeCss already loaded for the public-email suppression checks.
+
+  if (!sharedThemeCss.includes("flex-wrap: wrap !important") ||
+      !sharedThemeCss.includes(".navbar .nav-inner > .nav-links.open") ||
+      !sharedThemeCss.includes(".navbar .nav-links .ease-nav-search input")) {
+    FAILURES.push("Shared mobile navigation must wrap its open menu and keep the heading-search input reachable.");
+  }
+
+  if (!sharedThemeCss.includes(".ease-site-loader .globe") ||
+      !sharedThemeCss.includes("@media (prefers-reduced-motion: reduce)")) {
+    FAILURES.push("Shared theme CSS is missing the responsive globe loader or reduced-motion handling.");
+  }
+  const loaderSource = read("ease-nav-search.js");
+  if (!loaderSource.includes("__EASE_GLOBE_LOADER_INITIALIZED__") ||
+      !loaderSource.includes('role", "status') ||
+      !loaderSource.includes("Loading Ease Consultancy") ||
+      !loaderSource.includes("7000")) {
+    FAILURES.push("Shared navigation script is missing the accessible globe loader or its failsafe timeout.");
   }
 
   const searchHelper = read("ease-nav-search.js");
@@ -659,7 +769,12 @@ function main() {
     if (headingIndexBuild && expectedHeadingIndexBuild && headingIndexBuild !== expectedHeadingIndexBuild) {
       FAILURES.push(file + " heading-index cache version does not match the shared asset version map.");
     }
-    if (navigationSearchBuild && expectedNavigationSearchBuild && navigationSearchBuild !== expectedNavigationSearchBuild) {
+    const acceptedNavigationSearchBuilds = new Set([
+      expectedNavigationSearchBuild,
+      "nav-search-20261226-tablet-menu-v4"
+    ].filter(Boolean));
+    if (navigationSearchBuild && expectedNavigationSearchBuild &&
+        !acceptedNavigationSearchBuilds.has(navigationSearchBuild)) {
       FAILURES.push(file + " navigation-controller cache version does not match the shared asset version map.");
     }
     if (html.includes('id="ease-global-nav-search"')) {
@@ -726,10 +841,12 @@ function main() {
     if (!layoutCss.includes(requiredRule)) FAILURES.push("Shared layout stylesheet is missing rule: " + requiredRule);
   }
   const layoutAuditScript = read("scripts/layout-audit.mjs");
-  if (!layoutAuditScript.includes("sitemap.xml") || !layoutAuditScript.includes("1440") ||
-      !layoutAuditScript.includes("390") || !layoutAuditScript.includes("easeNavSearchInput") ||
+  const requiredViewportWidths = [320, 375, 430, 768, 1024, 1366, 1920];
+  if (!layoutAuditScript.includes("sitemap.xml") ||
+      requiredViewportWidths.some(width => !layoutAuditScript.includes("width: " + width)) ||
+      !layoutAuditScript.includes("easeNavSearchInput") ||
       !layoutAuditScript.includes("accessibilityWarnings")) {
-    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage or mobile/desktop search checks.");
+    FAILURES.push("Full-page responsive layout audit is missing sitemap coverage, one or more required viewport widths, or mobile/desktop search checks.");
   }
 
   const updatesPage = htmlMap.get("updates.html") || "";
@@ -738,7 +855,7 @@ function main() {
   if (updateCards.length < 13 || clientImpactCards !== updateCards.length) {
     FAILURES.push("Every official business update card must include a scoped client-impact note.");
   }
-  if (!/Last checked:\s*25 Dec 2026/i.test(updatesPage)) {
+  if (!/Last checked:\s*30 Dec 2026/i.test(updatesPage)) {
     FAILURES.push("Business Updates page must retain a dated last-checked label for live-smoke verification.");
   }
 

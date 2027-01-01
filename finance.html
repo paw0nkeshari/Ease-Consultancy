@@ -1063,14 +1063,65 @@ body.dark .calculator-directory-group h3{color:#fff}
 @media(prefers-reduced-motion:reduce){.calculator-directory-jump,.calculator-directory-jump i:last-child{transition:none}.calculator-directory-jump:hover{transform:none}}
 </style>
 
-<link rel="stylesheet" href="ease-theme-system.css?build=20261227-uiverse-gold-buttons-v1">
+<link rel="stylesheet" href="ease-theme-system.css?build=20261231-accessible-ui-refine-v1">
+
+<style id="ease-calculator-hero-responsive">
+/* Keep the Uiverse-inspired workflow summary visible on laptop, tablet and phone. */
+@media (max-width: 980px) {
+  html body .hero-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+    gap: 28px;
+  }
+  html body .hero-card {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0;
+  }
+}
+@media (max-width: 760px) {
+  html body .hero {
+    padding: 42px 18px 46px;
+    margin: 0 -18px 22px;
+  }
+  html body .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 23px;
+  }
+  html body .hero-inner > div:first-child { min-width: 0; }
+  html body .hero-card {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  html body .hero-card-icon { width: 58px; height: 58px; }
+  html body .hero-card h3 { font-size: clamp(19px, 5vw, 22px); }
+  html body .hero-card p { font-size: 14px; }
+  html body .calculator-directory-jump { max-width: 100%; }
+}
+@media (max-width: 420px) {
+  html body .hero { padding: 34px 14px 38px; margin: 0 -14px 18px; }
+  html body .hero-card { padding: 20px; border-radius: 21px; }
+  html body .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  html body .stat { min-width: 0; padding: 10px 6px; }
+  html body .stat strong { font-size: 18px; }
+  html body .stat span { font-size: 10px; line-height: 1.3; }
+  html body .hero p { font-size: 14px; line-height: 1.65; }
+}
+</style>
+
 </head><body><div class="topbar"><span><i class="fa-solid fa-circle-check"></i> Lending, credit &amp; financial calculation tools</span><span><i class="fa-solid fa-calendar"></i> 2026 Edition</span></div>
 <nav class="navbar">
 <div class="nav-inner">
 <a class="brand" href="index.html"><span class="brand-mark"><i class="fa-solid fa-chart-line"></i></span><span class="brand-copy"><span>Ease Consultancy</span><small>ACCOUNTING • TAX • ADVISORY</small></span></a>
 <button aria-expanded="false" aria-label="Open menu" class="menu-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
 <ul class="nav-links" id="navLinks">
-<li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a class="active" href="finance.html">Calculator</a></li><li><a href="Owner Profile Page.html">About Owner</a></li><li><a href="about.html">About Us</a></li><li><a href="updates.html">Business Updates</a></li>
+<li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a class="active" href="finance.html">Calculator</a></li><li><a href="about.html">About Us</a></li><li><a href="updates.html">Business Updates</a></li>
 <li class="ease-nav-search-item">
 <div class="ease-nav-search"><i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
 <input aria-label="Search website headings" autocomplete="off" id="easeNavSearchInput" placeholder="Search page headings…" type="search"/>
@@ -1082,70 +1133,8 @@ body.dark .calculator-directory-group h3{color:#fff}
 <div class="group-label">Credit Assessment</div><a data-calc-link="foir" href="#suite">FOIR Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="eligibility" href="#suite">Loan Eligibility <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="ltv" href="#suite">LTV Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="dscr" href="#suite">DSCR Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="dti" href="#suite">DTI Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="collateral" href="#suite">Collateral Coverage <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Loan Calculators <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu">
 <div class="group-label">Loan Tools</div><a data-calc-link="preemi" href="#suite">Pre-EMI Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="emi" href="#suite">EMI &amp; Amortization <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="rps" href="#suite">Repayment Schedule Generator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="prepayment" href="#suite">Prepayment <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="balance" href="#suite">Balance Transfer <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="foreclosure" href="#suite">Foreclosure <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="renewal" href="#suite">Loan Renewal <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="compare" href="#suite">Loan Comparison <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="affordability" href="#suite">Loan Affordability <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="interest" href="#suite">Interest Calculator <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Personal Finance <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu">
 <div class="group-label">Personal Calculators</div><a data-calc-link="pf" href="#suite">PF Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="esic" href="#suite">ESIC Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="mutual" href="#suite">Mutual Fund Calculator <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="salary" href="#suite">Salary / Take-Home <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="gratuity" href="#suite">Gratuity Calculator <i class="fa-solid fa-arrow-right"></i></a></div></li><li class="nav-dropdown"><button type="button">Business &amp; Finance <i class="fa-solid fa-chevron-down"></i></button><div class="dropdown-menu"><div class="group-label">Business tools</div><a data-calc-link="business" href="#suite">Business Loan <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="de" href="#suite">Debt-to-Equity <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="bounce" href="#suite">Bounce &amp; Collection <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="overdue" href="#suite">Overdue &amp; Penal Interest <i class="fa-solid fa-arrow-right"></i></a><a data-calc-link="working" href="#suite">Working Capital <i class="fa-solid fa-arrow-right"></i></a></div></li></ul></div></nav>
-<main class="container"><section class="hero" id="suite"><div class="hero-inner"><div><span class="eyebrow"><i class="fa-solid fa-layer-group"></i> Finance &amp; Lending Tools</span><h1 id="calculate-with-clarity">Calculate with <span>clarity.</span></h1><p>A professional workspace for loan, credit and repayment calculations. All business inputs remain manual; the system calculates only the derived results and schedules.</p><a class="calculator-directory-jump" href="#calculator-directory"><i class="fa-solid fa-grid-2" aria-hidden="true"></i> Browse all calculators <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a></div><div class="hero-card"><div class="hero-card-icon"><i class="fa-solid fa-calculator"></i></div><h3 id="one-suite-every-lending-workflow">One suite. Every lending workflow.</h3><p>Select any tool from the complete list of 26 calculators below. Enter your actual figures to generate detailed results, repayment schedules and exports.</p><div class="stats"><div class="stat"><strong>26</strong><span>Calculators</span></div><div class="stat"><strong>4</strong><span>Tool groups</span></div><div class="stat"><strong>CSV</strong><span>Schedule export</span></div></div></div></div></section>
-<section class="calculator-directory" id="calculator-directory" aria-labelledby="calculator-directory-title">
-  <div class="calculator-directory-head">
-    <div>
-      <span class="calculator-directory-kicker"><i class="fa-solid fa-grid-2" aria-hidden="true"></i> Calculator library</span>
-      <h2 id="calculator-directory-title">All 26 Calculators</h2>
-      <p>Choose any tool below. All calculator options are visible here and grouped by workflow.</p>
-    </div>
-    <span class="calculator-directory-total"><strong>26</strong> tools · 4 groups</span>
-  </div>
-  <div class="calculator-directory-groups">
-
-    <section class="calculator-directory-group" aria-labelledby="calculator-group-credit">
-      <header><span class="calculator-directory-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><div><h3 id="calculator-group-credit">Credit & Underwriting</h3><small>6 tools</small></div></header>
-      <div class="calculator-directory-list">
-        <button type="button" class="calculator-directory-link" data-calc-link="foir"><span>FOIR Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="eligibility"><span>Loan Eligibility</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="ltv"><span>LTV Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="dscr"><span>DSCR Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="dti"><span>Debt-to-Income</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="collateral"><span>Collateral Coverage</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-      </div>
-    </section>
-
-    <section class="calculator-directory-group" aria-labelledby="calculator-group-loan">
-      <header><span class="calculator-directory-icon"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i></span><div><h3 id="calculator-group-loan">Loan Calculators</h3><small>10 tools</small></div></header>
-      <div class="calculator-directory-list">
-        <button type="button" class="calculator-directory-link" data-calc-link="preemi"><span>Pre-EMI Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="emi"><span>EMI & Amortization</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="rps"><span>Repayment Schedule Generator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="affordability"><span>Loan Affordability</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="prepayment"><span>Prepayment</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="balance"><span>Balance Transfer</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="compare"><span>Loan Comparison</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="foreclosure"><span>Foreclosure</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="renewal"><span>Loan Renewal</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="interest"><span>Interest Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-      </div>
-    </section>
-
-    <section class="calculator-directory-group" aria-labelledby="calculator-group-personal">
-      <header><span class="calculator-directory-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span><div><h3 id="calculator-group-personal">Personal Finance</h3><small>5 tools</small></div></header>
-      <div class="calculator-directory-list">
-        <button type="button" class="calculator-directory-link" data-calc-link="pf"><span>PF Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="esic"><span>ESIC Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="mutual"><span>Mutual Fund Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="salary"><span>Salary / Take-Home</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="gratuity"><span>Gratuity Calculator</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-      </div>
-    </section>
-
-    <section class="calculator-directory-group" aria-labelledby="calculator-group-business">
-      <header><span class="calculator-directory-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span><div><h3 id="calculator-group-business">Business & Finance</h3><small>5 tools</small></div></header>
-      <div class="calculator-directory-list">
-        <button type="button" class="calculator-directory-link" data-calc-link="business"><span>Business Loan</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="de"><span>Debt-to-Equity</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="bounce"><span>Bounce & Collection</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="overdue"><span>Overdue & Penal Interest</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" class="calculator-directory-link" data-calc-link="working"><span>Working Capital</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-      </div>
-    </section>
-  </div>
-</section>
-<div class="shell"><div class="main"><section class="panel"><div class="panel-head"><div><div class="kicker">Manual Input Engine</div><h2 id="tool-title">Pre-EMI Calculator</h2><div class="panel-desc" id="tool-desc"></div></div><div class="version">₹ Indian Format</div></div><div id="tool-body"></div></section><section class="schedule hidden" id="schedule-box"><div class="schedule-head"><div><b id="schedule-title">Repayment Schedule</b><div class="schedule-note" id="schedule-note"></div></div><div class="actions"><button class="btn secondary" id="download-csv">Download CSV</button></div></div><div class="table-wrap"><table id="schedule-table"><thead></thead><tbody></tbody></table></div></section>
+<main class="container"><section class="hero" id="suite"><div class="hero-inner"><div><span class="eyebrow"><i class="fa-solid fa-layer-group"></i> Finance &amp; Lending Tools</span><h1 id="calculate-with-clarity">Calculate with <span>clarity.</span></h1><p>A professional workspace for loan, credit and repayment calculations. All business inputs remain manual; the system calculates only the derived results and schedules.</p><a class="calculator-directory-jump" href="#calculator-workspace"><i class="fa-solid fa-grid-2" aria-hidden="true"></i> Open calculator workspace <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a></div><div class="hero-card"><div class="hero-card-icon"><i class="fa-solid fa-calculator"></i></div><h3 id="one-suite-every-lending-workflow">One suite. Every lending workflow.</h3><p>Select a tool from one of the four calculator categories in the navigation above. Enter your actual figures to generate detailed results, repayment schedules and exports.</p><div class="stats"><div class="stat"><strong>26</strong><span>Calculators</span></div><div class="stat"><strong>4</strong><span>Tool groups</span></div><div class="stat"><strong>CSV</strong><span>Schedule export</span></div></div></div></div></section>
+<div class="shell" id="calculator-workspace"><div class="main"><section class="panel"><div class="panel-head"><div><div class="kicker">Manual Input Engine</div><h2 id="tool-title">Pre-EMI Calculator</h2><div class="panel-desc" id="tool-desc"></div></div><div class="version">₹ Indian Format</div></div><div id="tool-body"></div></section><section class="schedule hidden" id="schedule-box"><div class="schedule-head"><div><b id="schedule-title">Repayment Schedule</b><div class="schedule-note" id="schedule-note"></div></div><div class="actions"><button class="btn secondary" id="download-csv">Download CSV</button></div></div><div class="table-wrap"><table id="schedule-table"><thead></thead><tbody></tbody></table></div></section>
 <div class="ease-vintage-note"><strong>Service information note:</strong> This page provides general guidance, not a substitute for a case-specific review. Statutory rules, forms, thresholds, fees and deadlines can change; confirm the latest position from the relevant official portal before acting. <span></span></div>
 <section aria-labelledby="ease-faq-title">
 <div class="ease-faq-head">
@@ -1633,7 +1622,7 @@ __menu.addEventListener('click',()=>{__links.classList.toggle('open');__menu.inn
 })();
 </script>
 <script src="heading-search-index.js?build=nav-search-20261226-service-scopes-v3"></script>
-<script src="ease-nav-search.js?build=nav-search-20261226-tablet-menu-v4"></script>
+<script src="ease-privacy-consent.js?build=20261231-privacy-choice-language-v3"></script><script src="ease-nav-search.js?build=nav-search-20261231-globe-loader-v2"></script>
 <script id="ease-global-contact-toggle">
 (()=>{
  const root=document.getElementById("ease-contact-cta");

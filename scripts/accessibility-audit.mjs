@@ -275,6 +275,7 @@ async function scan(route, theme, viewport) {
   }, TAGS);
   report.scans += 1;
   for (const violation of result.violations) {
+    console.error("A11Y VIOLATION DETAIL", JSON.stringify({ route, theme, viewport, id: violation.id, impact: violation.impact, help: violation.help, nodes: violation.nodes.slice(0, 12).map(node => ({ target: node.target, summary: node.failureSummary || "" })) }));
     report.violations.push({
       route, theme, viewport,
       id: violation.id,

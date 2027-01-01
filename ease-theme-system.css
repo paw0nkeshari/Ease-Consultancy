@@ -3039,3 +3039,686 @@ html body.midnight:not(.dark),
 html body.theme-midnight:not(.dark) {
   --ease-uiverse-button-accent: #D2B06C;
 }
+
+/* Quick-action tablet overflow correction. */
+
+
+/* Compact action sizing at tablet widths prevents the homepage quick-action
+   group from widening its flex parent while preserving the Uiverse hover. */
+@media (max-width: 820px) {
+  html body main .quick-service-footer {
+    flex-wrap: wrap;
+  }
+  html body main .quick-service-footer > p {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  html body main .quick-service-footer-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  html body main .quick-service-footer-actions > a[href] {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 8px 13px !important;
+    font-size: 13px !important;
+    white-space: normal;
+    scale: 1;
+  }
+  html body main .quick-service-footer-actions > a[href]:hover,
+  html body main .quick-service-footer-actions > a[href]:focus-visible {
+    scale: 1.03;
+  }
+}
+@media (max-width: 620px) {
+  html body main .quick-service-footer-actions > a[href] {
+    width: 100%;
+    padding: 8px 10px !important;
+  }
+}
+
+/* homepage tablet footer shrink constraints */
+
+/* Keep the homepage footer action row shrinkable at tablet widths. */
+@media (max-width: 820px) {
+  html body main .quick-service-footer {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html body main .quick-service-footer > p {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  html body main .quick-service-footer-actions {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  html body main .quick-service-footer-actions > a[href] {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+
+/* Respect reduced-motion preferences for compact tablet quick actions. */
+@media (prefers-reduced-motion: reduce) {
+  html body main .quick-service-footer-actions > a[href]:hover,
+  html body main .quick-service-footer-actions > a[href]:focus-visible {
+    scale: 1 !important;
+    transition: none !important;
+  }
+}
+
+/* Global extension of the Uiverse gold action style.
+   Covers remaining primary buttons and CTA links outside the main content. */
+html body input[type="submit"],
+html body button[type="submit"],
+html body .contact-direct a,
+html body .quick-service-footer-actions a,
+html body .ease-submit-documents-link,
+html body .ease-submit-documents-footer-link,
+html body a.primary,
+html body button.primary,
+html body .cta-box a,
+html body .calculator-directory-jump,
+html body .btn-primary,
+html body .submit,
+html body .ease-feedback-submit,
+html body #ease-ai-send {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border: 2px solid var(--ease-uiverse-button-accent, var(--theme-accent, rgb(193, 163, 98))) !important;
+  border-radius: 34px !important;
+  background: transparent !important;
+  color: var(--ease-uiverse-button-accent, var(--theme-accent, rgb(193, 163, 98))) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: all .3s cubic-bezier(.23, 1, .32, 1) !important;
+}
+html body input[type="submit"]::before,
+html body button[type="submit"]::before,
+html body .contact-direct a::before,
+html body .quick-service-footer-actions a::before,
+html body .ease-submit-documents-link::before,
+html body .ease-submit-documents-footer-link::before,
+html body a.primary::before,
+html body button.primary::before,
+html body .cta-box a::before,
+html body .calculator-directory-jump::before,
+html body .btn-primary::before,
+html body .submit::before,
+html body .ease-feedback-submit::before,
+html body #ease-ai-send::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: inherit;
+  transform: scale(0);
+  z-index: -1;
+  background: rgb(193, 163, 98);
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1);
+  pointer-events: none;
+}
+html body input[type="submit"]:hover::before,
+html body button[type="submit"]:hover::before,
+html body .contact-direct a:hover::before,
+html body .quick-service-footer-actions a:hover::before,
+html body .ease-submit-documents-link:hover::before,
+html body .ease-submit-documents-footer-link:hover::before,
+html body a.primary:hover::before,
+html body button.primary:hover::before,
+html body .cta-box a:hover::before,
+html body .calculator-directory-jump:hover::before,
+html body .btn-primary:hover::before,
+html body .submit:hover::before,
+html body .ease-feedback-submit:hover::before,
+html body #ease-ai-send:hover::before { transform: scale(3); }
+html body input[type="submit"]:hover,
+html body button[type="submit"]:hover,
+html body .contact-direct a:hover,
+html body .quick-service-footer-actions a:hover,
+html body .ease-submit-documents-link:hover,
+html body .ease-submit-documents-footer-link:hover,
+html body a.primary:hover,
+html body button.primary:hover,
+html body .cta-box a:hover,
+html body .calculator-directory-jump:hover,
+html body .btn-primary:hover,
+html body .submit:hover,
+html body .ease-feedback-submit:hover,
+html body #ease-ai-send:hover {
+  color: #212121 !important;
+  scale: 1.06;
+  box-shadow: 0 0 20px rgba(193, 163, 98, .4) !important;
+  filter: none !important;
+}
+html body input[type="submit"]:active,
+html body button[type="submit"]:active,
+html body .contact-direct a:active,
+html body .quick-service-footer-actions a:active,
+html body .ease-submit-documents-link:active,
+html body .ease-submit-documents-footer-link:active,
+html body a.primary:active,
+html body button.primary:active,
+html body .cta-box a:active,
+html body .calculator-directory-jump:active,
+html body .btn-primary:active,
+html body .submit:active,
+html body .ease-feedback-submit:active,
+html body #ease-ai-send:active { scale: 1; }
+
+/* From Uiverse.io by JkHuger — responsive globe preloader. */
+html body .ease-site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: var(--theme-page, #f6f1e6);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+  transition: opacity .42s ease, visibility .42s ease;
+}
+html body .ease-site-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.ease-site-loader .section-center { position: relative; top: auto; left: auto; z-index: auto; transform: none; width: 100%; margin: 0 auto; text-align: center; }
+.ease-site-loader .section-path {
+  position: relative;
+  width: min(238px, calc(100vw - 48px));
+  height: 76px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 35px;
+  border: 3px groove rgba(225,225,225,.07);
+  background: #e6e6e6;
+  box-shadow: inset -2px 20px 10px 0 rgba(0,0,0,.06), inset -2px 30px 10px 0 rgba(0,0,0,.04);
+}
+.ease-site-loader .globe {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  margin: 2px 0 0 2px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 10px 40px rgba(0,0,0,.65);
+  animation: ease-loader-rotate-ball 4s ease infinite;
+}
+.ease-site-loader .globe::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 15px;
+  left: 40px;
+  width: 5px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.1);
+  box-shadow: 0 0 14px 7px rgba(255,255,255,.1);
+}
+.ease-site-loader .globe::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 15px #1a252f;
+  opacity: .4;
+}
+.ease-site-loader .globe .wrapper {
+  position: absolute;
+  top: 0;
+  left: -462px;
+  width: 528px;
+  height: 528px;
+  animation: ease-loader-move-ball 4s ease infinite;
+}
+.ease-site-loader .globe .wrapper span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33px;
+  height: 528px;
+  background: #5c477d;
+  box-shadow: inset 0 0 25px #5c487c;
+}
+.ease-site-loader .globe .wrapper span:nth-child(2n) { background: #503e6d; }
+.ease-site-loader .globe .wrapper span:nth-child(2) { left: 33px; }
+.ease-site-loader .globe .wrapper span:nth-child(3) { left: 66px; }
+.ease-site-loader .globe .wrapper span:nth-child(4) { left: 99px; }
+.ease-site-loader .globe .wrapper span:nth-child(5) { left: 132px; }
+.ease-site-loader .globe .wrapper span:nth-child(6) { left: 165px; }
+.ease-site-loader .globe .wrapper span:nth-child(7) { left: 198px; }
+.ease-site-loader .globe .wrapper span:nth-child(8) { left: 231px; }
+.ease-site-loader .globe .wrapper span:nth-child(9) { left: 264px; }
+.ease-site-loader .globe .wrapper span:nth-child(10) { left: 297px; }
+.ease-site-loader .globe .wrapper span:nth-child(11) { left: 330px; }
+.ease-site-loader .globe .wrapper span:nth-child(12) { left: 363px; }
+.ease-site-loader .globe .wrapper span:nth-child(13) { left: 396px; }
+.ease-site-loader .globe .wrapper span:nth-child(14) { left: 429px; }
+.ease-site-loader .globe .wrapper span:nth-child(15) { left: 462px; }
+.ease-site-loader .globe .wrapper span:nth-child(16) { left: 495px; }
+@keyframes ease-loader-rotate-ball {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(162px); }
+}
+@keyframes ease-loader-move-ball {
+  0%, 100% { left: -462px; }
+  50% { left: 0; }
+}
+@media (max-width: 420px) { .ease-site-loader .section-path { width: min(238px, calc(100vw - 36px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .ease-site-loader .globe, .ease-site-loader .globe .wrapper { animation: none !important; }
+}
+
+/* Make the mobile menu a separate wrapped row so its search input remains
+   a real pointer target instead of overlapping the brand/menu-button row. */
+@media (max-width: 720px) {
+  html body .navbar .nav-inner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    min-width: 0;
+  }
+  html body .navbar .nav-inner > .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  html body .navbar .nav-inner > #menuBtn,
+  html body .navbar .nav-inner > .menu-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  html body .navbar .nav-inner > .nav-links {
+    order: 3;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 20;
+  }
+  html body .navbar .nav-inner > .nav-links:not(.open) {
+    display: none !important;
+  }
+  html body .navbar .nav-inner > .nav-links.open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  html body .navbar .nav-links > li,
+  html body .navbar .nav-links .ease-nav-search-item {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html body .navbar .nav-links .ease-nav-search {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  html body .navbar .nav-links .ease-nav-search input {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  html body input[type="submit"],
+  html body button[type="submit"],
+  html body .contact-direct a,
+  html body .quick-service-footer-actions a,
+  html body .ease-submit-documents-link,
+  html body .ease-submit-documents-footer-link,
+  html body a.primary,
+  html body button.primary,
+  html body .cta-box a,
+  html body .calculator-directory-jump,
+  html body .btn-primary,
+  html body .submit,
+  html body .ease-feedback-submit,
+  html body #ease-ai-send {
+    transition: none !important;
+    scale: 1 !important;
+  }
+  html body input[type="submit"]::before,
+  html body button[type="submit"]::before,
+  html body .contact-direct a::before,
+  html body .quick-service-footer-actions a::before,
+  html body .ease-submit-documents-link::before,
+  html body .ease-submit-documents-footer-link::before,
+  html body a.primary::before,
+  html body button.primary::before,
+  html body .cta-box a::before,
+  html body .calculator-directory-jump::before,
+  html body .btn-primary::before,
+  html body .submit::before,
+  html body .ease-feedback-submit::before,
+  html body #ease-ai-send::before {
+    transition: none !important;
+  }
+}
+
+/* Tablet navigation uses the compact menu before the horizontal row
+   becomes too narrow for the search field, language control and theme toggle. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .navbar .nav-inner { flex-wrap: wrap !important; gap: 12px !important; }
+  .navbar .menu-btn { display: block !important; }
+  .navbar .nav-links {
+    display: none !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 8px 0 12px !important;
+    gap: 5px !important;
+  }
+  .navbar .nav-links.open { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+  .navbar .nav-links > li {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .navbar .nav-links > li > a { display: flex !important; width: 100% !important; }
+  .navbar .nav-links .ease-nav-search-item {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 6px 0 !important;
+    padding: 0 10px !important;
+  }
+  .navbar .nav-links .ease-nav-search {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+  }
+  .navbar .nav-links .ease-nav-search input {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 60px !important;
+  }
+  }
+
+/* WCAG 2.2 AA remediation pass 2 — audited component states.
+   Keep the existing layout and interactions; only pair foreground/background
+   colours on the controls identified by the 13 Dec axe-core report. */
+
+/* Active navigation links: explicit readable colours for all link states. */
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links > li > a.active,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links > li > a.active:link,
+html body:not(.dark):not(.midnight):not(.theme-midnight) .navbar .nav-links > li > a.active:visited {
+  color: #202A23 !important;
+  background: #E8EFE8 !important;
+}
+html body.dark .navbar .nav-links > li > a.active,
+html body.dark .navbar .nav-links > li > a.active:link,
+html body.dark .navbar .nav-links > li > a.active:visited {
+  color: #FFFFFF !important;
+  background: #263A31 !important;
+}
+html body.midnight .navbar .nav-links > li > a.active,
+html body.midnight .navbar .nav-links > li > a.active:link,
+html body.midnight .navbar .nav-links > li > a.active:visited,
+html body.theme-midnight .navbar .nav-links > li > a.active,
+html body.theme-midnight .navbar .nav-links > li > a.active:link,
+html body.theme-midnight .navbar .nav-links > li > a.active:visited {
+  color: #FFFFFF !important;
+  background: #315B45 !important;
+}
+
+/* Homepage update-category filter controls. */
+html body button[data-filter] {
+  background: #E8EFE8 !important;
+  color: #202A23 !important;
+  border: 1px solid #7B877A !important;
+}
+html body button[data-filter="all"],
+html body button[data-filter][aria-pressed="true"],
+html body button[data-filter].active {
+  background: #294737 !important;
+  color: #FFFFFF !important;
+  border-color: #294737 !important;
+}
+html body.dark button[data-filter] {
+  background: #263A31 !important;
+  color: #F3F4F6 !important;
+  border-color: #65717D !important;
+}
+html body.dark button[data-filter="all"],
+html body.dark button[data-filter][aria-pressed="true"],
+html body.dark button[data-filter].active {
+  background: #356B54 !important;
+  color: #FFFFFF !important;
+  border-color: #356B54 !important;
+}
+html body.midnight button[data-filter],
+html body.theme-midnight button[data-filter] {
+  background: #293B31 !important;
+  color: #EDF2E9 !important;
+  border-color: #66796A !important;
+}
+html body.midnight button[data-filter="all"],
+html body.midnight button[data-filter][aria-pressed="true"],
+html body.midnight button[data-filter].active,
+html body.theme-midnight button[data-filter="all"],
+html body.theme-midnight button[data-filter][aria-pressed="true"],
+html body.theme-midnight button[data-filter].active {
+  background: #315B45 !important;
+  color: #FFFFFF !important;
+  border-color: #315B45 !important;
+}
+
+/* Service selector on the contact form. */
+html body #serviceInterest,
+html body select#serviceInterest {
+  background: var(--theme-input) !important;
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html body #serviceInterest option {
+  background: var(--theme-surface) !important;
+  color: var(--theme-ink) !important;
+}
+
+/* Secondary actions and jump links must retain contrast in dark themes. */
+html body.dark .btn-secondary,
+html body.dark a.btn-secondary,
+html body.dark .service-quick-nav > a,
+html body.dark .service-quick-nav > a:link,
+html body.dark .service-quick-nav > a:visited {
+  background: #202833 !important;
+  color: #F3F4F6 !important;
+  border-color: #65717D !important;
+}
+html body.midnight .btn-secondary,
+html body.midnight a.btn-secondary,
+html body.theme-midnight .btn-secondary,
+html body.theme-midnight a.btn-secondary,
+html body.midnight .service-quick-nav > a,
+html body.midnight .service-quick-nav > a:link,
+html body.midnight .service-quick-nav > a:visited,
+html body.theme-midnight .service-quick-nav > a,
+html body.theme-midnight .service-quick-nav > a:link,
+html body.theme-midnight .service-quick-nav > a:visited {
+  background: #202D25 !important;
+  color: #EDF2E9 !important;
+  border-color: #66796A !important;
+}
+
+/* Floating quick links and contact-strip primary action. */
+html body #ease-bottom-quicklinks > a,
+html body #ease-bottom-quicklinks > a:link,
+html body #ease-bottom-quicklinks > a:visited,
+html body.dark #ease-bottom-quicklinks > a,
+html body.dark #ease-bottom-quicklinks > a:link,
+html body.dark #ease-bottom-quicklinks > a:visited,
+html body.midnight #ease-bottom-quicklinks > a,
+html body.midnight #ease-bottom-quicklinks > a:link,
+html body.midnight #ease-bottom-quicklinks > a:visited,
+html body.theme-midnight #ease-bottom-quicklinks > a,
+html body.theme-midnight #ease-bottom-quicklinks > a:link,
+html body.theme-midnight #ease-bottom-quicklinks > a:visited {
+  background: #294737 !important;
+  color: #FFFFFF !important;
+  border-color: #294737 !important;
+}
+html body .contact-strip > .btn-primary.btn,
+html body .contact-strip > .btn-primary.btn:link,
+html body .contact-strip > .btn-primary.btn:visited {
+  background: #294737 !important;
+  color: #FFFFFF !important;
+  border-color: #294737 !important;
+}
+
+
+/* Ease UI refinement — accessible Uiverse-inspired controls, cards and motion. */
+html body .service-card, html body .info-card, html body .form-card,
+html body .hero-card, html body .ease-faq-item, html body .about-detail-card,
+html body .about-focus-card, html body .story, html body .values-card,
+html body .panel, html body .schedule {
+  border-radius: 20px;
+  transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+html body .hero-card, html body .form-card {
+  background: color-mix(in srgb, var(--theme-surface, #fff) 96%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html body .service-card:hover, html body .info-card:hover,
+  html body .ease-faq-item:hover, html body .about-detail-card:hover,
+  html body .about-focus-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--theme-control-border, #c9b98e);
+    box-shadow: 0 14px 34px rgba(25, 40, 30, .10);
+  }
+}
+html body .form-card .field, html body #tool-body .field { min-width: 0; }
+html body .form-card .field input, html body .form-card .field select,
+html body .form-card .field textarea,
+html body #tool-body input:not([type=checkbox]):not([type=radio]),
+html body #tool-body select, html body #tool-body textarea {
+  min-height: 48px; border-radius: 13px; border-width: 1px;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+html body .form-card .field textarea, html body #tool-body textarea {
+  min-height: 136px; resize: vertical;
+}
+html body .form-card .submit, html body #tool-body .btn,
+html body .calculator-directory-jump {
+  min-height: 46px; border-radius: 13px; letter-spacing: .01em;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html body .form-card .submit:hover, html body #tool-body .btn:hover,
+  html body .calculator-directory-jump:hover {
+    transform: translateY(-2px); box-shadow: 0 12px 24px rgba(25, 40, 30, .16);
+  }
+}
+html body .calculator-category-nav .dropdown-menu {
+  max-height: min(68vh, 520px); overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin;
+}
+html body .calculator-category-nav .dropdown-menu a {
+  min-height: 44px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; padding: 10px 12px; line-height: 1.35;
+}
+html body .calculator-category-nav .nav-dropdown > button { min-height: 44px; }
+html body #calculator-workspace, html body #tool-body, html body #schedule-box { scroll-margin-top: 24px; }
+.ease-scroll-reveal {
+  opacity: 0; transform: translate3d(0, 16px, 0);
+  transition: opacity .52s ease, transform .52s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--ease-reveal-delay, 0ms);
+}
+.ease-scroll-reveal.is-visible { opacity: 1; transform: none; }
+.ease-back-to-top {
+  position: fixed; z-index: 1200;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-width: 48px; min-height: 48px; padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.24); border-radius: 999px;
+  background: var(--theme-primary-bg, #294737);
+  color: var(--theme-primary-fg, #fff);
+  box-shadow: 0 9px 26px rgba(0,0,0,.22);
+  font: 800 13px/1 "DM Sans", sans-serif; cursor: pointer;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(9px);
+  transition: opacity .2s ease, visibility .2s ease, transform .2s ease, filter .2s ease;
+}
+.ease-back-to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.ease-back-to-top:hover { filter: brightness(1.12); }
+.ease-back-to-top:focus-visible { outline: 3px solid var(--theme-focus, #b28a45); outline-offset: 4px; }
+@media (max-width: 600px) {
+  .ease-back-to-top { right: max(14px, env(safe-area-inset-right)); bottom: calc(88px + env(safe-area-inset-bottom)); min-height: 46px; padding: 0 14px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ease-scroll-reveal, .ease-scroll-reveal.is-visible, .ease-back-to-top,
+  html body .service-card, html body .info-card, html body .form-card,
+  html body .hero-card, html body .ease-faq-item, html body .about-detail-card,
+  html body .about-focus-card { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
+}
+
+
+/* Calculator page: balanced top workspace and calmer footer rhythm. */
+html body:has(.calculator-category-nav) main.container {
+  padding-top: clamp(10px, 1.6vw, 20px);
+}
+html body:has(.calculator-category-nav) main.container > #suite.hero {
+  margin-top: 0;
+  margin-bottom: clamp(18px, 2.5vw, 30px);
+  border-radius: 24px;
+  overflow: hidden;
+}
+html body:has(.calculator-category-nav) #calculator-workspace {
+  margin: 0 auto;
+  padding-bottom: clamp(28px, 4vw, 52px);
+}
+html body:has(.calculator-category-nav) #calculator-workspace > .main {
+  min-width: 0;
+  width: 100%;
+}
+html body:has(.calculator-category-nav) #calculator-workspace .panel {
+  padding: clamp(18px, 2.6vw, 32px);
+}
+html body:has(.calculator-category-nav) footer {
+  padding: 28px 18px max(30px, env(safe-area-inset-bottom));
+}
+html body:has(.calculator-category-nav) .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  margin: 16px auto;
+}
+@media (max-width: 720px) {
+  html body:has(.calculator-category-nav) main.container { padding-left: 14px; padding-right: 14px; }
+  html body:has(.calculator-category-nav) main.container > #suite.hero { border-radius: 18px; }
+  html body:has(.calculator-category-nav) #calculator-workspace .panel { padding: 16px; }
+}

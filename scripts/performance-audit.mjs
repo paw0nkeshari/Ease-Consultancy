@@ -5,8 +5,13 @@ import { chromium } from "playwright";
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
 const ROUTES = ["/", "/services.html", "/contact.html", "/updates.html", "/Auditing.html", "/finance.html"];
 const VIEWPORTS = [
-  { name: "mobile", width: 390, height: 844, mobile: true },
-  { name: "desktop", width: 1440, height: 900, mobile: false }
+  { name: "mobile-320", width: 320, height: 740, mobile: true },
+  { name: "mobile-375", width: 375, height: 812, mobile: true },
+  { name: "mobile-430", width: 430, height: 932, mobile: true },
+  { name: "tablet-768", width: 768, height: 1024, mobile: false },
+  { name: "tablet-1024", width: 1024, height: 768, mobile: false },
+  { name: "desktop-1366", width: 1366, height: 900, mobile: false },
+  { name: "desktop-1920", width: 1920, height: 1080, mobile: false }
 ];
 const results = [];
 const failures = [];
@@ -47,10 +52,16 @@ try {
         const resources = performance.getEntriesByType("resource");
         const images = [...document.images];
         const actionButton = document.querySelector(
-          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-link, main button[type='submit']:not(:disabled), main button.btn:not(:disabled)"
+          "main a.btn-primary[href], main a.btn-secondary[href], main a.contact-direct-whatsapp[href], main .calculator-directory-jump[href], main button[type='submit']:not(:disabled)"
         );
         const actionStyle = actionButton ? getComputedStyle(actionButton) : null;
         const actionBefore = actionButton ? getComputedStyle(actionButton, "::before") : null;
+        const calculatorNavLinks = [...document.querySelectorAll(".nav-dropdown [data-calc-link]")];
+        const calculatorNavGroups = [...document.querySelectorAll(".nav-dropdown")];
+        const calculatorChoiceStyle = calculatorNavLinks[0] ? getComputedStyle(calculatorNavLinks[0]) : null;
+        const heroCard = document.querySelector(".hero-card");
+        const heroCardStyle = heroCard ? getComputedStyle(heroCard) : null;
+        const heroCardRect = heroCard ? heroCard.getBoundingClientRect() : null;
         const directoryButton = document.querySelector(".calculator-directory-link");
         const directoryStyle = directoryButton ? getComputedStyle(directoryButton) : null;
         return {
@@ -67,13 +78,22 @@ try {
             overflow: actionStyle.overflow,
             transitionDuration: actionStyle.transitionDuration
           } : { found: false },
-          calculatorDirectoryButtonStyle: directoryStyle ? {
-            found: true,
-            fontSize: directoryStyle.fontSize,
-            paddingLeft: directoryStyle.paddingLeft,
-            paddingRight: directoryStyle.paddingRight,
-            borderRadius: directoryStyle.borderTopLeftRadius
-          } : { found: false },
+          calculatorNavigation: {
+            linkCount: calculatorNavLinks.length,
+            groupCount: calculatorNavGroups.length,
+            choiceFontSize: calculatorChoiceStyle?.fontSize || null,
+            duplicateDirectoryPresent: Boolean(document.querySelector("#calculator-directory"))
+          },
+          heroSummaryCard: {
+            found: Boolean(heroCard),
+            visible: Boolean(heroCard && heroCardStyle && heroCardRect &&
+              heroCardStyle.display !== "none" && heroCardStyle.visibility !== "hidden" &&
+              Number(heroCardStyle.opacity) > 0 && heroCardRect.width > 0 && heroCardRect.height > 0 &&
+              heroCardRect.right > 0 && heroCardRect.left < window.innerWidth),
+            display: heroCardStyle?.display || null,
+            width: heroCardRect ? Math.round(heroCardRect.width) : 0,
+            viewportWidth: window.innerWidth
+          },
           viewportWidth: window.innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
           domContentLoadedMs: navigation ? Math.round(navigation.domContentLoadedEventEnd) : null,
@@ -112,11 +132,12 @@ try {
         }
       }
       if (route === "/finance.html") {
-        const d = state.calculatorDirectoryButtonStyle;
-        if (!d.found) failures.push(viewport.name + " finance page is missing calculator directory buttons");
-        else {
-          if (d.fontSize !== "14px") failures.push(viewport.name + " finance calculator directory choices must remain 14px");
-          if (d.paddingLeft !== "12px" || d.paddingRight !== "12px") failures.push(viewport.name + " finance calculator directory choices must keep compact horizontal padding");
+        const menu = state.calculatorNavigation;
+        if (menu.linkCount !== 26) failures.push(viewport.name + " finance page must expose all 26 calculator choices in category navigation (found " + menu.linkCount + ")");
+        if (menu.groupCount !== 4) failures.push(viewport.name + " finance page must retain all four calculator categories (found " + menu.groupCount + ")");
+        if (menu.duplicateDirectoryPresent) failures.push(viewport.name + " finance page still contains the duplicate calculator directory");
+        if (!state.heroSummaryCard.found || !state.heroSummaryCard.visible) {
+          failures.push(viewport.name + " finance hero summary card is hidden or clipped");
         }
       }
       if (state.documentWidth > state.viewportWidth + 2) failures.push(viewport.name + " " + route + " horizontal overflow");

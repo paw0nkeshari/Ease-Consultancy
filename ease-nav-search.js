@@ -104,7 +104,8 @@
       { key: "services", label: "Services", href: "services.html" },
       { key: "calculator", label: "Calculator", href: "finance.html" },
       { key: "about", label: "About Us", href: "about.html" },
-      { key: "updates", label: "Business Updates", href: "updates.html" }
+      { key: "updates", label: "Business Updates", href: "updates.html" },
+      { key: "contact", label: "Contact Us", href: "contact.html" }
     ];
     const isList = /^(UL|OL)$/i.test(navLinks.tagName);
     const records = new Map();
@@ -179,6 +180,7 @@
       : currentFile === "finance.html" ? "calculator"
       : currentFile === "about.html" ? "about"
       : currentFile === "updates.html" ? "updates"
+      : currentFile === "contact.html" || currentFile === "consultation-availability.html" ? "contact"
       : "services";
 
     items.forEach(item => {
@@ -806,6 +808,67 @@
     link.append(icon, document.createTextNode("Submit Documents"));
     quickLinks.prepend(link);
   });
+
+  // Normalize primary navigation across legacy page templates while preserving utility controls.
+  const normalizePrimaryNavigation = () => {
+    const primaryItems = [
+      { label: "Home", href: "index.html" },
+      { label: "Services", href: "services.html" },
+      { label: "Calculator", href: "finance.html" },
+      { label: "About Us", href: "about.html" },
+      { label: "Business Updates", href: "updates.html" },
+      { label: "Contact Us", href: "contact.html" }
+    ];
+    const activeByPath = {
+      "": "index.html",
+      "index.html": "index.html",
+      "services.html": "services.html",
+      "finance.html": "finance.html",
+      "finance and loan.html.html": "finance.html",
+      "about.html": "about.html",
+      "updates.html": "updates.html",
+      "contact.html": "contact.html",
+      "consultation-availability.html": "contact.html"
+    };
+    const canonicalHrefs = new Set(primaryItems.map(item => item.href));
+    const currentPath = (() => {
+      try {
+        return decodeURIComponent(window.location.pathname).split("/").pop().toLowerCase();
+      } catch {
+        return window.location.pathname.split("/").pop().toLowerCase();
+      }
+    })();
+
+    document.querySelectorAll(".navbar .nav-links").forEach(list => {
+      const previousActive = list.querySelector("a.active[href], a[aria-current='page'][href]");
+      const previousActiveHref = previousActive ? previousActive.getAttribute("href") : "";
+      let activeHref = activeByPath[currentPath] || "";
+      if (!activeHref && canonicalHrefs.has(previousActiveHref)) activeHref = previousActiveHref;
+
+      const submitDocumentsItem = list.querySelector(".ease-submit-documents-item");
+      const searchItem = list.querySelector(".ease-nav-search-item");
+      const modeToggleItem = list.querySelector("#modeToggle")?.closest("li");
+      const utilityItems = [submitDocumentsItem, searchItem, modeToggleItem].filter(Boolean);
+
+      const linkItems = primaryItems.map(item => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.textContent = item.label;
+        if (item.href === activeHref) {
+          link.classList.add("active");
+          link.setAttribute("aria-current", "page");
+        }
+        li.appendChild(link);
+        return li;
+      });
+
+      list.replaceChildren(...linkItems, ...utilityItems);
+      list.dataset.easePrimaryNavigation = "1";
+    });
+  };
+
+  normalizePrimaryNavigation();
 })();
 
 
@@ -816,8 +879,120 @@
   window.__EASE_PRIVACY_NOTICE_LOADER__ = true;
   if (document.querySelector('script[data-ease-privacy-notice="true"]')) return;
   const script = document.createElement("script");
-  script.src = "/ease-privacy-consent.js?build=20261222-privacy-choice-v2";
+  script.src = "/ease-privacy-consent.js?build=20261231-privacy-choice-language-v3";
   script.async = true;
   script.dataset.easePrivacyNotice = "true";
   document.head.appendChild(script);
+})();
+
+
+/* From Uiverse.io by JkHuger — accessible site-wide page-load animation. */
+(() => {
+  "use strict";
+  if (window.__EASE_GLOBE_LOADER_INITIALIZED__) return;
+  window.__EASE_GLOBE_LOADER_INITIALIZED__ = true;
+  const startedAt = performance.now();
+
+  const mountLoader = () => {
+    if (!document.body || document.querySelector(".ease-site-loader")) return;
+    const loader = document.createElement("div");
+    loader.className = "ease-site-loader";
+    loader.setAttribute("role", "status");
+    loader.setAttribute("aria-label", "Loading Ease Consultancy");
+    loader.setAttribute("aria-live", "polite");
+    const globeStripes = Array.from({ length: 16 }, () => "<span></span>").join("");
+    loader.innerHTML =
+      '<div class="section-center"><div class="section-path"><div class="globe"><div class="wrapper">' +
+      globeStripes +
+      "</div></div></div></div>";
+    document.body.appendChild(loader);
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      const elapsed = performance.now() - startedAt;
+      window.setTimeout(() => {
+        loader.classList.add("is-hidden");
+        window.setTimeout(() => loader.remove(), 480);
+      }, Math.max(0, 560 - elapsed));
+    };
+
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    window.setTimeout(finish, 7000);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && loader.isConnected) loader.remove();
+    }, { once: true });
+  };
+
+  if (document.body) mountLoader();
+  else document.addEventListener("DOMContentLoaded", mountLoader, { once: true });
+})();
+
+/* Load the Phase 1 English/Hindi switch after shared navigation is ready. */
+(() => {
+  "use strict";
+  if (window.__EASE_LANGUAGE_SWITCH_LOADER__) return;
+  window.__EASE_LANGUAGE_SWITCH_LOADER__ = true;
+  const script = document.createElement("script");
+  script.src = "/ease-language-switch.js?build=20261231-bilingual-v1";
+  script.async = true;
+  document.head.appendChild(script);
+})();
+
+
+/* Shared scroll UX: gentle reveal and accessible Back to top control. */
+(() => {
+  "use strict";
+  if (window.__EASE_SCROLL_UX_INITIALIZED__) return;
+  window.__EASE_SCROLL_UX_INITIALIZED__ = true;
+  const mountScrollUX = () => {
+    if (!document.body) return;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealTargets = document.querySelectorAll([
+      "main .hero-inner", "main .hero-card", "main .service-card",
+      "main .info-card", "main .form-card", "main .ease-faq-item",
+      "main .about-detail-card", "main .about-focus-card", "main .story",
+      "main .values-card", "main .panel", "main .schedule",
+      "main .ease-bottom-quicklinks"
+    ].join(","));
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -36px 0px", threshold: 0.08 });
+      revealTargets.forEach((element, index) => {
+        if (element.closest("[data-ease-no-reveal]")) return;
+        element.classList.add("ease-scroll-reveal");
+        element.style.setProperty("--ease-reveal-delay", (Math.min(index % 5, 4) * 45) + "ms");
+        observer.observe(element);
+      });
+    }
+    if (!document.getElementById("ease-back-to-top")) {
+      const button = document.createElement("button");
+      button.id = "ease-back-to-top";
+      button.className = "ease-back-to-top";
+      button.type = "button";
+      button.setAttribute("aria-label", "Back to top");
+      button.setAttribute("title", "Back to top");
+      button.innerHTML = '<i class="fa-solid fa-arrow-up" aria-hidden="true"></i><span>Back to top</span>';
+      button.addEventListener("click", () => {
+        const noMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: noMotion ? "auto" : "smooth" });
+      });
+      document.body.appendChild(button);
+      const updateVisibility = () => button.classList.toggle("is-visible", window.scrollY > 420);
+      window.addEventListener("scroll", updateVisibility, { passive: true });
+      updateVisibility();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountScrollUX, { once: true });
+  } else {
+    mountScrollUX();
+  }
 })();

@@ -186,7 +186,12 @@ try {
                 const layer = parseColor(getComputedStyle(node).backgroundColor);
                 if (layer && layer.alpha > 0) layers.push(layer);
               }
-              let background = [255, 255, 255];
+              const pageSurface = document.body.classList.contains("midnight") || document.body.classList.contains("theme-midnight")
+                ? [16, 25, 22]
+                : document.body.classList.contains("dark")
+                  ? [13, 17, 23]
+                  : [246, 241, 230];
+              let background = pageSurface;
               for (let i = layers.length - 1; i >= 0; i--) {
                 const layer = layers[i];
                 background = background.map((channel, index) =>
@@ -437,7 +442,31 @@ try {
               const element = document.querySelector(selector);
               if (!element) return null;
               const style = getComputedStyle(element, pseudo || null);
-              return { color: style.color, background: style.backgroundColor, border: style.borderColor };
+              const parseLayer = value => {
+                const match = String(value || "").match(/rgba?\(([^)]+)\)/i);
+                if (!match) return null;
+                const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+                return { rgb: parts.slice(0, 3), alpha: Number.isFinite(parts[3]) ? parts[3] : 1 };
+              };
+              const pageSurface = document.body.classList.contains("midnight") || document.body.classList.contains("theme-midnight")
+                ? [16, 25, 22]
+                : document.body.classList.contains("dark")
+                  ? [13, 17, 23]
+                  : [246, 241, 230];
+              let background = pageSurface;
+              const layers = [];
+              for (let node = element; node; node = node.parentElement) {
+                const layer = parseLayer(getComputedStyle(node).backgroundColor);
+                if (layer && layer.alpha > 0) layers.push(layer);
+              }
+              for (let index = layers.length - 1; index >= 0; index--) {
+                const layer = layers[index];
+                background = background.map((channel, channelIndex) =>
+                  layer.rgb[channelIndex] * layer.alpha + channel * (1 - layer.alpha)
+                );
+              }
+              const composite = "rgb(" + background.map(value => Math.round(value)).join(", ") + ")";
+              return { color: style.color, background: composite, border: style.borderColor };
             };
             const results = [];
             const saved = (() => { try { return localStorage.getItem("easeTheme") || "light"; } catch (_) { return "light"; } })();

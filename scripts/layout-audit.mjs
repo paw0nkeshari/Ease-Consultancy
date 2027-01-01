@@ -5,11 +5,13 @@ import { chromium } from "playwright";
 const BASE = process.env.SITE_URL || "https://easeconsultancy.in";
 const IS_LOCAL_PREVIEW = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/?$/i.test(BASE);
 const VIEWPORTS = [
-  { name: "mobile-narrow", width: 360, height: 800, touch: true, mobile: true },
-  { name: "mobile", width: 390, height: 844, touch: true, mobile: true },
-  { name: "tablet-portrait", width: 768, height: 1024, touch: true, mobile: false },
-  { name: "tablet-landscape", width: 1024, height: 768, touch: true, mobile: false },
-  { name: "desktop", width: 1440, height: 900, touch: false, mobile: false }
+  { name: "mobile-320", width: 320, height: 740, touch: true, mobile: true },
+  { name: "mobile-375", width: 375, height: 812, touch: true, mobile: true },
+  { name: "mobile-430", width: 430, height: 932, touch: true, mobile: true },
+  { name: "tablet-768", width: 768, height: 1024, touch: true, mobile: false },
+  { name: "tablet-1024", width: 1024, height: 768, touch: true, mobile: false },
+  { name: "desktop-1366", width: 1366, height: 900, touch: false, mobile: false },
+  { name: "desktop-1920", width: 1920, height: 1080, touch: false, mobile: false }
 ];
 const failures = [];
 const spacingWarnings = [];
@@ -129,10 +131,41 @@ try {
           const allPadding = values => values.length
             ? Math.min(...values.map(value => Math.min(value[1], value[3])))
             : null;
+          const documentWidth = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
+          const overflowElements = documentWidth > window.innerWidth + 2
+            ? [...document.querySelectorAll("body *")].map(element => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              const parent = element.parentElement;
+              const parentRect = parent?.getBoundingClientRect();
+              return {
+                tag: element.tagName.toLowerCase(),
+                id: element.id || "",
+                className: typeof element.className === "string" ? element.className.trim().slice(0, 100) : "",
+                text: (element.getAttribute("aria-label") || element.textContent || "").trim().replace(/\s+/g, " ").slice(0, 70),
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                scrollWidth: element.scrollWidth,
+                clientWidth: element.clientWidth,
+                position: style.position,
+                display: style.display,
+                flexShrink: style.flexShrink,
+                whiteSpace: style.whiteSpace,
+                overflowX: style.overflowX,
+                parent: parent ? parent.tagName.toLowerCase() + (parent.id ? "#" + parent.id : "") + (typeof parent.className === "string" && parent.className.trim() ? "." + parent.className.trim().replace(/\s+/g, ".").slice(0, 70) : "") : "",
+                parentRight: parentRect ? Math.round(parentRect.right) : null
+              };
+            })
+            .filter(item => item.width > 0 && (item.left < -1 || item.right > window.innerWidth + 1))
+            .sort((a, b) => Math.max(Math.abs(a.left), a.right - window.innerWidth) - Math.max(Math.abs(b.left), b.right - window.innerWidth))
+            .slice(-18)
+            : [];
           return {
             title: document.title,
             width: window.innerWidth,
-            documentWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0),
+            documentWidth,
+            overflowElements,
             hasMain: Boolean(document.querySelector("main")),
             sectionCount: sectionNodes.length,
             cardCount: cards.length,
@@ -150,7 +183,8 @@ try {
         }
         if (metrics.documentWidth > metrics.width + 2) {
           failures.push(viewport.name + " " + route + " horizontal overflow: " +
-            metrics.documentWidth + "px document on " + metrics.width + "px viewport.");
+            metrics.documentWidth + "px document on " + metrics.width + "px viewport. " +
+            "Elements: " + JSON.stringify(metrics.overflowElements));
         }
         let navigationState = null;
         if (metrics.searchExists) {

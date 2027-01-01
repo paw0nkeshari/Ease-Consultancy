@@ -1,5 +1,11 @@
-# Asset cache refresh request — 27 December 2026
+# Shared asset cache refresh — 31 December 2026
 
-The shared theme stylesheet now includes the Uiverse.io gold-outline hover interaction for site-wide action buttons. Bump the shared theme stylesheet URL on all HTML pages to `20261227-uiverse-gold-buttons-v1` so browsers load the new button treatment.
+The shared theme stylesheet now includes the accessible Uiverse-style gold action buttons, responsive globe page loader, theme-specific contrast corrections, tablet navigation, and mobile navigation/search layout correction. The shared navigation controller loads the Phase 1 English/Hindi language switch, and the privacy notice explains the device-local language preference.
 
-Use the existing `scripts/bump-asset-cache.mjs` workflow and its updated version map. Preserve the current three-theme styling, inline style ordering, standalone 404 behaviour and all existing asset references. Do not change calculator logic, form handling, privacy consent, the AI assistant or production Worker configuration as part of the cache refresh.
+Update every HTML reference to:
+- `ease-theme-system.css?build=20261231-uiverse-tablet-contrast-v2`
+- `ease-nav-search.js?build=nav-search-20261231-globe-loader-v2`
+- `ease-privacy-consent.js?build=20261231-privacy-choice-language-v3` (loaded by the shared navigation controller)
+- `ease-language-switch.js?build=20261231-bilingual-v1` (loaded by the shared navigation controller)
+
+Use `scripts/bump-asset-cache.mjs` and its version map. Preserve the existing privacy/email suppression, 404-page behavior, page-local style ordering, enquiry forms, calculator logic, AI assistant, customer document storage, and production Worker configuration.
